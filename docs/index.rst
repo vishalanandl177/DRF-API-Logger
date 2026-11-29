@@ -468,6 +468,14 @@ Default masking also covers common credential-bearing headers and keys including
 ``csrfmiddlewaretoken``. Matching is case-insensitive and treats hyphens and
 underscores equivalently.
 
+Matching covers exact keys and sensitive suffixes preceded by an underscore or
+hyphen, including ``access_token``, ``refresh_token``, and ``user_password``.
+``token_type`` remains visible. Query names such as ``access_%74oken`` are
+decoded once for matching without rewriting unrelated URL content. These rules
+also apply to configured exclusions and policy mask keys. CamelCase names such
+as ``accessToken`` require explicit exclusions. See :doc:`compliance` for the
+full matching rules and guidance on reviewing previously stored credentials.
+
 
 Request Tracing
 ===============

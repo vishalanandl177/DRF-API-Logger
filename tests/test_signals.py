@@ -108,7 +108,13 @@ class TestBackgroundThread(TestCase):
 
     def setUp(self):
         """Set up test fixtures"""
-        pass
+        # These unit tests mock writes and must not close TestCase's transaction.
+        cleanup = patch('drf_api_logger.insert_log_into_database.close_old_connections')
+        cleanup.start()
+        self.addCleanup(cleanup.stop)
+        signals = patch('drf_api_logger.insert_log_into_database.signal.signal')
+        signals.start()
+        self.addCleanup(signals.stop)
 
     @patch('drf_api_logger.insert_log_into_database.APILogsModel')
     def test_insert_log_thread_creation(self, mock_model):
@@ -243,13 +249,13 @@ class TestBackgroundThread(TestCase):
         thread = InsertLogIntoDatabase()
         bulk_items = [Mock()]
         
-        with self.assertRaises(Exception) as context:
+        with self.assertLogs('drf_api_logger.insert_log_into_database', level='ERROR') as logs:
             thread._insert_into_data_base(bulk_items)
-        self.assertIn("Model does not exist", str(context.exception))
+        self.assertEqual(thread.get_status()['failed_insert_count'], 1)
+        self.assertIn('OperationalError', logs.output[0])
 
     @patch('drf_api_logger.insert_log_into_database.APILogsModel')
-    @patch('builtins.print')
-    def test_database_insertion_generic_error(self, mock_print, mock_model):
+    def test_database_insertion_generic_error(self, mock_model):
         """Test database insertion with generic error"""
         from drf_api_logger.insert_log_into_database import InsertLogIntoDatabase
         
@@ -260,9 +266,10 @@ class TestBackgroundThread(TestCase):
         thread = InsertLogIntoDatabase()
         bulk_items = [Mock()]
         
-        # Should not raise, but should print error
-        thread._insert_into_data_base(bulk_items)
-        mock_print.assert_called_with('DRF API LOGGER EXCEPTION:', mock_manager.using.return_value.bulk_create.side_effect)
+        with self.assertLogs('drf_api_logger.insert_log_into_database', level='ERROR') as logs:
+            thread._insert_into_data_base(bulk_items)
+        self.assertIn('Exception', logs.output[0])
+        self.assertNotIn('Generic error', logs.output[0])
         self.assertEqual(thread.get_status()['failed_insert_count'], 1)
 
     @override_settings(DRF_API_LOGGER_DEFAULT_DATABASE='custom_db')

@@ -177,6 +177,33 @@ Important fields:
 ``inserted_count``
    Number of rows successfully inserted by the current worker.
 
+Database Failure Recovery
+-------------------------
+
+Before each batch, the worker calls Django's ``close_old_connections()`` in
+the thread performing the insert. This closes old or unusable connections so
+later writes can reconnect. A first write after a connection loss can still
+fail; cleanup does not guarantee that every batch succeeds.
+
+If cleanup or insertion fails, the batch is discarded without retry and its
+record count is added to ``failed_insert_count``. The worker continues with
+later batches, including during a shutdown flush. ``dropped_count`` remains
+the count of records dropped before queueing; use ``failed_insert_count`` to
+monitor database write losses. The optional storage failure metric counts
+failed attempts by exception class.
+
+Failures are reported at ``ERROR`` level through the Python logger
+``drf_api_logger.insert_log_into_database``. Reports contain the batch size
+and exception class, without raw database messages, SQL, or log payloads.
+Configure a handler for this logger in Django's ``LOGGING`` settings.
+
+``DRF_LOGGER_QUEUE_MAX_SIZE`` is a batch threshold, not a hard queue capacity.
+The queue remains unbounded, so slow or blocked writes can still build a
+backlog. Alert on both backlog and failed inserts. There is no durable spool
+or automatic retry, and failed batches cannot be recovered from this queue.
+Validate database restart and connection-pool behavior with your deployment's
+backend and connection settings before relying on recovery in production.
+
 Request Correlation Operations
 ------------------------------
 

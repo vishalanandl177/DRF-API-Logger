@@ -288,6 +288,15 @@ DRF_LOGGER_INTERVAL = 10  # Default: 10 seconds
 database write. Request threads enqueue records and wake the background worker
 when this threshold is reached; they do not perform the bulk insert themselves.
 
+The queue is unbounded; this setting is not a memory limit. Before each batch,
+the worker closes old or unusable Django database connections. If a write fails,
+the batch is discarded without retry, `failed_insert_count` increases by its
+record count, and the worker continues with later batches. Failure reports use
+the `drf_api_logger.insert_log_into_database` Python logger at `ERROR` level and
+include only the batch size and exception class, not SQL or exception messages.
+Monitor failed inserts and queue backlog as described in the
+[operations guide](docs/operations.rst).
+
 ### Selective Logging
 
 **Skip by Namespace:**
@@ -329,6 +338,20 @@ Default masking also covers common credential-bearing headers and keys such as
 `authorization`, `cookie`, `set_cookie`, `api_key`, `x_api_key`, `client_secret`,
 `private_key`, `sessionid`, and `csrfmiddlewaretoken`. Matching is
 case-insensitive and treats hyphens and underscores equivalently.
+
+Keys match exactly or end with a sensitive key preceded by `_` or `-`. This
+masks `access_token`, `refresh_token`, `id_token`, `auth_token`, and
+`user_password` in URLs, nested bodies, and headers before database storage or
+signal emission. `token_type` and `accessibility` remain visible; adding `key`
+masks `tenant_key` but not `monkey`. The same rule applies to configured
+exclusions and per-request policy mask keys. CamelCase names such as
+`accessToken` require an explicit exclusion.
+
+Query parameter names are URL-decoded once for matching, so `access_%74oken`
+is masked too. Original key spelling, parameter order, repeated parameters,
+and unrelated values are preserved. This does not inspect arbitrary text or
+rewrite previously stored logs. After upgrading, review existing logs and
+exports for exposed credentials and rotate affected credentials as appropriate.
 
 **Database Configuration:**
 ```python
