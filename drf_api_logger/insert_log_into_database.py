@@ -1,13 +1,17 @@
 import atexit
+import logging
 import signal
 import time
 from queue import Empty, Queue
 from importlib import import_module
 from django.conf import settings
 from threading import Thread, Event, Lock
-from django.db.utils import OperationalError
+from django.db import close_old_connections
 from drf_api_logger.metrics.recorder import get_recorder
 from drf_api_logger.models import APILogsModel
+
+
+logger = logging.getLogger(__name__)
 
 
 class InsertLogIntoDatabase(Thread):
@@ -169,11 +173,13 @@ class InsertLogIntoDatabase(Thread):
         Args:
             bulk_item (list): A list of APILogsModel instances to insert.
 
-        Raises:
-            Exception: If the model doesn't exist or another database error occurs.
+        Failed batches are counted and discarded, without retrying or stopping
+        the worker. Error reports omit database messages and log payloads.
         """
         flush_start = time.perf_counter()
         try:
+            # Background threads run outside Django's request connection cleanup.
+            close_old_connections()
             APILogsModel.objects.using(self.DRF_API_LOGGER_DEFAULT_DATABASE).bulk_create(bulk_item)
             self._increment_stat('_inserted_count', len(bulk_item))
             try:
@@ -184,29 +190,23 @@ class InsertLogIntoDatabase(Thread):
                 self._record_queue_metrics(recorder)
             except Exception:
                 pass
-        except OperationalError:
-            self._increment_stat('_failed_insert_count', len(bulk_item))
-            try:
-                recorder = get_recorder()
-                recorder.increment_storage_write_failure('database', 'OperationalError')
-                recorder.observe_storage_write('database', time.perf_counter() - flush_start)
-            except Exception:
-                pass
-            raise Exception("""
-            DRF API LOGGER EXCEPTION
-            Model does not exist.
-            Did you forget to migrate?
-            """)
         except Exception as e:
             self._increment_stat('_failed_insert_count', len(bulk_item))
             try:
                 recorder = get_recorder()
                 recorder.increment_storage_write_failure('database', e.__class__.__name__)
                 recorder.observe_storage_write('database', time.perf_counter() - flush_start)
+                self._record_queue_metrics(recorder)
             except Exception:
                 pass
-            # Logs other unexpected exceptions to the console
-            print('DRF API LOGGER EXCEPTION:', e)
+            try:
+                logger.error(
+                    'DRF API LOGGER: discarded %d log records after %s.',
+                    len(bulk_item), e.__class__.__name__,
+                )
+            except Exception:
+                # An application logging handler must not terminate this worker.
+                pass
 
     def _import_custom_handler(self, handler_path):
         """

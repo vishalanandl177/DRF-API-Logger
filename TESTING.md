@@ -67,6 +67,7 @@ make check-package
 - `tests/test_asgi_middleware.py`: ASGI middleware capability, AsyncClient integration, async signal/database logging, queue failure isolation, and concurrent context isolation.
 - `tests/test_models.py`: model fields, admin display, filters, and CSV export.
 - `tests/test_signals.py`: event listeners, background queue behavior, app startup, and worker stats.
+- `tests/test_logging_regressions.py`: compound and encoded credential masking, sync/async signal and database payloads, persisted redaction, repeated database failures, recovery, safe error reporting, and shutdown. Real-worker tests capture uncaught thread exceptions and fail if the worker dies or cannot insert a later batch.
 - `tests/test_diagnostics.py`: production doctor checks for logging mode, database readiness, queue status, payload limits, masking, and profiling risk.
 - `tests/test_observability.py`: dependency-free Prometheus, OpenTelemetry, and Sentry helper behavior.
 - `tests/test_metrics.py`: optional metrics settings, safe labels, no-op recorder, system checks, middleware metrics hooks, queue metrics, security signals, and endpoint safety.

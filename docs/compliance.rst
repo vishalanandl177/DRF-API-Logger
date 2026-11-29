@@ -43,6 +43,23 @@ Add organization-specific fields with:
 Matching is case-insensitive and treats hyphens and underscores equivalently, so
 ``X-API-Key`` and ``x_api_key`` are both masked.
 
+Keys match exactly or end with a sensitive key preceded by an underscore or
+hyphen. This covers ``access_token``, ``refresh_token``, ``id_token``,
+``auth_token``, and ``user_password``. It leaves ``token_type`` and
+``accessibility`` visible; a configured ``key`` masks ``tenant_key`` but not
+``monkey``. Global exclusions and per-request policy keys use the same rule.
+Add camelCase names such as ``accessToken`` explicitly to your exclusions.
+
+URL query parameter names are decoded once before matching, including percent
+escapes and ``+`` as a space. For example, ``access_%74oken`` is masked while
+the original key spelling, parameter order, duplicates, and unrelated values
+are preserved. JSON and header key names are not URL-decoded.
+
+Masking applies before database storage and signal emission. It does not detect
+secrets in arbitrary text or update historical logs. When upgrading from an
+affected version, review existing log rows and downstream exports for exposed
+credentials, and rotate affected credentials as appropriate.
+
 Custom Redaction
 ----------------
 

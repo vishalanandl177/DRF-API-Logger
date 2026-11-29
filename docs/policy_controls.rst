@@ -68,6 +68,10 @@ Add extra mask keys for one endpoint without changing global settings:
 
 Policy mask keys are applied before database persistence and before signal
 emission. They do not mutate ``DRF_API_LOGGER_EXCLUDE_KEYS``.
+They use the same case-insensitive exact or underscore/hyphen-delimited suffix
+matching as global exclusions. For example, ``account_id`` also masks
+``tenant_account_id``. Query parameter names are decoded once for matching.
+See :doc:`compliance` for matching boundaries and examples.
 
 Signal And Export Gate
 ----------------------

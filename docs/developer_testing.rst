@@ -102,6 +102,11 @@ Add or update tests for every behavior change. Cover the touched surface:
   fail-level behavior, database readiness, queue health, payload limits,
   masking, and profiling risk.
 - Background queue flushing, stats, shutdown, and database alias handling.
+- Credential and worker regression tests in ``tests/test_logging_regressions.py``:
+  encoded and compound keys, sync/async output redaction, persisted values,
+  repeated database failures, recovery, safe error reporting, and shutdown.
+  Real-worker tests capture uncaught thread exceptions and require the worker
+  to remain alive and successfully insert a later batch.
 - Admin display, filters, CSV export, and profiling diagnosis.
 - Management commands such as ``prune_api_logs``.
 - Backward compatibility for defaults and payloads.

@@ -1,7 +1,7 @@
 DRF API Logger
 ==============
 
-.. image:: https://img.shields.io/badge/version-1.4.0-blue.svg
+.. image:: https://img.shields.io/badge/version-1.4.1-blue.svg
    :alt: Version
 .. image:: https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&units=none&left_color=black&right_color=orange&left_text=Downloads%20Total
    :target: http://pepy.tech/project/drf-api-logger
@@ -467,6 +467,14 @@ Default masking also covers common credential-bearing headers and keys including
 ``client_secret``, ``private_key``, ``sessionid``, and
 ``csrfmiddlewaretoken``. Matching is case-insensitive and treats hyphens and
 underscores equivalently.
+
+Matching covers exact keys and sensitive suffixes preceded by an underscore or
+hyphen, including ``access_token``, ``refresh_token``, and ``user_password``.
+``token_type`` remains visible. Query names such as ``access_%74oken`` are
+decoded once for matching without rewriting unrelated URL content. These rules
+also apply to configured exclusions and policy mask keys. CamelCase names such
+as ``accessToken`` require explicit exclusions. See :doc:`compliance` for the
+full matching rules and guidance on reviewing previously stored credentials.
 
 
 Request Tracing

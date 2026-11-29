@@ -1,4 +1,5 @@
 import re
+from urllib.parse import unquote_plus
 from django.conf import settings
 
 # Default list of sensitive keys to filter from logs or API data.
@@ -44,7 +45,13 @@ def _get_sensitive_keys(extra_sensitive_keys=None):
 
 
 def _is_sensitive_key(key, extra_sensitive_keys=None):
-    return _normalize_sensitive_key(key) in _get_sensitive_keys(extra_sensitive_keys)
+    """Match exact keys or compound names ending in a delimited sensitive key."""
+    normalized = _normalize_sensitive_key(key)
+    sensitive_keys = _get_sensitive_keys(extra_sensitive_keys)
+    return normalized in sensitive_keys or any(
+        sensitive_key and normalized.endswith('_' + sensitive_key)
+        for sensitive_key in sensitive_keys
+    )
 
 
 def get_headers(request=None):
@@ -162,7 +169,8 @@ def mask_sensitive_data(data, mask_api_parameters=False, extra_sensitive_keys=No
         if mask_api_parameters and type(data) is str:
             def replace_param(match):
                 separator, key, value = match.groups()
-                if _is_sensitive_key(key, extra_sensitive_keys):
+                # Decode names once for matching, without rewriting the URL.
+                if _is_sensitive_key(unquote_plus(key), extra_sensitive_keys):
                     return '{}{}={}'.format(separator, key, FILTERED_VALUE)
                 return '{}{}={}'.format(separator, key, value)
 
