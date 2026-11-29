@@ -7,7 +7,7 @@ retention, and health checks.
 Supported Runtime Matrix
 ------------------------
 
-DRF API Logger 1.4.0 supports:
+DRF API Logger 1.4.1 supports:
 
 - Python 3.10+
 - Django 4.2+
