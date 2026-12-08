@@ -16,16 +16,9 @@ name and release are not finalized. Performance acceptance remains a release
 gate. Existing Django setup and defaults remain supported; see the
 [compatibility guide](docs/universal_migration.rst).
 
-The [implementation evidence](docs/plans/2026-11-30-universal-implementation-evidence.md)
-tracks validation and outstanding release gates. The 5% metadata throughput-loss
-target remains required and has not yet been demonstrated.
-
-The current preview freezes metadata at response completion and encodes it on
-the bounded delivery worker. The December 3 functional rerun passes 18 installed
-environments and 18,584 test executions, with three expected Windows fork skips.
-At saturation, metadata logging reduced throughput by 21.76% to 27.61% on
-Flask and 16.82% to 21.09% on FastAPI. All four comparisons exceeded the 5%
-limit. See the [December 3 certification measurements](docs/benchmarks/2026-12-03-certification.md).
+All 666 framework and flag checks passed. At saturation, metadata logging
+exceeded the preview’s 5% throughput-loss limit on both Flask and FastAPI.
+[Framework certification results](docs/framework_certification.rst)
 
 New optional Django settings are `DRF_LOGGER_QUEUE_MAX_BYTES=None` and
 `DRF_LOGGER_RECOVERY_ENABLED=False`. A positive byte cap bounds the queue's
@@ -803,13 +796,8 @@ coverage report
 
 For detailed testing instructions, see [TESTING.md](TESTING.md).
 
-Flag verification uses exact test IDs, individual subtest results, and source
-hashes. Native Django settings and universal Flask/FastAPI options have separate
-support contracts. See the [flag verification report](docs/validation/flag-verification/README.md)
-for the complete enumerated flag matrix, Windows/Linux installed-package checks,
-and the failed performance gate. The reference run completed 9 million requests;
-metadata logging exceeded the retained 5% throughput-loss limit. Passing flag
-tests does not establish release acceptance or cover arbitrary user callbacks.
+The flag suite checks supported behavior and unsupported-option rejection on each
+framework. It records test IDs, subtest results, and source hashes.
 
 ## 🚀 Performance & Production
 
@@ -871,11 +859,9 @@ For high-traffic applications:
 - **Observable queue backlog** via `LOGGER_THREAD.get_status()` for health checks
 - **Efficient storage** (bulk database operations)
 
-See the [Django, Flask, and FastAPI benchmark report](docs/benchmarks/2026-12-02-certification.md)
-for measured overhead, output-failure behavior, and test limitations. Background
-delivery does not eliminate request CPU cost or guarantee bounded memory with
-the legacy default queue. Flask and FastAPI results cover the local universal
-preview, not the published Django distribution.
+Capture, masking, and enqueueing use request CPU time. The legacy Django queue
+is unbounded by default. For measured overhead and output-handler latency, see
+the [framework certification results](docs/framework_certification.rst).
 
 Example health check:
 

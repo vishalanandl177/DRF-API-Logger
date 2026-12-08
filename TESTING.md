@@ -238,16 +238,12 @@ platforms; inspect `performance_acceptance` and `release_accepted` separately.
 `scripts/benchmark_universal_server.py` measures paired real HTTP workloads.
 `scripts/stress_universal_memory.py` exercises a blocked sink and bounded shutdown.
 These use synthetic data. Review throughput, errors, drops and memory alongside
-latency. See the implementation evidence for measured results and open gates;
-passing unit tests does not establish the performance contract.
+latency.
 
 `scripts/benchmark_frameworks.py` exercises real Django/DRF, Flask, and FastAPI
 HTTP endpoints, checking response contents, delivery counters, CPU, latency,
-memory, and synthetic output faults. See the
-[framework benchmark report](docs/benchmarks/2026-12-02-certification.md)
-for configurations, commands, raw results, and known environment limitations.
-The [December 3 assessment](docs/benchmarks/2026-12-03-certification.md) records
-the current source fingerprint, saturation measurements and per-option costs.
+memory, and synthetic output faults. The recorded throughput, fault and
+compatibility results are in the [certification summary](docs/framework_certification.rst).
 Run `scripts/report_profile_costs.py MATRIX WSGI_PROFILES ASGI_PROFILES --output DIRECTORY`
 to join the behavior matrix to the measured profiles. The lookup identifies
 nested settings covered by parent profiles and gives both native protocols.

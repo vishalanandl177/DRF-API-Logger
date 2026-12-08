@@ -10,9 +10,8 @@ project, not an unrelated package with the same name on a public index:
    python -m pip install ./packages/api-logger
 
 The existing ``drf-api-logger`` distribution remains independently installable.
-The preview is not a production release: performance acceptance and the full
-platform matrix are release gates. See the implementation evidence in
-``docs/plans/2026-11-30-universal-implementation-evidence.md``.
+The preview passed the functional platform matrix. Its peak metadata throughput
+remains below the release target. See :doc:`framework_certification`.
 
 Framework Setup
 ---------------

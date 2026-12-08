@@ -27,6 +27,7 @@ profile SQL-heavy endpoints when enabled.
    asgi
    universal_logger
    universal_migration
+   framework_certification
    observability_integrations
    metrics
    security_signals

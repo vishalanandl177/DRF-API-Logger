@@ -164,17 +164,10 @@ Review Gates
 
 The repository's ``scripts/benchmark_frameworks.py`` runs real HTTP workloads
 against Django/DRF, Flask, and FastAPI, including healthy, slow, failed, and
-blocked outputs. The report at
-``docs/benchmarks/2026-12-02-certification.md`` records configurations,
-reproduction commands, raw measurements, and limitations. Flask and FastAPI use
-the local universal preview. Do not infer release acceptance from a short local
-benchmark or compare raw throughput across different server configurations.
-
-The December 3 assessment in ``docs/benchmarks/2026-12-03-certification.md``
-records the updated saturation results. ``scripts/report_profile_costs.py``
-joins each matrix entry to its applicable measured option profiles. Outputs
-live under ``docs/validation/flag-verification/`` as ``behavior-and-cost.csv``
-and ``profile-costs.csv``.
+blocked outputs. Flask and FastAPI use the local universal preview.
+:doc:`framework_certification` summarizes the measured results.
+``scripts/report_profile_costs.py`` joins the flag matrix to its measured option
+profiles and writes CSVs to the directory selected with ``--output``.
 
 Use ``scripts/benchmark_native_migration.py`` for the separate identical-settings
 comparison against an explicitly recorded Git revision. Its default signal
@@ -207,16 +200,12 @@ case and selected values. ``--require-platforms`` also requires all nine
 installed-package environments on both Windows and Linux, including the native
 distribution without the optional core. ``--performance`` attaches source-checked
 reference measurements without treating functional passes as performance passes.
-See ``TESTING.md`` for commands and
-``docs/validation/flag-verification/README.md`` for current evidence. Behavioral,
-platform, and performance acceptance are separate. Unsupported-option rejection
-does not mean that the feature is implemented in that framework.
+See ``TESTING.md`` for commands. The flag report distinguishes supported behavior
+from explicit rejection on each framework.
 
 ``scripts/certify_protocols.py`` runs disposable real servers and checks file
 transfer, SSE, disconnects, error responses, masking and orderly shutdown on both
-OSes, plus Linux forked workers and FastAPI background failure. The latest
-reference benchmark completed 9 million HTTP requests, but the 5% universal
-metadata throughput-loss gate failed. The current report retains this blocker.
+OSes, plus Linux forked workers and FastAPI background failure.
 
 Real Prometheus export tests require the optional ``prometheus-client`` development
 dependency. A test for a missing optional dependency must simulate absence and must
