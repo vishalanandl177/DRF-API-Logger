@@ -164,8 +164,7 @@ Review Gates
 
 The repository's ``scripts/benchmark_frameworks.py`` runs real HTTP workloads
 against Django/DRF, Flask, and FastAPI, including healthy, slow, failed, and
-blocked outputs. Flask and FastAPI use the core distribution.
-:doc:`framework_certification` summarizes the measured results.
+blocked outputs. :doc:`framework_certification` summarizes the measured results.
 ``scripts/report_profile_costs.py`` joins the flag matrix to its measured option
 profiles and writes CSVs to the directory selected with ``--output``.
 
@@ -187,9 +186,9 @@ callbacks; bounded thread delivery does not guarantee their scheduling isolation
 See ``TESTING.md`` for commands and scope restrictions.
 
 For universal development, use ``tox -e universal-min,universal-current,universal-core``
-and the commands in ``TESTING.md``. The native Django matrix also installs the
-local core artifact to test the optional compatibility bridge. Separately verify
-the standalone Django wheel without the core installed. Universal fork tests
+and the commands in ``TESTING.md``. The Django and adapter environments install
+the same package. The standalone environment exercises a native Django project
+with its bundled adapters. Universal fork tests
 run on Linux CI; Windows skips do not prove fork support. The flag inventories
 detect missing contracts but do not certify all behavioral combinations.
 
@@ -198,8 +197,7 @@ dependency and source/test/contract hashes. ``scripts/report_flags.py`` joins th
 to the native, universal and integration manifests and exits nonzero for
 incomplete local contracts. The interaction manifest freezes each covering-array
 case and selected values. ``--require-platforms`` also requires all nine
-installed-package environments on both Windows and Linux, including the native
-distribution without the optional core. ``--performance`` attaches source-checked
+installed-package environments on both Windows and Linux. ``--performance`` attaches source-checked
 reference measurements without treating functional passes as performance passes.
 See ``TESTING.md`` for commands. The flag report distinguishes supported behavior
 from explicit rejection on each framework.

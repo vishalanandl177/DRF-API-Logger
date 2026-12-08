@@ -82,18 +82,20 @@ def assess(reports):
                     or not report.get("runtime_matches_checkout")
                 ):
                     problems.append("installed runtime execution did not pass")
-                if suite == "core" and any(
-                    report.get("versions", {}).get(k) is not None
-                    for k in ("Django", "flask", "fastapi", "starlette")
-                ):
-                    problems.append("framework-free environment contains a framework")
-                if (
-                    suite == "standalone"
-                    and report.get("versions", {}).get("drf-api-logger-core") is not None
+                versions = report.get("versions", {})
+                if not all(
+                    versions.get(k)
+                    for k in ("drf-api-logger", "Django", "djangorestframework")
                 ):
                     problems.append(
-                        "standalone native environment contains the optional core"
+                        "unified package or its Django dependencies missing"
                     )
+                if versions.get("drf-api-logger-core") is not None:
+                    problems.append("separate logger distribution in environment")
+                if suite == "core" and any(
+                    versions.get(k) for k in ("flask", "fastapi", "starlette")
+                ):
+                    problems.append("optional web framework in core environment")
                 for record in report.get("records", []):
                     if record["outcome"] == "passed":
                         continue

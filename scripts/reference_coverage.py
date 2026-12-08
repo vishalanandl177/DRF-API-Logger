@@ -21,17 +21,12 @@ def write(path, data):
 
 
 def standalone(output):
-    # This subprocess runs under -I and has no optional companion or coverage dependency.
-    import importlib.util
-
+    # This subprocess runs under -I against an installed wheel.
     import drf_api_logger
 
     actual = Path(drf_api_logger.__file__).resolve().parent / "compatibility.py"
-    if (
-        "site-packages" not in actual.parts
-        or importlib.util.find_spec("api_logger") is not None
-    ):
-        raise ValueError("isolated installed native distribution required")
+    if "site-packages" not in actual.parts:
+        raise ValueError("isolated installed distribution required")
     expected = ROOT / "drf_api_logger/compatibility.py"
     if sha(actual) != sha(expected):
         raise ValueError("standalone fallback source differs from checkout")

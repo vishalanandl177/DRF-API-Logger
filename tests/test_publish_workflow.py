@@ -39,7 +39,6 @@ class PublishWorkflowTests(SimpleTestCase):
 
         guarded_steps = [
             "Download package artifacts",
-            "Download Flask and FastAPI distributions for GitHub Releases",
             "Ensure downloaded wheel and source distribution exist",
             "Publish package distributions to PyPI",
             "Create GitHub release",
@@ -49,13 +48,14 @@ class PublishWorkflowTests(SimpleTestCase):
                 step = _step_block(workflow_text, step_name)
                 self.assertIn("if: steps.pypi_version.outputs.exists != 'true'", step)
 
-    def test_only_native_wheel_and_sdist_are_uploaded_to_pypi(self):
+    def test_pypi_and_github_release_use_the_verified_distribution(self):
         workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
-        native = _step_block(workflow, "Download package artifacts")
-        core = _step_block(workflow, "Download Flask and FastAPI distributions for GitHub Releases")
+        verified = _step_block(workflow, "Download package for HTTP verification")
+        download = _step_block(workflow, "Download package artifacts")
         upload = _step_block(workflow, "Publish package distributions to PyPI")
         release = _step_block(workflow, "Create GitHub release")
-        self.assertIn("path: dist\n", native)
-        self.assertIn("path: dist-core\n", core)
+        for step in (verified, download):
+            self.assertIn("name: package-dist\n", step)
+            self.assertIn("path: dist\n", step)
         self.assertIn("packages-dir: dist/\n", upload)
-        self.assertIn("dist/* dist-core/*.whl dist-core/*.tar.gz", release)
+        self.assertIn('gh release create "$PACKAGE_VERSION" dist/* ', release)

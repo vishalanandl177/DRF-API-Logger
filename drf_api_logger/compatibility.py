@@ -1,8 +1,4 @@
-"""Optional pure-helper sharing while the core release is still independent.
-
-The root distribution stays installable without an unpublished dependency.
-The fallback and shared function have identical semantics and parity tests.
-"""
+"""Use the bundled masking helper, with a fallback for source-only Django imports."""
 try:
     from api_logger.masking import sensitive as matches_sensitive_key
 except ImportError:

@@ -3,12 +3,12 @@ Compatibility and Migration
 
 Existing Django installations keep their middleware path, model and migrations,
 admin, signal payloads, database serialization, URL/timezone behavior, synchronous
-callbacks, SQL profiling and metrics. No universal worker replaces the native
-database worker. No public dependency on an unreleased core is added.
+callbacks, SQL profiling, metrics and database worker. Install or upgrade
+``drf-api-logger`` through the usual PyPI workflow.
 
-The optional pure masking helper shares key matching when the local core is
-installed. The standalone fallback has the same semantics. Normalized sensitive
-keys are compiled once per masking operation, preserving live settings lookup.
+The distribution includes the masking helper shared by all three frameworks.
+It compiles normalized sensitive keys once per masking operation and preserves
+live settings lookup in Django.
 The new native ``push_correlation_context`` helper returns a ContextVar token;
 ``reset_correlation_context(token)`` restores nested contexts. Existing
 get/set/clear calls, including their return values, remain unchanged.
@@ -60,11 +60,22 @@ An empty metrics group selection restores the documented default groups.
 Release and Rollback
 --------------------
 
-Both distributions use version 1.5.0 and are built separately. Existing Django
-applications can upgrade ``drf-api-logger`` through their usual PyPI workflow.
-Flask and FastAPI use the ``drf-api-logger-core`` wheel from the corresponding
-GitHub Release. Its import name is ``api_logger``. A standalone Django install
-continues to work without the core.
+Version 1.5.0 ships the Django middleware and the Flask and FastAPI adapters in
+the same wheel and source distribution. Existing Django deployments use their
+usual ``drf_api_logger`` imports. Flask and FastAPI applications import
+``instrument`` from ``api_logger`` and call it with their application instance.
+
+If you manually installed the unpublished ``drf-api-logger-core`` preview,
+remove it before installing the release. Both provide the ``api_logger`` module.
+
+.. code-block:: bash
+
+   python -m pip uninstall drf-api-logger-core
+   python -m pip install --upgrade drf-api-logger
+
+If you had already installed both distributions at version 1.5.0, restore the
+shared module after removal with ``python -m pip install --force-reinstall
+--no-deps drf-api-logger==1.5.0``.
 
 No schema migration is involved. Reverting the adapter/helper integration and
 optional settings returns to the prior Django release behavior. Do not transfer

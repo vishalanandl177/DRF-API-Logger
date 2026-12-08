@@ -273,9 +273,7 @@ def child(kind, port, output):
     finally:
         if not native:
             shutdown(app)
-            append(output, {"shutdown": get_status(app)})
-        else:
-            append(output, {"shutdown": {"native": True}})
+        append(output, {"shutdown": get_status(app)})
 
 
 def request(port, path, body=None):
@@ -385,10 +383,15 @@ def scenario(kind):
                 assert closed and (
                     closed[-1].get("native") or closed[-1]["state"] == "closed"
                 )
-                if not kind.startswith("django"):
+                if kind.startswith("django"):
+                    assert closed[-1]["framework"] == "django" and closed[-1]["native"]
+                else:
+                    expected = "flask" if kind == "multiprocess" else kind
+                    assert all(event["framework"] == expected for event in events)
                     assert closed[-1]["pending_bytes"] == 0
                     assert closed[-1]["capture_bytes"] == 0
                     assert closed[-1]["capture_buffers"] == 0
+                checks.append("automatic_framework_detection")
                 if kind == "fastapi":
                     completed = [
                         event for event in events if event.get("route") == "/background"

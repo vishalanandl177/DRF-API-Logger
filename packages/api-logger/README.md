@@ -1,11 +1,10 @@
 # Universal API Logger
 
-`drf-api-logger-core` 1.5.0 provides request logging for Flask and FastAPI
-without a Django dependency. The matching wheel is included in the project's
-GitHub Release when published. To install from this repository:
+`drf-api-logger` 1.5.0 includes these Flask and FastAPI adapters. Install the
+same distribution for a Django REST Framework application.
 
 ```bash
-python -m pip install ./packages/api-logger
+python -m pip install drf-api-logger
 ```
 
 ```python

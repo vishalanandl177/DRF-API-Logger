@@ -143,28 +143,27 @@ Monitor `queue_backlog`, `dropped_count`, and `failed_insert_count` in productio
 
 ## Contribution Expectations
 
-The core for Flask and FastAPI has independent tests and artifacts:
+Run the adapter tests and build the package from the repository root.
 
 ```bash
-python -m pip install ./packages/api-logger Flask FastAPI httpx
+python -m pip install . Flask FastAPI httpx
 python -m unittest discover -s packages/api-logger/tests -q
 tox -e universal-min,universal-current,universal-core
-python -m build ./packages/api-logger --outdir dist-universal
-python -m build . --outdir dist-django
-python -m twine check dist-universal/* dist-django/*
+python -m build
+python -m twine check dist/*
 ```
 
 `tests/flag_contracts.json` inventories all legacy settings;
 `packages/api-logger/tests/flag_contracts.json` inventories universal options.
 Inventory tests detect new names without contracts; they do not replace behavioral
-tests. The core-only tox environment has no framework dependencies. Linux CI
+tests. The core-only tox environment runs without Flask or FastAPI. Linux CI
 exercises fork behavior; a Windows skip is not fork validation.
 
 ### Traceable flag evidence
 
 Install the optional Prometheus client for native metric export tests. It is a
-development dependency, not a new mandatory runtime dependency. Install the local
-universal package plus Flask/FastAPI/httpx for adapter tests.
+development dependency. Install the root package and Flask, FastAPI and httpx
+for adapter tests.
 
 ```bash
 python scripts/verify_flags.py --suite native --output build/flag-results/native.json
@@ -182,12 +181,11 @@ skipped. Linux must execute that test. `--allow-platform-skips` is for developme
 diagnostics only and never changes recorded outcomes.
 
 The five native tox environments, universal minimum/current environments,
-framework-free core, and `standalone-native` emit results under
+core tests, and `standalone-native` emit results under
 `build/flag-results`. All nine run on Windows and Linux. Tox imports runtime
-packages from the installed distributions before exposing checkout tests and
+modules from the installed distribution before exposing checkout tests and
 verifies their Python files match the checkout. The standalone environment
-checks real DRF responses, masking, tracing, status policy, assets and migrations
-without installing the universal core.
+checks real DRF responses, masking, tracing, status policy, assets and migrations.
 
 The workflow requires every interpreter, runs actual server protocol checks on
 both OSes, and joins all environment artifacts with `--require-platforms`.
@@ -214,8 +212,8 @@ other enabled features. It runs 128 configurations through each native protocol.
 `verification/interaction_contracts.json` records selected values and exact test
 IDs. The detect-only security mode is a fixed factor, not two distinct behaviors.
 
-Run the standalone real-server checks in an environment containing both local
-distributions, Django/DRF, Flask, FastAPI, Uvicorn and psutil:
+Run the real-server checks in an environment containing the installed package,
+Flask, FastAPI, Uvicorn and psutil.
 
 ```bash
 python scripts/certify_protocols.py --output build/protocols.json

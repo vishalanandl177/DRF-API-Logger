@@ -65,7 +65,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "${{ matrix.django-package }}" "${{ matrix.drf-package }}"
           python -m pip install -e .
-          python -m pip install ./packages/api-logger
           python -m pip install "prometheus-client>=0.20"
 
       - name: Run full test suite
@@ -85,57 +84,17 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install package and build tools
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
-          python -m pip install build twine
-
-      - name: Build package
-        run: python -m build --sdist --wheel
-
-      - name: Ensure wheel and source distribution exist
-        run: |
-          shopt -s nullglob
-          wheel_files=(dist/*.whl)
-          sdist_files=(dist/*.tar.gz)
-
-          if [ ${#wheel_files[@]} -eq 0 ]; then
-            echo "Wheel artifact is missing from dist/." >&2
-            exit 1
-          fi
-
-          if [ ${#sdist_files[@]} -eq 0 ]; then
-            echo "Source distribution artifact is missing from dist/." >&2
-            exit 1
-          fi
-
-          printf 'Wheel artifacts:\n'
-          printf '%s\n' "${wheel_files[@]}"
-          printf 'Source distribution artifacts:\n'
-          printf '%s\n' "${sdist_files[@]}"
-
-      - name: Validate package metadata
-        run: python -m twine check dist/*
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: drf-api-logger-core-distributions
-          path: dist-core
-
-      - name: Verify aligned release wheels on real HTTP servers
-        run: |
-          python -m venv /tmp/logger-release-check
-          /tmp/logger-release-check/bin/python -m pip install dist/*.whl dist-core/*.whl flask fastapi uvicorn psutil
-          /tmp/logger-release-check/bin/python -I -c "from importlib.metadata import version; assert version('drf-api-logger') == version('drf-api-logger-core'), 'Release versions must match'"
-          /tmp/logger-release-check/bin/python -I scripts/certify_protocols.py --output "$RUNNER_TEMP/protocols.json"
-
-      - name: Upload package artifacts
-        uses: actions/upload-artifact@v4
+      - name: Download package for HTTP verification
+        uses: actions/download-artifact@v4
         with:
           name: package-dist
-          path: dist/*
-          if-no-files-found: error
+          path: dist
+
+      - name: Verify release wheel on real HTTP servers
+        run: |
+          python -m venv /tmp/logger-release-check
+          /tmp/logger-release-check/bin/python -m pip install dist/*.whl flask fastapi uvicorn psutil
+          /tmp/logger-release-check/bin/python -I scripts/certify_protocols.py --output "$RUNNER_TEMP/protocols.json"
 
   publish:
     name: Publish to PyPI
@@ -243,13 +202,6 @@ jobs:
           name: package-dist
           path: dist
 
-      - name: Download Flask and FastAPI distributions for GitHub Releases
-        if: steps.pypi_version.outputs.exists != 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: drf-api-logger-core-distributions
-          path: dist-core
-
       - name: Ensure downloaded wheel and source distribution exist
         if: steps.pypi_version.outputs.exists != 'true'
         run: |
@@ -272,9 +224,6 @@ jobs:
           printf 'Source distribution artifacts:\n'
           printf '%s\n' "${sdist_files[@]}"
 
-          test -f dist-core/drf_api_logger_core-*.tar.gz
-          test -f dist-core/drf_api_logger_core-*.whl
-
       - name: Publish package distributions to PyPI
         if: steps.pypi_version.outputs.exists != 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
@@ -288,7 +237,7 @@ jobs:
           PACKAGE_NAME: ${{ steps.package.outputs.name }}
           PACKAGE_VERSION: ${{ steps.package.outputs.version }}
         run: |
-          gh release create "$PACKAGE_VERSION" dist/* dist-core/*.whl dist-core/*.tar.gz \
+          gh release create "$PACKAGE_VERSION" dist/* \
             --target "$GITHUB_SHA" \
             --title "$PACKAGE_NAME $PACKAGE_VERSION" \
             --generate-notes

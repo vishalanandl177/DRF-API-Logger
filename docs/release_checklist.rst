@@ -8,8 +8,8 @@ aligned with the code being shipped.
 Version and Compatibility
 -------------------------
 
-* Give both distributions the same version in ``setup.py`` and
-  ``packages/api-logger/pyproject.toml``. Verify the version in both wheels.
+* Set the version in ``setup.py``. Verify that the ``drf-api-logger`` wheel
+  and source distribution contain both ``drf_api_logger`` and ``api_logger``.
 * Confirm ``python_requires``, Django requirements, DRF requirements, Trove
   classifiers, the README, and the documentation all describe the same
   supported versions.
@@ -51,15 +51,12 @@ default unbounded database queue.
 Build and Publish
 -----------------
 
-Build and test both distributions at the same version. On release, the native
-Django artifacts go to PyPI. The GitHub Release contains the wheels and source
-distributions for both packages under one version tag. Keep core artifacts out
-of the Django PyPI upload directory.
+Test the release wheel on DRF, Flask and FastAPI. Publish that wheel and its
+source distribution to PyPI and attach the same files to the GitHub Release.
 
 If PyPI succeeds and creating the GitHub Release is interrupted, recover the
-original run's ``package-dist`` and ``drf-api-logger-core-distributions``
-artifacts with ``gh run download RUN_ID``. Verify the run commit and the
-native file hashes against PyPI. Create a missing release at that commit.
+original run's artifact with ``gh run download RUN_ID -n package-dist``.
+Verify the run commit and the file hashes against PyPI. Create a missing release at that commit.
 For an existing release, verify its tag and asset digests, then upload only
 the missing original files with ``gh release upload TAG FILE``.
 
@@ -67,7 +64,7 @@ the missing original files with ``gh release upload TAG FILE``.
 
    python test_runner_simple.py
    python -m django test tests --settings=tests.test_settings --verbosity=1
-   python -m build --sdist --wheel
+   python -m build
    python -m twine check dist/*
 
 * Inspect the wheel and source distribution before upload.

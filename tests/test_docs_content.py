@@ -11,22 +11,20 @@ def read_text(relative_path):
 
 
 class DocumentationContentTests(unittest.TestCase):
-    def test_readme_first_screen_mentions_install_safety_and_primary_uses(self):
-        first_screen = "\n".join(read_text("README.md").splitlines()[:95]).lower()
-
-        expected_phrases = [
-            "pip install drf-api-logger",
-            "django rest framework",
-            "request/response logging",
-            "mask",
-            "slow api",
-            "admin",
-            "production",
-        ]
-
-        for phrase in expected_phrases:
+    def test_readme_introduces_the_shared_install_and_each_framework(self):
+        readme = read_text("README.md")
+        opening = readme.split("## Django REST Framework", 1)[0].lower()
+        for phrase in ("pip install drf-api-logger", "django rest framework", "flask", "fastapi"):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, first_screen)
+                self.assertIn(phrase, opening)
+        for heading, setup in (
+            ("## Django REST Framework", "drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware"),
+            ("### Flask", "instrument(app)"),
+            ("### FastAPI", "app = instrument(api)"),
+        ):
+            with self.subTest(heading=heading):
+                section = readme.split(heading + "\n", 1)[1].split("\n#", 1)[0]
+                self.assertIn(setup, section)
 
     def test_sphinx_index_links_new_adoption_docs(self):
         index = read_text("docs/index.rst")
@@ -220,7 +218,8 @@ class DocumentationContentTests(unittest.TestCase):
         readme = ROOT.joinpath("README.md").read_text(encoding="utf-8")
         llms = ROOT.joinpath("llms.txt").read_text(encoding="utf-8")
 
-        for content in (guide, readme, llms):
+        self.assertIn("docs/observability_integrations.rst", readme)
+        for content in (guide, llms):
             self.assertIn("Prometheus", content)
             self.assertIn("OpenTelemetry", content)
             self.assertIn("Sentry", content)
@@ -240,7 +239,8 @@ class DocumentationContentTests(unittest.TestCase):
         readme = read_text("README.md")
         llms = read_text("llms.txt")
 
-        for content in (guide, readme, llms):
+        self.assertIn("docs/policy_controls.rst", readme)
+        for content in (guide, llms):
             self.assertIn("DRF_API_LOGGER_POLICY", content)
             self.assertIn("log", content)
             self.assertIn("mask_keys", content)
@@ -306,12 +306,12 @@ class DocumentationContentTests(unittest.TestCase):
         readme = read_text("README.md")
         index = read_text("docs/index.rst")
 
-        for content in (readme, index):
-            self.assertIn("collapsed by default", content)
-            self.assertIn("loaded on demand", content)
-            self.assertIn("Each graph", content)
-            self.assertIn("fetches its backend data only when opened", content)
-            self.assertIn("30 seconds", content)
+        self.assertIn("screenshots/01-admin-dashboard.png", readme)
+        self.assertIn("collapsed by default", index)
+        self.assertIn("loaded on demand", index)
+        self.assertIn("Each graph", index)
+        self.assertIn("fetches its backend data only when opened", index)
+        self.assertIn("30 seconds", index)
 
 
 if __name__ == "__main__":

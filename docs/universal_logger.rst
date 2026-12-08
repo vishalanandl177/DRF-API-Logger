@@ -1,22 +1,17 @@
 Flask and FastAPI Logger
 ========================
 
-The ``drf-api-logger-core`` distribution provides the ``api_logger`` Python
-package. It has no runtime dependencies and shares version 1.5.0 with the
-native Django logger. To install from this checkout:
+Starting with 1.5.0, DRF, Flask and FastAPI use the same PyPI package.
+Install it in your application's environment.
 
 .. code-block:: bash
 
-   python -m pip install ./packages/api-logger
+   python -m pip install drf-api-logger
 
-After the 1.5.0 release is published, the matching core wheel is available
-from its GitHub Release:
-
-.. code-block:: bash
-
-   python -m pip install https://github.com/vishalanandl177/DRF-API-Logger/releases/download/1.5.0/drf_api_logger_core-1.5.0-py3-none-any.whl
-
-Existing Django installations use ``drf-api-logger`` independently. See
+Install Flask or FastAPI as an application dependency. The distribution also
+installs Django, Django REST Framework and bleach for compatibility with
+existing DRF projects. Importing ``api_logger`` leaves Django uninitialized.
+To install from this checkout, run ``python -m pip install .``. See
 :doc:`framework_certification` for measured request overhead and failure behavior.
 
 Framework Setup
@@ -41,8 +36,8 @@ during application setup; it returns the same Flask object and wraps its WSGI
 application. Factory examples are in ``examples/universal``. Generic callables
 require ``protocol='asgi'`` or ``protocol='wsgi'``.
 
-Discovery checks actual application class identities once, with FastAPI checked
-before Starlette. Installed dependencies do not determine the adapter. Arbitrary
+Calling ``instrument(app)`` checks the application class once during setup,
+with FastAPI checked before Starlette. Arbitrary
 wrapper properties are not traversed. Conflicting framework/protocol overrides
 are setup errors. Repeating instrumentation with the same configuration and sink
 object is idempotent; conflicting configuration fails explicitly.

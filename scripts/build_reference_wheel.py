@@ -18,7 +18,6 @@ def build(package, output):
         raise ValueError("choose a fresh wheel directory")
     output.mkdir(parents=True)
     before = hashes()
-    base = ROOT / "packages/api-logger" if package == "api_logger" else ROOT
     subprocess.run(
         [
             sys.executable,
@@ -28,7 +27,7 @@ def build(package, output):
             "--no-deps",
             "--wheel-dir",
             str(output),
-            str(base),
+            str(ROOT),
         ],
         check=True,
     )

@@ -1,35 +1,58 @@
-"""Exercise the installed native distribution in an environment without the core."""
+"""Exercise the unified distribution in a clean Django/DRF installation."""
 
 import argparse
 import importlib.metadata
-import importlib.util
 import json
 import os
 import platform
+import runpy
 import sys
 import uuid
 from pathlib import Path
+from unittest.mock import patch
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    import api_logger
+    from api_logger import instrument
+
     import drf_api_logger
 
     root = Path(__file__).resolve().parents[1]
     actual = Path(drf_api_logger.__file__).resolve().parent
-    assert "site-packages" in actual.parts, actual
-    assert importlib.util.find_spec("api_logger") is None
+    core = Path(api_logger.__file__).resolve().parent
+    distribution = importlib.metadata.distribution("drf-api-logger")
+    for directory in (actual, core):
+        init = f"{directory.name}/__init__.py"
+        assert "site-packages" in directory.parts, directory
+        assert any(str(p) == init for p in distribution.files), init
+        assert (
+            Path(distribution.locate_file(init)).resolve() == directory / "__init__.py"
+        )
+    assert not {
+        "django",
+        "rest_framework",
+        "flask",
+        "fastapi",
+        "starlette",
+    }.intersection(sys.modules)
     sys.path.insert(0, str(root))
     from verification.provenance import hashes, installed_identity
 
     before = hashes()
 
-    origin = installed_identity(
-        "drf_api_logger", actual, root / "drf_api_logger", before
-    )
-    matched = origin["matches_checkout"]
+    origins = {
+        "drf_api_logger": installed_identity(
+            "drf_api_logger", actual, root / "drf_api_logger", before
+        ),
+        "api_logger": installed_identity(
+            "api_logger", core, root / "packages/api-logger/src/api_logger", before
+        ),
+    }
+    matched = all(origin["matches_checkout"] for origin in origins.values())
     assert matched
     from django.conf import settings
 
@@ -53,6 +76,7 @@ def main():
     import django
 
     django.setup()
+    from django.core.wsgi import get_wsgi_application
     from django.test import Client, override_settings
     from django.urls import path
     from rest_framework.response import Response
@@ -80,11 +104,21 @@ def main():
 
     API_LOGGER_SIGNAL.listen += listener
     try:
-        assert matches_sensitive_key.__module__ == "drf_api_logger.compatibility"
-        assert matches_sensitive_key(" client-access-token ", {"token"})
-        assert matches_sensitive_key("TOKEN", {"token"})
-        assert not matches_sensitive_key("tokenizer", {"token"})
+        from api_logger.masking import sensitive
+
+        assert matches_sensitive_key is sensitive
+        # Older source checkouts can still use the local predicate without api_logger.
+        with patch.dict(sys.modules, {"api_logger.masking": None}):
+            fallback = runpy.run_path(str(actual / "compatibility.py"))[
+                "matches_sensitive_key"
+            ]
+        for predicate in (matches_sensitive_key, fallback):
+            assert predicate(" client-access-token ", {"token"})
+            assert predicate("TOKEN", {"token"})
+            assert not predicate("tokenizer", {"token"})
         passed("standalone_masking_predicate")
+        app = get_wsgi_application()
+        assert instrument(app) is app
         response = Client().post(
             "/echo/",
             data='{"password":"fixture-secret"}',
@@ -146,7 +180,7 @@ def main():
         "execution_passed": True,
         "installed_runtime": True,
         "runtime_matches_checkout": matched,
-        "package_origins": {"drf_api_logger": origin},
+        "package_origins": origins,
         "records": records,
         "tests_run": len(records),
         "skips": 0,
@@ -154,7 +188,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     print(
-        f"Standalone native installation passed {len(records)} behavioral/artifact checks"
+        f"Unified Django installation passed {len(records)} behavioral/artifact checks"
     )
 
 

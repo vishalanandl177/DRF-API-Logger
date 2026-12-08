@@ -10,9 +10,9 @@ DRF API Logger
    :target: https://opensource.org/licenses/Apache-2.0
    :alt: License
 
-Request and response observability for Django REST Framework: configurable
-logging, profiling, masking, and admin analytics with production safety
-controls.
+Request and response logging for Django REST Framework, Flask and FastAPI.
+All three install ``drf-api-logger``. Flask and FastAPI call ``instrument(app)``
+during setup to select their adapter. See :doc:`universal_logger`.
 
 Use DRF API Logger when you need to inspect API calls without writing fragile
 custom middleware. It captures request and response metadata, masks sensitive
@@ -80,8 +80,8 @@ Installation
 
    pip install drf-api-logger
 
-Configuration
--------------
+Django configuration
+--------------------
 
 Add ``drf_api_logger`` to your ``INSTALLED_APPS``:
 

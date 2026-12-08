@@ -1,8 +1,9 @@
 DRF, Flask and FastAPI certification
 ====================================
 
-DRF, Flask and FastAPI share release version 1.5.0. On December 8, 2026,
-all 666 framework and flag checks passed. For Flask and FastAPI, throughput,
+DRF, Flask and FastAPI share the ``drf-api-logger`` distribution from 1.5.0.
+On December 8, 2026, all 666 framework and flag checks passed.
+For Flask and FastAPI, throughput,
 HTTP latency and event-loop delay are reported for capacity planning. Release
 checks still cover application responses, masking, queue bounds, delivery and
 recovery from output failures. Native Django retains its compatibility checks.
@@ -22,10 +23,43 @@ Flask                                 75                           147
 FastAPI                               75                           147
 =====================  =================  ============================
 
+Request data and output
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 23 38 39
+
+   * - Feature
+     - Django REST Framework
+     - Flask and FastAPI
+   * - URLs and queries
+     - Configurable URL or path with sensitive query values masked
+     - Matched route template when available. Masked query capture is opt-in.
+   * - Client IP
+     - First forwarded address, falling back to the peer address
+     - Peer address, opt-in
+   * - Headers and bodies
+     - Request headers and supported JSON or text bodies
+     - Request and response headers or complete JSON bodies, opt-in and size-limited
+   * - Endpoint policy and sampling
+     - Rules or Python callbacks. Sampling applies to profiling.
+     - Rules by method or path. Sampling applies to log events.
+   * - Delivery
+     - Database batches and synchronous signal listeners
+     - JSON to stdout, Python logger or a worker callback
+   * - Metrics and monitoring
+     - Optional aggregate API metrics, Prometheus exporter, security signals,
+       OpenTelemetry and Sentry helpers
+     - Per-request timing and delivery counters
+
+Real-server checks
+------------------
+
 Across 18 installed Windows and Linux environments, 20,184 tests passed. All six
 Windows fork skips passed in their matching Linux environments.
 
-The 1.5.0 release wheels also passed real-server checks on Windows and Linux,
+The 1.5.0 adapters also passed real-server checks on Windows and Linux,
 including Django WSGI and ASGI, Flask, FastAPI and forked workers. In a separate
 7,800-request fault test, Flask and FastAPI preserved HTTP responses through
 slow, failed and blocked outputs and resumed delivery after recovery. A native

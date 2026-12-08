@@ -327,6 +327,20 @@ Recommended operating pattern:
 - Use ``signal: False`` when signal listeners export externally and a request
   should remain local to database logging.
 
+Upgrading large MySQL or MariaDB log tables
+-------------------------------------------
+
+Django migration ``0003`` in version 1.2.0 added ``profiling_data`` and
+``sql_query_count`` to ``drf_api_logs``. If your installation has not applied
+it, inspect the generated SQL with ``python manage.py sqlmigrate drf_api_logger 0003``.
+Adding columns may lock or rebuild a large table depending on the
+database version, engine and table definition. Validate the operation before
+running it in production.
+
+If you use online DDL or a schema migration tool, verify that the resulting
+columns match migration ``0003`` before marking it applied with
+``python manage.py migrate drf_api_logger 0003 --fake``.
+
 Database Indexes
 ----------------
 

@@ -11,7 +11,12 @@ class PlatformEvidence(unittest.TestCase):
                 "platform": system,
                 "python": python + ".99",
                 "suite": suite,
-                "versions": {k: v + ".0" for k, v in deps.items()},
+                "versions": {
+                    "drf-api-logger": "1.5.0",
+                    "Django": "5.2.0",
+                    "djangorestframework": "3.16.0",
+                    **{k: v + ".0" for k, v in deps.items()},
+                },
                 "execution_passed": True,
                 "installed_runtime": True,
                 "runtime_matches_checkout": True,
@@ -52,17 +57,21 @@ class PlatformEvidence(unittest.TestCase):
             reports[0][key] = value
             self.assertNotEqual(assess(reports)["status"], "passed")
 
-    def test_framework_free_and_skip_rules(self):
+    def test_clean_install_and_skip_rules(self):
         reports = self.fixture()
-        next(r for r in reports if r["suite"] == "core")["versions"] = {
-            "Django": "6.1.0"
-        }
-        self.assertNotEqual(assess(reports)["status"], "passed")
-        reports = self.fixture()
-        next(r for r in reports if r["suite"] == "standalone")["versions"][
-            "drf-api-logger-core"
-        ] = "1.5.0"
-        self.assertNotEqual(assess(reports)["status"], "passed")
+        versions = next(r for r in reports if r["suite"] == "core")["versions"]
+        for package, value in (
+            ("flask", "3.1.0"),
+            ("drf-api-logger", None),
+            ("Django", None),
+            ("djangorestframework", None),
+            ("drf-api-logger-core", "1.5.0"),
+        ):
+            with self.subTest(package=package):
+                original = versions.get(package)
+                versions[package] = value
+                self.assertNotEqual(assess(reports)["status"], "passed")
+                versions[package] = original
         reports = self.fixture()
         reports[-1]["records"][0]["outcome"] = "skipped"
         self.assertNotEqual(assess(reports)["status"], "passed")
