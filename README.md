@@ -7,7 +7,7 @@
 [![Downloads](https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&left_color=black&right_color=orange&left_text=Downloads)](http://pepy.tech/project/drf-api-logger)
 [![License](https://img.shields.io/badge/license-Apache%202.0-red.svg)](https://opensource.org/licenses/Apache-2.0)
 
-**Request and response observability for Django REST Framework.** Configurable logging, profiling, masking, and admin analytics with production safety controls.
+**Request/response logging for Django REST Framework.** Includes profiling, masking, and admin analytics with production safety controls.
 
 For Flask and FastAPI, install the universal preview from this checkout and
 instrument your app after registering its routes. The preview detects the
