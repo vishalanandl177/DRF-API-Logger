@@ -11,3 +11,9 @@ build/
 dist/
 test_dist/
 *.prof
+*.egg-info/
+.coverage-*
+dist-universal/
+dist-django/
+.venv-*/
+.pytest_cache/

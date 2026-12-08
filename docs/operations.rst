@@ -1,6 +1,12 @@
 Operations Guide
 ================
 
+The opt-in native settings ``DRF_LOGGER_QUEUE_MAX_BYTES`` and
+``DRF_LOGGER_RECOVERY_ENABLED`` are described in :doc:`universal_migration`.
+Defaults preserve the unbounded legacy queue and existing worker behavior.
+The universal preview's bounded queue, capture expiry, sink circuit breaker and
+shutdown deadline are separate contracts; see :doc:`universal_logger`.
+
 This guide covers production operation for DRF API Logger database logging,
 retention, and health checks.
 

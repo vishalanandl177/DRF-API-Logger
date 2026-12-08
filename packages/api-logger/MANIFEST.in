@@ -1,0 +1,2 @@
+include LICENSE README.md
+include tests/flag_contracts.json

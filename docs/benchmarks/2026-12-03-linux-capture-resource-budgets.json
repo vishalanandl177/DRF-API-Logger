@@ -1,0 +1,248 @@
+{
+  "kind": "capture_resource_calibration",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": 4,
+  "batch": 100,
+  "repeats": 5,
+  "harness_sha256": "2c7fe18f9619028db555798085a441e12304f554b71a3ce9757bf504249aa7ce",
+  "rules": {
+    "cpu_multiplier": 32,
+    "cpu_floor_us": 500,
+    "allocation_multiplier": 16,
+    "allocation_floor_bytes": 262144
+  },
+  "fixtures": {
+    "json1k": {
+      "body_bytes": 1024,
+      "chunks_per_direction": 1,
+      "body_sha256": "291185ac26855cb9abe02e47b09135b9b2b651d72976b5701b26769022093b1d",
+      "reference": {
+        "cpu_us_per_event": [
+          2.97158,
+          3.07745,
+          3.0370999999999997,
+          3.04135,
+          3.0178499999999997
+        ],
+        "peak_traced_bytes": [
+          4737,
+          4737,
+          4737,
+          4737,
+          4737
+        ]
+      },
+      "cpu_limit_us_per_event": 598.4784,
+      "allocation_limit_bytes": 337936
+    },
+    "request_boundary": {
+      "body_bytes": 32768,
+      "chunks_per_direction": 1,
+      "body_sha256": "606f262d10d9f4c9d1a4c57ca49b87d978b21ccf174ceea10dc85164f0a1d147",
+      "reference": {
+        "cpu_us_per_event": [
+          44.83851,
+          45.47339,
+          44.65798,
+          45.914519999999996,
+          44.30773000000001
+        ],
+        "peak_traced_bytes": [
+          99969,
+          99969,
+          99969,
+          99969,
+          99969
+        ]
+      },
+      "cpu_limit_us_per_event": 1969.2646399999999,
+      "allocation_limit_bytes": 1861648
+    },
+    "request_over": {
+      "body_bytes": 32769,
+      "chunks_per_direction": 1,
+      "body_sha256": "368c9b85cd659e9875a8f008007b7c4204b539567607d86eca5997e36eadc65c",
+      "reference": {
+        "cpu_us_per_event": [
+          21.31371,
+          20.85273,
+          22.27734,
+          21.636830000000003,
+          21.32439
+        ],
+        "peak_traced_bytes": [
+          67020,
+          67020,
+          67020,
+          67020,
+          67020
+        ]
+      },
+      "cpu_limit_us_per_event": 1212.8748799999998,
+      "allocation_limit_bytes": 1334464
+    },
+    "response_boundary": {
+      "body_bytes": 65536,
+      "chunks_per_direction": 1,
+      "body_sha256": "6fca25169cee7bceafef980c5be623dba0a87e7f70b42096d69b3c4132903f94",
+      "reference": {
+        "cpu_us_per_event": [
+          42.182449999999996,
+          43.520160000000004,
+          41.64546,
+          41.24442,
+          41.30607
+        ],
+        "peak_traced_bytes": [
+          132554,
+          132554,
+          132554,
+          132554,
+          132554
+        ]
+      },
+      "cpu_limit_us_per_event": 1892.6451200000001,
+      "allocation_limit_bytes": 2383008
+    },
+    "response_over": {
+      "body_bytes": 65537,
+      "chunks_per_direction": 1,
+      "body_sha256": "7c44cbbb78c4b9d5020aa3861675d3ca2ae503f9ce834d047b66b3216a93550d",
+      "reference": {
+        "cpu_us_per_event": [
+          0.08247,
+          0.08109000000000001,
+          0.08131999999999999,
+          0.08059000000000001,
+          0.08293
+        ],
+        "peak_traced_bytes": [
+          76,
+          76,
+          76,
+          76,
+          76
+        ]
+      },
+      "cpu_limit_us_per_event": 502.65376,
+      "allocation_limit_bytes": 263360
+    },
+    "many_keys": {
+      "body_bytes": 18218,
+      "chunks_per_direction": 1,
+      "body_sha256": "6d0faafc9dcc8dfc7248f271969183978d35b3261b534868af0647ce1313bd4b",
+      "reference": {
+        "cpu_us_per_event": [
+          164.3125,
+          167.23007,
+          161.56503,
+          161.03904999999997,
+          161.75007
+        ],
+        "peak_traced_bytes": [
+          262292,
+          262292,
+          262292,
+          262292,
+          262292
+        ]
+      },
+      "cpu_limit_us_per_event": 5851.36224,
+      "allocation_limit_bytes": 4458816
+    },
+    "too_many_nodes": {
+      "body_bytes": 23472,
+      "chunks_per_direction": 1,
+      "body_sha256": "9c62b5af15cc407329a959a6b82009b4d4b1bfeb6e62048f0a6a032839febdee",
+      "reference": {
+        "cpu_us_per_event": [
+          208.95645000000002,
+          209.17647,
+          201.90348,
+          206.13331,
+          210.0839
+        ],
+        "peak_traced_bytes": [
+          305859,
+          305859,
+          305859,
+          305859,
+          305859
+        ]
+      },
+      "cpu_limit_us_per_event": 7222.6848,
+      "allocation_limit_bytes": 5155888
+    },
+    "too_deep": {
+      "body_bytes": 69,
+      "chunks_per_direction": 1,
+      "body_sha256": "afe82d317ffec17b64d315dcac87c4aad708708fa7a7b155300d785f49011c86",
+      "reference": {
+        "cpu_us_per_event": [
+          3.0183899999999997,
+          3.15281,
+          2.9744200000000003,
+          2.93854,
+          3.04998
+        ],
+        "peak_traced_bytes": [
+          3636,
+          3580,
+          3580,
+          3580,
+          3580
+        ]
+      },
+      "cpu_limit_us_per_event": 600.88992,
+      "allocation_limit_bytes": 320320
+    },
+    "malformed": {
+      "body_bytes": 32046,
+      "chunks_per_direction": 1,
+      "body_sha256": "41bc4b2b7e8361ed9d67b394083d583dd2c70a4944cc7dc8cc3d0ecba5e805a3",
+      "reference": {
+        "cpu_us_per_event": [
+          30.42709,
+          33.94106,
+          31.87143,
+          34.00405,
+          29.875970000000002
+        ],
+        "peak_traced_bytes": [
+          33749,
+          33749,
+          33749,
+          33749,
+          33749
+        ]
+      },
+      "cpu_limit_us_per_event": 1588.1296,
+      "allocation_limit_bytes": 802128
+    },
+    "chunked": {
+      "body_bytes": 8192,
+      "chunks_per_direction": 256,
+      "body_sha256": "90c6a5f1be8b05a28740fa6ead3f9eb5231a68a16c6707cd66864a0412e3c8b7",
+      "reference": {
+        "cpu_us_per_event": [
+          14.63081,
+          14.553799999999999,
+          14.59738,
+          14.69139,
+          14.62797
+        ],
+        "peak_traced_bytes": [
+          45353,
+          45353,
+          45353,
+          45353,
+          45353
+        ]
+      },
+      "cpu_limit_us_per_event": 970.12448,
+      "allocation_limit_bytes": 987792
+    }
+  },
+  "scope": "universal shared JSON capture core; application buffers and total RSS are outside this envelope"
+}

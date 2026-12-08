@@ -1,0 +1,206 @@
+{
+  "platform": "Windows",
+  "matrix": [
+    {
+      "environment": "py310-django42-drf316",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 12.718471999978647,
+        "skipped": false
+      },
+      "tests_run": 340,
+      "versions": [
+        "django==4.2.30",
+        "djangorestframework==3.16.1"
+      ]
+    },
+    {
+      "environment": "py311-django42-drf316",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 8.32140940008685,
+        "skipped": false
+      },
+      "tests_run": 340,
+      "versions": [
+        "django==4.2.30",
+        "djangorestframework==3.16.1"
+      ]
+    },
+    {
+      "environment": "py312-django52-drf316",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 9.672506400151178,
+        "skipped": false
+      },
+      "tests_run": 340,
+      "versions": [
+        "django==5.2.19",
+        "djangorestframework==3.16.1"
+      ]
+    },
+    {
+      "environment": "py313-django60-drf317",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 12.722266499884427,
+        "skipped": false
+      },
+      "tests_run": 340,
+      "versions": [
+        "django==6.0.10",
+        "djangorestframework==3.17.2"
+      ]
+    },
+    {
+      "environment": "py313-django61-drf318",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 14.014875000109896,
+        "skipped": false
+      },
+      "tests_run": 340,
+      "versions": [
+        "django==6.1.3",
+        "djangorestframework==3.18.3"
+      ]
+    },
+    {
+      "environment": "universal-core",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 2.294046000111848,
+        "skipped": false
+      },
+      "tests_run": 55,
+      "versions": []
+    },
+    {
+      "environment": "universal-min",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 4.045390299987048,
+        "skipped": false
+      },
+      "tests_run": 69,
+      "versions": [
+        "fastapi==0.115.14",
+        "flask==3.0.3",
+        "starlette==0.41.3",
+        "uvicorn==0.30.6",
+        "waitress==3.0.2"
+      ]
+    },
+    {
+      "environment": "universal-current",
+      "result": {
+        "success": true,
+        "exit_code": 0,
+        "duration": 3.6487865999806672,
+        "skipped": false
+      },
+      "tests_run": 69,
+      "versions": [
+        "fastapi==0.165.0",
+        "flask==3.1.3",
+        "starlette==1.10.0",
+        "uvicorn==0.55.0",
+        "waitress==3.0.2"
+      ]
+    }
+  ],
+  "coverage": {
+    "django": {
+      "covered_lines": 2617,
+      "num_statements": 2883,
+      "percent_covered": 90.77349982656955,
+      "percent_covered_display": "91",
+      "missing_lines": 266,
+      "excluded_lines": 0,
+      "percent_statements_covered": 90.77349982656955,
+      "percent_statements_covered_display": "91"
+    },
+    "universal": {
+      "covered_lines": 1121,
+      "num_statements": 1248,
+      "percent_covered": 89.82371794871794,
+      "percent_covered_display": "90",
+      "missing_lines": 127,
+      "excluded_lines": 0,
+      "percent_statements_covered": 89.82371794871794,
+      "percent_statements_covered_display": "90"
+    }
+  },
+  "performance": {
+    "baseline": {
+      "requests_per_second": 10990.31146889209,
+      "p95_us": 885.3,
+      "p99_us": 1004.3,
+      "server_cpu_seconds": 8.984375,
+      "delivery_valid": true,
+      "http_errors": 0,
+      "runs": 5,
+      "requests_per_run": 100000
+    },
+    "disabled": {
+      "requests_per_second": 10456.812111147816,
+      "p95_us": 952.5,
+      "p99_us": 1088.8,
+      "server_cpu_seconds": 9.25,
+      "delivery_valid": true,
+      "http_errors": 0,
+      "runs": 5,
+      "requests_per_run": 100000
+    },
+    "metadata": {
+      "requests_per_second": 7292.200258329871,
+      "p95_us": 1323.8,
+      "p99_us": 1479.2,
+      "server_cpu_seconds": 13.234375,
+      "delivery_valid": true,
+      "http_errors": 0,
+      "runs": 5,
+      "requests_per_run": 100000
+    },
+    "capture": {
+      "requests_per_second": 5746.600457731799,
+      "p95_us": 1632.7,
+      "p99_us": 1780.8,
+      "server_cpu_seconds": 17.234375,
+      "delivery_valid": true,
+      "http_errors": 0,
+      "runs": 5,
+      "requests_per_run": 100000
+    },
+    "metadata_loss_percent": 33.64882989012338,
+    "status": "FAIL: 5 percent metadata throughput gate unmet; disabled calibration unresolved",
+    "source_sha256": "e7cd66acd1936659d4a42fdb6c4eb9a9d514ec069590d0380b9c6478987eaeeb"
+  },
+  "artifacts": [
+    {
+      "file": "drf_api_logger-1.4.1-py3-none-any.whl",
+      "sha256": "5330456c7019af2e66e09fe3f9c1c8600c6c8d9e88771c4e8b951686275ad8b5"
+    },
+    {
+      "file": "drf_api_logger-1.4.1.tar.gz",
+      "sha256": "c72c66b4f797ba279cbcf3d41d5de07933db5f98bdbcaee5877ca6feec2fd01d"
+    },
+    {
+      "file": "api_logger-0.1.0a1-py3-none-any.whl",
+      "sha256": "86ed0ed9bea9f92e284653def6a44d27546cd8906717f6662734b9ca1a394d74"
+    },
+    {
+      "file": "api_logger-0.1.0a1.tar.gz",
+      "sha256": "e3802f47776abf0490a72b91117e4691ce69ca1a306f4f327d327a712637a47b"
+    }
+  ],
+  "published": false
+}

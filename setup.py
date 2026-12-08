@@ -18,7 +18,7 @@ setuptools.setup(
     long_description=get_long_desc(),
     long_description_content_type="text/markdown",
     url="https://github.com/vishalanandl177/DRF-API-Logger",
-    packages=setuptools.find_packages(exclude=["tests", "tests.*"]),
+    packages=setuptools.find_packages(include=["drf_api_logger", "drf_api_logger.*"]),
     install_requires=[
         "Django>=4.2",
         "djangorestframework>=3.16",

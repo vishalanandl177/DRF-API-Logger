@@ -143,6 +143,160 @@ Monitor `queue_backlog`, `dropped_count`, and `failed_insert_count` in productio
 
 ## Contribution Expectations
 
+The universal preview has independent tests and artifacts:
+
+```bash
+python -m pip install ./packages/api-logger Flask FastAPI httpx
+python -m unittest discover -s packages/api-logger/tests -q
+tox -e universal-min,universal-current,universal-core
+python -m build ./packages/api-logger --outdir dist-universal
+python -m build . --outdir dist-django
+python -m twine check dist-universal/* dist-django/*
+```
+
+`tests/flag_contracts.json` inventories all legacy settings;
+`packages/api-logger/tests/flag_contracts.json` inventories universal options.
+Inventory tests detect new names without contracts; they do not replace behavioral
+tests. The core-only tox environment has no framework dependencies. Linux CI
+exercises fork behavior; a Windows skip is not fork validation.
+
+### Traceable flag evidence
+
+Install the optional Prometheus client for native metric export tests. It is a
+development dependency, not a new mandatory runtime dependency. Install the local
+universal package plus Flask/FastAPI/httpx for adapter tests.
+
+```bash
+python scripts/verify_flags.py --suite native --output build/flag-results/native.json
+python scripts/verify_flags.py --suite universal --output build/flag-results/universal.json --allow-windows-fork-skip
+python scripts/verify_flags.py --suite core --output build/flag-results/core.json --allow-windows-fork-skip
+python scripts/report_flags.py build/flag-results/native.json build/flag-results/universal.json --output build/flag-matrix
+```
+
+The report command exits nonzero while contracts are incomplete. Its JSON and CSV
+distinguish unsupported-option rejection, local behavioral verification, failures,
+and missing evidence. Missing exact test IDs, setup errors, failed subtests,
+duplicate IDs, and source/test/manifest hash mismatches cannot count as passes.
+The Windows option permits only the named POSIX-fork skip; it remains recorded as
+skipped. Linux must execute that test. `--allow-platform-skips` is for development
+diagnostics only and never changes recorded outcomes.
+
+The five native tox environments, universal minimum/current environments,
+framework-free core, and `standalone-native` emit results under
+`build/flag-results`. All nine run on Windows and Linux. Tox imports runtime
+packages from the installed distributions before exposing checkout tests and
+verifies their Python files match the checkout. The standalone environment
+checks real DRF responses, masking, tracing, status policy, assets and migrations
+without installing the universal core.
+
+The workflow requires every interpreter, runs actual server protocol checks on
+both OSes, and joins all environment artifacts with `--require-platforms`.
+It preserves source line endings so cross-platform hashes are comparable.
+The only permitted Windows skip is the POSIX fork case, with passing evidence
+required from its matching Linux environment. Configuring CI does not establish
+that a remote workflow has run; the report records local execution separately.
+
+To deliberately refresh case references after adding or renaming tests, run
+`python scripts/refresh_flag_contracts.py` in the full development environment and
+review the native, universal, integration and interaction manifest diffs. This
+records test declarations, not passing results.
+Then rerun verification; earlier artifacts have stale contract/harness hashes.
+
+The universal interaction suite uses 65 deterministic configurations for all 41
+options, with two documented representative values each. It checks every permitted
+pair, excluding logging context enabled with correlation disabled. This supplements
+individual flag tests and does not exhaust numeric values, arbitrary callbacks,
+overload schedules, or all higher-order combinations.
+
+The native interaction suite includes all 50 settings in a deterministic binary
+covering array, plus admitted-request rows that prevent filters from hiding
+other enabled features. It runs 128 configurations through each native protocol.
+`verification/interaction_contracts.json` records selected values and exact test
+IDs. The detect-only security mode is a fixed factor, not two distinct behaviors.
+
+Run the standalone real-server checks in an environment containing both local
+distributions, Django/DRF, Flask, FastAPI, Uvicorn and psutil:
+
+```bash
+python scripts/certify_protocols.py --output build/protocols.json
+```
+
+This checks Django WSGI/ASGI, Flask WSGI and FastAPI ASGI over loopback HTTP,
+including file transfer, SSE, disconnects, application errors, 404/405 responses,
+masking and orderly shutdown. Linux also verifies a two-worker forked server.
+FastAPI background failure must preserve the completed response and produce a
+separate diagnostic. Every child has an external deadline and cleanup.
+
+Attach a reference benchmark to the flag report with
+`--performance path/to/benchmark.json`. The reporter validates the benchmark's
+source and harness hashes and evaluates paired throughput, p95/p99 and event-loop
+limits using conservative confidence intervals. Missing, noisy or lossy evidence
+cannot pass. The command's exit status gates flag contracts and, when requested,
+platforms; inspect `performance_acceptance` and `release_accepted` separately.
+
+`scripts/benchmark_universal.py` measures local CPU-path overhead.
+`scripts/benchmark_universal_server.py` measures paired real HTTP workloads.
+`scripts/stress_universal_memory.py` exercises a blocked sink and bounded shutdown.
+These use synthetic data. Review throughput, errors, drops and memory alongside
+latency. See the implementation evidence for measured results and open gates;
+passing unit tests does not establish the performance contract.
+
+`scripts/benchmark_frameworks.py` exercises real Django/DRF, Flask, and FastAPI
+HTTP endpoints, checking response contents, delivery counters, CPU, latency,
+memory, and synthetic output faults. See the
+[framework benchmark report](docs/benchmarks/2026-12-02-certification.md)
+for configurations, commands, raw results, and known environment limitations.
+The [December 3 assessment](docs/benchmarks/2026-12-03-certification.md) records
+the current source fingerprint, saturation measurements and per-option costs.
+Run `scripts/report_profile_costs.py MATRIX WSGI_PROFILES ASGI_PROFILES --output DIRECTORY`
+to join the behavior matrix to the measured profiles. The lookup identifies
+nested settings covered by parent profiles and gives both native protocols.
+
+To check the saturation, moderate-load and equivalent-mode migration timing
+gates against the current checkout, run:
+
+```bash
+python scripts/assess_reference_performance.py --directory build --reference-revision 835dfbc3ac7364429c2a8c554c05ce14b48f6a86 --output build/timing-assessment.json
+```
+
+The command exits nonzero when a required timing group fails, is inconclusive,
+or lacks matching source and harness evidence. The JSON contains per-scenario
+intervals and reasons for missing evidence.
+It uses disposable loopback servers and temporary SQLite databases. Benchmark
+dependencies and CPU affinity must be configured for the machine running it.
+
+`scripts/benchmark_native_migration.py` exports a recorded Git revision into a
+temporary directory and compares it with the candidate using identical Django
+settings, dependencies, HTTP servers and checked responses. Its default covers
+signal metadata under WSGI and ASGI with tiny and 1 KiB payloads. Use
+`--mode database --workloads json1k` for the separate real-SQLite comparison.
+Record `--reference-revision` explicitly. Five paired runs of 100,000 requests
+are required; a short pilot is only a harness check.
+
+For moderate offered load, use `benchmark_frameworks.py --suite moderate --rps N`
+with a rate chosen before the candidate run and below baseline saturation.
+Keep the same rate for baseline, metadata and capture. The moderate assessor
+uses scheduled p95/p99, including client-side waiting, and rejects mismatched
+rates or a baseline that cannot sustain 95% of the offered load. These results
+do not replace the peak-throughput gate. Additional declared repetitions are
+included in the assessment; missing pairs and invalid timings cannot pass.
+
+`scripts/profile_capture_resources.py calibrate --output build/capture-budgets.json`
+freezes a standard-library parsing reference before measuring the shared capture
+core with `measure --budgets build/capture-budgets.json --output build/capture-resources.json`.
+Calibration output cannot be overwritten. The fixed rules, fixtures and harness
+hash are validated before measurement. This envelope covers logger capture CPU
+and transient allocations, not application buffers or total process RSS.
+
+`scripts/profile_flag_costs.py --output build/flag-costs.json` records one active
+configuration for every supported top-level flag and separate baselines. Run it
+again with `--frameworks django --django-protocol asgi` for native ASGI. These
+whole-server CPU/RSS and allocation profiles are diagnostics, not equivalent
+feature parity or exhaustive timing of every value/combination.
+`scripts/profile_callback_isolation.py --output build/callback-costs.json` exposes
+the scheduling effects of fixed-duration CPU-bound and GIL-holding callbacks.
+Do not run benchmarks concurrently with test suites or builds.
+
 - Add or update tests for every behavior change.
 - Watch new tests fail before implementing behavior.
 - Observability integrations must keep optional third-party packages out of install requirements and must not export headers, bodies, secrets, or high-cardinality IDs as metrics labels.

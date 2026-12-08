@@ -1,0 +1,75 @@
+"""Diagnostic cost floor for a pre-encoded event. Never a certification candidate."""
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from statistics import mean
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+from scripts import benchmark_frameworks as http
+
+if "--serve" in sys.argv:
+    from api_logger import LoggerConfig
+    from api_logger.delivery import Runtime
+    from api_logger.events import EncodedEvent
+    original = http.make_app
+
+    def make_app(framework, mode, probe, database, bounded, faults, django_protocol):
+        app = original(framework, "baseline", probe, database, bounded, faults, django_protocol)
+        if mode == "baseline":
+            return app
+        runtime = Runtime(LoggerConfig(), probe)
+        runtime.start()
+        event = EncodedEvent(b'{"fixture":"delivery-cost-floor"}')
+        previous = probe.health
+        def health():
+            result = previous()
+            result["logger"] = runtime.status()
+            return result
+        probe.health = health
+        def submit():
+            ticket = runtime.reserve()
+            if ticket is not None:
+                runtime._publish(ticket, event, len(event.data))
+        if framework == "fastapi":
+            async def asgi(scope, receive, send):
+                if scope["type"] != "http":
+                    return await app(scope, receive, send)
+                await app(scope, receive, send)
+                submit()
+            return asgi
+        def wsgi(environ, start_response):
+            result = app(environ, start_response)
+            submit()
+            return result
+        return wsgi
+
+    http.make_app = make_app
+    http.main()
+else:
+    import psutil
+    args = argparse.Namespace(server_cpus=[4], wsgi_threads=1)
+    psutil.Process().cpu_affinity([6])
+    http.__file__ = __file__
+    rows = []
+    for framework in ("flask", "fastapi"):
+        losses = []
+        for repetition in range(3):
+            pair = {}
+            for mode in (("baseline", "metadata") if repetition % 2 == 0 else ("metadata", "baseline")):
+                with http.server(framework, mode, args) as (port, process):
+                    assert not http.load(port, "tiny", 500, 8)["errors"]
+                    row = http.measure(port, process, "tiny", 20000, 8)
+                    assert not row["errors"]
+                    if mode == "metadata":
+                        final, complete = http.drain(port, 20500, mode, framework)
+                        assert complete and final["logger"]["delivered"] == 20500
+                        row["drained"] = final
+                    row.update(framework=framework, mode=mode, run=repetition)
+                    rows.append(row)
+                    pair[mode] = row["rps"]
+            losses.append(1 - pair["metadata"] / pair["baseline"])
+        print(framework, "pre-encoded delivery-only loss", mean(losses), flush=True)
+    Path(sys.argv[1]).write_text(json.dumps(rows, indent=2))

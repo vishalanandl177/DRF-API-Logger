@@ -1,0 +1,235 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "source_sha256": "762882490aaf17c7d6eda6f11c65e2908202823571d50daf65146b9fd3bc71e7",
+  "script_sha256": "1db51ef3cca7849ea25e19319fd8be70f5788bd580abc4d991a29cedcfd088ce",
+  "versions": {
+    "Django": "6.1.3",
+    "djangorestframework": "3.18.3",
+    "flask": "3.1.3",
+    "fastapi": "0.165.0",
+    "uvicorn": "0.55.0",
+    "waitress": "3.0.2",
+    "psutil": "7.2.2"
+  },
+  "configuration": {
+    "serve": false,
+    "framework": null,
+    "mode": "metadata",
+    "port": null,
+    "database": null,
+    "faults": false,
+    "bounded": false,
+    "suite": "database-failure",
+    "frameworks": [
+      "django"
+    ],
+    "requests": 500,
+    "runs": 5,
+    "resume": false,
+    "concurrency": 4,
+    "server_cpus": [
+      4
+    ],
+    "client_cpu": 6,
+    "wsgi_threads": 1,
+    "rps": 500,
+    "output": "build/linux-certification-database-failure.json"
+  },
+  "runs": [
+    {
+      "requests": 500,
+      "seconds": 0.39565306800000144,
+      "rps": 1263.7334079765008,
+      "p50_ms": 1.686478999999963,
+      "p95_ms": 8.331781999999066,
+      "p99_ms": 9.07074500000249,
+      "max_ms": 9.549004000007244,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 0.038145796999999995,
+      "connections_opened": 4,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 700,
+        "cpu_seconds": 0.123859647,
+        "rss": 49987584,
+        "threads": 3,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 0,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 700,
+        "cpu_seconds": 0.518928412,
+        "rss": 51298304,
+        "threads": 3,
+        "sink": {
+          "calls": 10,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 49,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 0,
+          "failed_insert_count": 451
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 0.39506876499999993,
+      "rss_peak": 51298304,
+      "threads_peak": 3,
+      "framework": "django",
+      "mode": "database_exception",
+      "phase": "database_exception",
+      "drained": {
+        "pid": 700,
+        "cpu_seconds": 0.519502466,
+        "rss": 51298304,
+        "threads": 3,
+        "sink": {
+          "calls": 11,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 0,
+          "failed_insert_count": 500
+        },
+        "loop_lag_p99_ms": null
+      }
+    },
+    {
+      "requests": 500,
+      "seconds": 0.5017175570000063,
+      "rps": 996.5766456125707,
+      "p50_ms": 3.2386529999826053,
+      "p95_ms": 8.53581699999495,
+      "p99_ms": 9.083191000001989,
+      "max_ms": 10.62000599998214,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 0.05103026000000001,
+      "connections_opened": 4,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 700,
+        "cpu_seconds": 0.519874996,
+        "rss": 51298304,
+        "threads": 3,
+        "sink": {
+          "calls": 11,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 0,
+          "failed_insert_count": 500
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 700,
+        "cpu_seconds": 1.021191711,
+        "rss": 52871168,
+        "threads": 3,
+        "sink": {
+          "calls": 88,
+          "successes": 76,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 5,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 489,
+          "failed_insert_count": 500
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 0.501316715,
+      "rss_peak": 52871168,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 700,
+        "cpu_seconds": 1.022459867,
+        "rss": 52871168,
+        "threads": 3,
+        "sink": {
+          "calls": 89,
+          "successes": 78,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 500,
+          "failed_insert_count": 500
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "future_delivery",
+      "phase": "future_delivery"
+    }
+  ]
+}

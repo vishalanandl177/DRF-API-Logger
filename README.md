@@ -9,6 +9,29 @@
 
 **Request and response observability for Django REST Framework.** Configurable logging, profiling, masking, and admin analytics with production safety controls.
 
+A separate [universal logger preview](docs/universal_logger.rst) now lives in
+`packages/api-logger`, with automatic Flask/FastAPI/Starlette discovery and
+explicit ASGI/WSGI adapters. Install it from this checkout; its public package
+name and release are not finalized. Performance acceptance remains a release
+gate. Existing Django setup and defaults remain supported; see the
+[compatibility guide](docs/universal_migration.rst).
+
+The [implementation evidence](docs/plans/2026-11-30-universal-implementation-evidence.md)
+tracks validation and outstanding release gates. The 5% metadata throughput-loss
+target remains required and has not yet been demonstrated.
+
+The current preview freezes metadata at response completion and encodes it on
+the bounded delivery worker. The December 3 functional rerun passes 18 installed
+environments and 18,584 test executions, with three expected Windows fork skips.
+At saturation, metadata logging reduced throughput by 21.76% to 27.61% on
+Flask and 16.82% to 21.09% on FastAPI. All four comparisons exceeded the 5%
+limit. See the [December 3 certification measurements](docs/benchmarks/2026-12-03-certification.md).
+
+New optional Django settings are `DRF_LOGGER_QUEUE_MAX_BYTES=None` and
+`DRF_LOGGER_RECOVERY_ENABLED=False`. A positive byte cap bounds the queue's
+retained-payload estimate; recovery supervises confirmed worker exits without
+replaying failed batches. Both preserve the existing default behavior.
+
 Use `drf-api-logger` when you need to inspect DRF API calls without writing fragile custom middleware. It captures request and response metadata, masks sensitive values, stores logs asynchronously, shows slow APIs in Django admin, and can profile SQL-heavy endpoints when enabled.
 
 ```bash
@@ -473,6 +496,10 @@ DRF_API_LOGGER_ENABLE_TRACING = True  # Default: False
 ```
 
 **Custom Tracing Function:**
+
+Omit `DRF_API_LOGGER_TRACING_FUNC` or set it to `None` to use the built-in UUID
+generator when no configured tracing header is present.
+
 ```python
 # Use custom UUID generator
 DRF_API_LOGGER_TRACING_FUNC = 'myapp.utils.generate_trace_id'
@@ -567,6 +594,9 @@ identifying values.
 
 Use endpoint-specific rules when an API needs different logging, masking,
 payload minimization, or signal/export behavior:
+
+Status-class selectors (`status_class` / `status_classes`) use the completed
+response status and work with correlation enabled or disabled.
 
 ```python
 DRF_API_LOGGER_POLICY = {
@@ -773,6 +803,14 @@ coverage report
 
 For detailed testing instructions, see [TESTING.md](TESTING.md).
 
+Flag verification uses exact test IDs, individual subtest results, and source
+hashes. Native Django settings and universal Flask/FastAPI options have separate
+support contracts. See the [flag verification report](docs/validation/flag-verification/README.md)
+for the complete enumerated flag matrix, Windows/Linux installed-package checks,
+and the failed performance gate. The reference run completed 9 million requests;
+metadata logging exceeded the retained 5% throughput-loss limit. Passing flag
+tests does not establish release acceptance or cover arbitrary user callbacks.
+
 ## 🚀 Performance & Production
 
 ### Production Diagnostics
@@ -829,9 +867,15 @@ For high-traffic applications:
 
 ### Performance Impact
 
-- **Low request-path overhead** from enqueue-only background processing
+- **Background database writes** with request-time capture, masking, and enqueue costs; signal listeners run synchronously
 - **Observable queue backlog** via `LOGGER_THREAD.get_status()` for health checks
 - **Efficient storage** (bulk database operations)
+
+See the [Django, Flask, and FastAPI benchmark report](docs/benchmarks/2026-12-02-certification.md)
+for measured overhead, output-failure behavior, and test limitations. Background
+delivery does not eliminate request CPU cost or guarantee bounded memory with
+the legacy default queue. Flask and FastAPI results cover the local universal
+preview, not the published Django distribution.
 
 Example health check:
 

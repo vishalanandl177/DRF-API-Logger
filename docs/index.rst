@@ -25,6 +25,8 @@ profile SQL-heavy endpoints when enabled.
 
    quickstart
    asgi
+   universal_logger
+   universal_migration
    observability_integrations
    metrics
    security_signals
@@ -360,7 +362,7 @@ Configuration Reference
      - ``False``
      - Enable request tracing IDs
    * - ``DRF_API_LOGGER_TRACING_FUNC``
-     - str
+     - str or None
      - ``None``
      - Custom tracing ID generator (dotted path)
    * - ``DRF_API_LOGGER_TRACING_ID_HEADER_NAME``
@@ -496,6 +498,9 @@ Access the tracing ID in views:
        return Response({'status': 'ok'})
 
 Custom tracing ID generator:
+
+Omit ``DRF_API_LOGGER_TRACING_FUNC`` or set it to ``None`` for the built-in UUID
+generator. A configured incoming tracing header still takes precedence.
 
 .. code-block:: python
 

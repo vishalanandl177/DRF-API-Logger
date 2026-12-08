@@ -1,0 +1,57 @@
+{
+  "artifact_sha256": {
+    "behavior-and-cost.csv": "a4c22e7252e5af04cf75f15094712881e2735d96a4505ea9b0f804082c68868b",
+    "costs-and-recovery.md": "7c95bb0ef73e4b07ebe923d6698ebac6af437913fc08bb7c382b2fa828ab03a3",
+    "profile-costs.csv": "26997bf00a88085d239364cdbc1f2449a924ad116b747dd5e9c60ccaa13e77f3",
+    "resource-observations.zip": "56e3c61d1bfe2205cd0e282f63a7fa0cd4f39adb1547cbc5f942d46e185cca16"
+  },
+  "blocked_sink_requests": 60000,
+  "callback_phases": 15,
+  "capture_fixture_count": 10,
+  "capture_resource_gate": "passed",
+  "cell_scopes": {
+    "active configuration": 132,
+    "integration contract": 15,
+    "parent option profile": 155,
+    "unsupported": 364
+  },
+  "cost_rows": 186,
+  "fault_records": 48,
+  "framework_cells": 666,
+  "healthy_saturation_gate": "assessed separately",
+  "input_sha256": {
+    "callback-isolation-current.json": "85544a092f269301034ce2409b4b4a1b101902e091c904a8812b270c473afbc7",
+    "capture-resource-budgets-current.json": "23d3773c411af1a756f21eb22ed9b40452844e4259338cc14a1fd9c8f72e47fc",
+    "capture-resources-current.json": "cf7bb28d4511c7de409316a3f0eaba9863d93a052a7280c619130b23aa6e95c6",
+    "context.json": "e6113bb39cb4418891f9bf6e434ba65d772aae3f3354aff2c9087c2e2444b3d9",
+    "database-failure-current.json": "b900460561db1b27dc780d197b1d4a358160fd1a9bffcb42214db987e242ed81",
+    "faults-current.json": "052b634b7b46367201ed3053ac1065b6326c991fdd63dd7b4c0a19d01b6d2a60",
+    "flag-cost-profiles-asgi-current.json": "5efaa643771d1194a9f3efd9d03c792703106fc18392f7e8c27410bf6e0dd236",
+    "flag-cost-profiles-current.json": "0e59fab0437a760683b54f8513ead15b4bdbe177830751007c1c78b20eedda65",
+    "memory-current.json": "d64077e8ce5c8750275303b9a394101ecc8a66811773b4680a23668a48546031",
+    "stall-current.json": "8a559d874f2c6c10f113c4726164f68b4e41d4943b71e33cb0de0549cbf98bbd"
+  },
+  "installed_certificate_sha256": "54abe96f1fe113ddec113ec8a62908df094650f7947b333fd57d850159cfe31c",
+  "long_stall_frameworks": [
+    "flask",
+    "fastapi"
+  ],
+  "matrix_sha256": "3870d4c278be6d5162cbfdc6f2dbfbca6da29d2b8231b29dff121a4c2fb7efed",
+  "memory_samples": 6,
+  "paired_fault_latency_gate": "assessed separately",
+  "profile_cpus": {
+    "client_cpu": 6,
+    "concurrency": 4,
+    "server_cpus": [
+      4
+    ],
+    "wsgi_threads": 1
+  },
+  "profiled_traffic_requests": 186000,
+  "provenance": {
+    "contracts_sha256": "c6cdd7ac068abca107ee0b1c259169d33f00b4f8d486d82f7696a3d414d8e29e",
+    "source_sha256": "1c2966ceb97a4abf13747f94b026ad28577e56c8915a668bf604b0d4fc0e5467",
+    "tests_sha256": "f962b635c73529d6157a4e749d3b237b05bb1b7fadbd89e3fc9499ebbb34d994"
+  },
+  "report_generator_sha256": "b680d6ec3989096f20305194ec60e31aa7732fbb3bdd31cebf3555777b44526d"
+}

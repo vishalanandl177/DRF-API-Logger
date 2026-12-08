@@ -1,3 +1,5 @@
+import math
+
 from django.conf import settings
 from django.utils.module_loading import import_string
 
@@ -153,13 +155,8 @@ def histogram_buckets_seconds():
             10,
         ),
     )
-    if not isinstance(value, (list, tuple)):
-        return None
-    buckets = []
-    for item in value:
-        if isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0:
-            buckets.append(float(item))
-    return tuple(buckets) or None
+    return _validated_buckets(value, (0.001, 0.0025, 0.005, 0.01, 0.025, 0.05,
+                                     0.1, 0.25, 0.5, 1, 2.5, 5, 10))
 
 
 def histogram_buckets_bytes():
@@ -178,13 +175,18 @@ def histogram_buckets_bytes():
             5000000,
         ),
     )
-    if not isinstance(value, (list, tuple)):
-        return None
-    buckets = []
-    for item in value:
-        if isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0:
-            buckets.append(float(item))
-    return tuple(buckets) or None
+    return _validated_buckets(value, (100, 500, 1000, 5000, 10000, 50000,
+                                     100000, 500000, 1000000, 5000000))
+
+
+def _validated_buckets(value, default):
+    if not isinstance(value, (list, tuple)) or not value:
+        return default
+    if any(type(item) not in (int, float) or not math.isfinite(item) or item <= 0
+           for item in value):
+        return default
+    buckets = tuple(float(item) for item in value)
+    return buckets if tuple(sorted(set(buckets))) == buckets else default
 
 
 def slow_request_threshold_seconds():
@@ -214,7 +216,6 @@ def security_metrics_enabled():
     return (
         metrics_enabled()
         and _as_bool("DRF_API_LOGGER_SECURITY_METRICS_ENABLED", False)
-        and "security" in set(metrics_groups() + ("security",))
     )
 
 

@@ -1,0 +1,39 @@
+{
+  "artifact_sha256": {
+    "behavior-and-cost.csv": "a4c22e7252e5af04cf75f15094712881e2735d96a4505ea9b0f804082c68868b",
+    "profile-costs.csv": "49218fdd3cd0e0c36aa6e7f633a0976d63c529c55c5a39baec50cb8acc3278cf",
+    "resource-observations.zip": "e8c3d9662edb0f51d87e8decca5a0374f909f82804aa0d954fc9068cb4d9ad3c"
+  },
+  "capture_fixture_count": 10,
+  "capture_resource_gate": "passed",
+  "cell_scopes": {
+    "active configuration": 132,
+    "integration contract": 15,
+    "parent option profile": 155,
+    "unsupported": 364
+  },
+  "cost_rows": 186,
+  "framework_cells": 666,
+  "healthy_saturation_gate": "assessed separately",
+  "input_sha256": {
+    "callback-isolation-current.json": "caf5efffde58a2b72ccc3d057e1383d3ca7b5cc1016217c26d978a81e653c483",
+    "capture-resource-budgets-current.json": "23d3773c411af1a756f21eb22ed9b40452844e4259338cc14a1fd9c8f72e47fc",
+    "capture-resources-current.json": "87ceca0a134bc753a3988cdbb7d2c8cfcfdcfaf08db1696dcea8081eec6ec979",
+    "context.json": "7ee0e0a41188cb65660cfe4348ec565d03b0ed37d1f1ea8cd4795b2d6ef24139",
+    "database-failure-current.json": "128b4b8864ce348bce8a0ab1cb5d6c3d79303bea7588fde3a58b8649b66a0900",
+    "faults-current.json": "dab1136cd96d5205942f7b800d2df947d755fca96fabd8afce38b2cfcdbaf387",
+    "flag-cost-profiles-asgi-current.json": "ebbd8f5995c2f7575750962e01dc82a45781efc9928c702577137e93cf027cdc",
+    "flag-cost-profiles-current.json": "afb525eb4747294ee603b4fc521c4a91b83ca598aade2051698c52add72ff74d",
+    "memory-current.json": "b19b5d2ab59331489d8901e2772c79c1b55d5cdc6cb46573c237864a4687a088",
+    "stall-current.json": "f2c2d453bb019a65857c9a861f9c0d178704d454839af2cdb47a1fbb883ea639"
+  },
+  "matrix_sha256": "6cd41fdf4ede1798f509f18bf8dbfa44af35aec76e248ba1341da77f0406ca01",
+  "paired_fault_latency_gate": "assessed separately",
+  "profiled_traffic_requests": 186000,
+  "provenance": {
+    "contracts_sha256": "c6cdd7ac068abca107ee0b1c259169d33f00b4f8d486d82f7696a3d414d8e29e",
+    "source_sha256": "f297b96b17de3244c28c0a1dd72cf26ffed230b991a22440767385234d038759",
+    "tests_sha256": "2515be0e80cec99831b5e6b0c386ae88434001f9c60b1487b1c4112112a21554"
+  },
+  "report_generator_sha256": "b680d6ec3989096f20305194ec60e31aa7732fbb3bdd31cebf3555777b44526d"
+}

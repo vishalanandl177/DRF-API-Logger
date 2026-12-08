@@ -1,0 +1,785 @@
+{
+  "python": "3.13.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "source_sha256": "8b863267cca37279701b8b4102c2b5cd90265cea4e5b9f912af805d2e3b98042",
+  "script_sha256": "6ead03e14cb84a2838970ea863b3166c92beb1c5a9f2906f818fb1ed236d82d8",
+  "versions": {
+    "Django": "6.0.6",
+    "djangorestframework": "3.17.1",
+    "flask": "3.1.3",
+    "fastapi": "0.165.0",
+    "uvicorn": "0.55.0",
+    "waitress": "3.0.2",
+    "psutil": "7.2.2"
+  },
+  "configuration": {
+    "serve": false,
+    "framework": null,
+    "mode": "metadata",
+    "port": null,
+    "database": null,
+    "faults": false,
+    "bounded": false,
+    "suite": "database",
+    "frameworks": [
+      "django"
+    ],
+    "requests": 10000,
+    "runs": 5,
+    "resume": false,
+    "concurrency": 8,
+    "server_cpus": [
+      4,
+      8,
+      10,
+      12
+    ],
+    "client_cpu": 6,
+    "wsgi_threads": 1,
+    "rps": 500,
+    "output": "docs/benchmarks/2026-11-30-django-database.json"
+  },
+  "runs": [
+    {
+      "requests": 10000,
+      "seconds": 2.7173815998248756,
+      "rps": 3680.0131423000953,
+      "p50_ms": 1.9373998511582613,
+      "p95_ms": 3.2014998141676188,
+      "p99_ms": 7.1615001652389765,
+      "max_ms": 11.244900058954954,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 0.828125,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 52052,
+        "cpu_seconds": 0.390625,
+        "rss": 67866624,
+        "threads": 8,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 52052,
+        "cpu_seconds": 3.09375,
+        "rss": 68034560,
+        "threads": 8,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 2.703125,
+      "rss_peak": 68034560,
+      "threads_peak": 8,
+      "framework": "django",
+      "mode": "baseline",
+      "workload": "json1k",
+      "run": 0
+    },
+    {
+      "requests": 10000,
+      "seconds": 6.245242399862036,
+      "rps": 1601.2188734613264,
+      "p50_ms": 4.723800113424659,
+      "p95_ms": 8.126800181344151,
+      "p99_ms": 10.457900119945407,
+      "max_ms": 39.00910005904734,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.4375,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 11476,
+        "cpu_seconds": 0.640625,
+        "rss": 71991296,
+        "threads": 8,
+        "sink": {
+          "calls": 40,
+          "successes": 39,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 3,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 485,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 11476,
+        "cpu_seconds": 8.421875,
+        "rss": 73105408,
+        "threads": 8,
+        "sink": {
+          "calls": 1019,
+          "successes": 1018,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10495,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 7.78125,
+      "rss_peak": 73244672,
+      "threads_peak": 8,
+      "drained": {
+        "pid": 11476,
+        "cpu_seconds": 8.421875,
+        "rss": 72749056,
+        "threads": 8,
+        "sink": {
+          "calls": 1019,
+          "successes": 1019,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "database",
+      "workload": "json1k",
+      "run": 0
+    },
+    {
+      "requests": 10000,
+      "seconds": 6.109310100087896,
+      "rps": 1636.846032722439,
+      "p50_ms": 4.658999852836132,
+      "p95_ms": 7.731199963018298,
+      "p99_ms": 10.09260001592338,
+      "max_ms": 33.35239994339645,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.46875,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 9904,
+        "cpu_seconds": 0.78125,
+        "rss": 71622656,
+        "threads": 9,
+        "sink": {
+          "calls": 43,
+          "successes": 42,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 4,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 486,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 9904,
+        "cpu_seconds": 8.359375,
+        "rss": 73584640,
+        "threads": 9,
+        "sink": {
+          "calls": 1090,
+          "successes": 1090,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 7.578125,
+      "rss_peak": 75206656,
+      "threads_peak": 9,
+      "drained": {
+        "pid": 9904,
+        "cpu_seconds": 8.375,
+        "rss": 74059776,
+        "threads": 9,
+        "sink": {
+          "calls": 1090,
+          "successes": 1090,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "database",
+      "workload": "json1k",
+      "run": 1
+    },
+    {
+      "requests": 10000,
+      "seconds": 2.769170500105247,
+      "rps": 3611.1897045053506,
+      "p50_ms": 1.9376999698579311,
+      "p95_ms": 3.1409000512212515,
+      "p99_ms": 7.279000012204051,
+      "max_ms": 35.234699957072735,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.015625,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 27428,
+        "cpu_seconds": 0.8125,
+        "rss": 67727360,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 27428,
+        "cpu_seconds": 3.765625,
+        "rss": 67293184,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 2.953125,
+      "rss_peak": 67727360,
+      "threads_peak": 7,
+      "framework": "django",
+      "mode": "baseline",
+      "workload": "json1k",
+      "run": 1
+    },
+    {
+      "requests": 10000,
+      "seconds": 2.7575652999803424,
+      "rps": 3626.387378776229,
+      "p50_ms": 1.9555999897420406,
+      "p95_ms": 3.6784999538213015,
+      "p99_ms": 7.007000036537647,
+      "max_ms": 17.603099811822176,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 0.96875,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 14772,
+        "cpu_seconds": 0.625,
+        "rss": 67772416,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 14772,
+        "cpu_seconds": 3.328125,
+        "rss": 67301376,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 2.703125,
+      "rss_peak": 67772416,
+      "threads_peak": 7,
+      "framework": "django",
+      "mode": "baseline",
+      "workload": "json1k",
+      "run": 2
+    },
+    {
+      "requests": 10000,
+      "seconds": 6.157157599925995,
+      "rps": 1624.1260415553102,
+      "p50_ms": 4.698800155892968,
+      "p95_ms": 8.034300059080124,
+      "p99_ms": 10.131899965927005,
+      "max_ms": 14.463600004091859,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.296875,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 36652,
+        "cpu_seconds": 1.015625,
+        "rss": 72011776,
+        "threads": 8,
+        "sink": {
+          "calls": 41,
+          "successes": 40,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 7,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 481,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 36652,
+        "cpu_seconds": 8.609375,
+        "rss": 72826880,
+        "threads": 8,
+        "sink": {
+          "calls": 1066,
+          "successes": 1066,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 7.59375,
+      "rss_peak": 73457664,
+      "threads_peak": 8,
+      "drained": {
+        "pid": 36652,
+        "cpu_seconds": 8.625,
+        "rss": 72642560,
+        "threads": 8,
+        "sink": {
+          "calls": 1066,
+          "successes": 1066,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "database",
+      "workload": "json1k",
+      "run": 2
+    },
+    {
+      "requests": 10000,
+      "seconds": 6.103623000206426,
+      "rps": 1638.371177194561,
+      "p50_ms": 4.6922999899834394,
+      "p95_ms": 7.746900198981166,
+      "p99_ms": 9.952399879693985,
+      "max_ms": 26.11749991774559,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.484375,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 2584,
+        "cpu_seconds": 0.84375,
+        "rss": 72134656,
+        "threads": 10,
+        "sink": {
+          "calls": 52,
+          "successes": 51,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 8,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 484,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 2584,
+        "cpu_seconds": 8.421875,
+        "rss": 72843264,
+        "threads": 10,
+        "sink": {
+          "calls": 1081,
+          "successes": 1081,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 17,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10483,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 7.578125,
+      "rss_peak": 73191424,
+      "threads_peak": 10,
+      "drained": {
+        "pid": 2584,
+        "cpu_seconds": 8.421875,
+        "rss": 73662464,
+        "threads": 10,
+        "sink": {
+          "calls": 1082,
+          "successes": 1082,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "database",
+      "workload": "json1k",
+      "run": 3
+    },
+    {
+      "requests": 10000,
+      "seconds": 2.734259699936956,
+      "rps": 3657.2970739504262,
+      "p50_ms": 1.9475000444799662,
+      "p95_ms": 3.230300033465028,
+      "p99_ms": 6.9945999421179295,
+      "max_ms": 20.55150014348328,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 0.9375,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 52460,
+        "cpu_seconds": 0.453125,
+        "rss": 67837952,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 52460,
+        "cpu_seconds": 3.109375,
+        "rss": 67325952,
+        "threads": 7,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 2.65625,
+      "rss_peak": 67837952,
+      "threads_peak": 7,
+      "framework": "django",
+      "mode": "baseline",
+      "workload": "json1k",
+      "run": 3
+    },
+    {
+      "requests": 10000,
+      "seconds": 2.746110300067812,
+      "rps": 3641.514326556024,
+      "p50_ms": 1.9507999531924725,
+      "p95_ms": 2.9593000654131174,
+      "p99_ms": 7.063099881634116,
+      "max_ms": 26.156899984925985,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.125,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 45420,
+        "cpu_seconds": 0.453125,
+        "rss": 67842048,
+        "threads": 8,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 45420,
+        "cpu_seconds": 3.21875,
+        "rss": 68038656,
+        "threads": 8,
+        "sink": {
+          "calls": 0,
+          "successes": 0,
+          "privacy_samples": 0,
+          "privacy_leaks": 0
+        },
+        "logger": {},
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 2.765625,
+      "rss_peak": 68038656,
+      "threads_peak": 8,
+      "framework": "django",
+      "mode": "baseline",
+      "workload": "json1k",
+      "run": 4
+    },
+    {
+      "requests": 10000,
+      "seconds": 6.156445499975234,
+      "rps": 1624.3138999671528,
+      "p50_ms": 4.741000011563301,
+      "p95_ms": 7.883199956268072,
+      "p99_ms": 10.27199998497963,
+      "max_ms": 20.631200168281794,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 1.46875,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 43472,
+        "cpu_seconds": 0.828125,
+        "rss": 72007680,
+        "threads": 9,
+        "sink": {
+          "calls": 48,
+          "successes": 48,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 492,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "after": {
+        "pid": 43472,
+        "cpu_seconds": 8.4375,
+        "rss": 73015296,
+        "threads": 9,
+        "sink": {
+          "calls": 1054,
+          "successes": 1054,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 22,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10478,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "server_cpu_seconds": 7.609375,
+      "rss_peak": 73367552,
+      "threads_peak": 9,
+      "drained": {
+        "pid": 43472,
+        "cpu_seconds": 8.453125,
+        "rss": 73957376,
+        "threads": 9,
+        "sink": {
+          "calls": 1055,
+          "successes": 1055,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 10500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null
+      },
+      "delivery_complete": true,
+      "framework": "django",
+      "mode": "database",
+      "workload": "json1k",
+      "run": 4
+    }
+  ]
+}

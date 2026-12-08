@@ -1,0 +1,3 @@
+# Certification receipts hash the original bytes produced on Windows and Linux.
+docs/validation/flag-verification/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+docs/benchmarks/** -text whitespace=trailing-space,space-before-tab,cr-at-eol

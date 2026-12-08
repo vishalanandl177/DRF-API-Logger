@@ -348,7 +348,8 @@ class MetricsSystemCheckTests(TestCase):
     def test_metrics_enabled_without_prometheus_dependency_reports_error(self):
         from drf_api_logger.metrics.system_checks import check_metrics_configuration
 
-        messages = check_metrics_configuration(None)
+        with patch("drf_api_logger.metrics.system_checks.importlib.util.find_spec", return_value=None):
+            messages = check_metrics_configuration(None)
 
         self.assertIn("drf_api_logger.E701", [message.id for message in messages])
         self.assertIn(ERROR, [message.level for message in messages])

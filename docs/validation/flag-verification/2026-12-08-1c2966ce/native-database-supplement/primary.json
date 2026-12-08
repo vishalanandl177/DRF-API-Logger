@@ -1,0 +1,2145 @@
+{
+  "reference_revision": "835dfbc3ac7364429c2a8c554c05ce14b48f6a86",
+  "reference_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99",
+  "candidate_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49",
+  "provenance": {
+    "source_sha256": "f297b96b17de3244c28c0a1dd72cf26ffed230b991a22440767385234d038759",
+    "tests_sha256": "2515be0e80cec99831b5e6b0c386ae88434001f9c60b1487b1c4112112a21554",
+    "contracts_sha256": "c6cdd7ac068abca107ee0b1c259169d33f00b4f8d486d82f7696a3d414d8e29e"
+  },
+  "harness_sha256": "79b3393edd6e75ca46b48221478247736bc6561b1b8fa77dcee6fba12e324f7f",
+  "configuration": {
+    "reference_revision": "835dfbc3ac7364429c2a8c554c05ce14b48f6a86",
+    "reference_repository": "/mnt/j/projects/DRF-API-Logger",
+    "requests": 100000,
+    "runs": 5,
+    "concurrency": 8,
+    "server_cpus": [
+      4
+    ],
+    "client_cpu": 6,
+    "wsgi_threads": 1,
+    "mode": "database",
+    "workloads": [
+      "json1k"
+    ],
+    "output": "/mnt/j/projects/DRF-API-Logger/build/dec8-f297-reference/native-database-current.json"
+  },
+  "python": "3.13.18",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "versions": {
+    "django": "6.1.3",
+    "djangorestframework": "3.18.3",
+    "uvicorn": "0.55.0",
+    "waitress": "3.0.2",
+    "psutil": "7.2.2"
+  },
+  "runs": [
+    {
+      "requests": 100000,
+      "seconds": 147.25629764500036,
+      "rps": 679.0881042050645,
+      "p50_ms": 10.677971999939473,
+      "p95_ms": 20.042065999859915,
+      "p99_ms": 24.147660999915388,
+      "max_ms": 40.767485999822384,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 16.245918336,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 412,
+        "cpu_seconds": 0.877417725,
+        "rss": 52469760,
+        "threads": 3,
+        "sink": {
+          "calls": 67,
+          "successes": 66,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 1,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 492,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 412,
+        "cpu_seconds": 147.980838783,
+        "rss": 54042624,
+        "threads": 3,
+        "sink": {
+          "calls": 16163,
+          "successes": 16163,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 147.103421058,
+      "rss_peak": 54042624,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 412,
+        "cpu_seconds": 147.98129448,
+        "rss": 54042624,
+        "threads": 3,
+        "sink": {
+          "calls": 16163,
+          "successes": 16163,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 0,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 144.33038949599995,
+      "rps": 692.8547781877319,
+      "p50_ms": 10.586464999960299,
+      "p95_ms": 19.764025999847945,
+      "p99_ms": 23.943420999785303,
+      "max_ms": 40.33847899972898,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 16.917987796,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 447,
+        "cpu_seconds": 0.858358384,
+        "rss": 51789824,
+        "threads": 3,
+        "sink": {
+          "calls": 63,
+          "successes": 62,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 3,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 493,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 447,
+        "cpu_seconds": 144.521176796,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 15806,
+          "successes": 15806,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 143.66281841199998,
+      "rss_peak": 53624832,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 447,
+        "cpu_seconds": 144.521525979,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 15806,
+          "successes": 15806,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 0,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 142.19685638300007,
+      "rps": 703.2504272151772,
+      "p50_ms": 10.38407099986216,
+      "p95_ms": 19.282832000044436,
+      "p99_ms": 23.382919000141555,
+      "max_ms": 44.61788100024933,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 16.819816507999995,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123370,
+        "cpu_seconds": 0.854961256,
+        "rss": 51789824,
+        "threads": 3,
+        "sink": {
+          "calls": 66,
+          "successes": 65,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 2,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 492,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 123370,
+        "cpu_seconds": 143.417032535,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 15461,
+          "successes": 15461,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 142.562071279,
+      "rss_peak": 53624832,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123370,
+        "cpu_seconds": 143.417517137,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 15461,
+          "successes": 15461,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 1,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 148.24810780899998,
+      "rps": 674.5448658868421,
+      "p50_ms": 10.787783000068885,
+      "p95_ms": 20.312192999881518,
+      "p99_ms": 24.71597199973985,
+      "max_ms": 45.46594900011769,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 16.515680901999993,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123394,
+        "cpu_seconds": 0.941294051,
+        "rss": 51519488,
+        "threads": 3,
+        "sink": {
+          "calls": 68,
+          "successes": 67,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 2,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 494,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 123394,
+        "cpu_seconds": 148.851435653,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 17107,
+          "successes": 17107,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 147.910141602,
+      "rss_peak": 53354496,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123394,
+        "cpu_seconds": 148.851928935,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 17107,
+          "successes": 17107,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 1,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 150.6922926660004,
+      "rps": 663.6039457017449,
+      "p50_ms": 10.993287000019336,
+      "p95_ms": 20.3452680002556,
+      "p99_ms": 24.39619599999787,
+      "max_ms": 40.29521900019972,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.283719137999995,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123414,
+        "cpu_seconds": 0.87722069,
+        "rss": 51519488,
+        "threads": 3,
+        "sink": {
+          "calls": 72,
+          "successes": 71,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 3,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 492,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 123414,
+        "cpu_seconds": 152.688923836,
+        "rss": 53092352,
+        "threads": 3,
+        "sink": {
+          "calls": 16500,
+          "successes": 16500,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 151.81170314599999,
+      "rss_peak": 53092352,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123414,
+        "cpu_seconds": 152.68931024,
+        "rss": 53092352,
+        "threads": 3,
+        "sink": {
+          "calls": 16500,
+          "successes": 16500,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 2,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 142.98486089400012,
+      "rps": 699.3747406177052,
+      "p50_ms": 10.40481500012902,
+      "p95_ms": 19.42437699972288,
+      "p99_ms": 23.506178999923577,
+      "max_ms": 40.9270390000529,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.252719115999994,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123851,
+        "cpu_seconds": 0.977065472,
+        "rss": 51789824,
+        "threads": 3,
+        "sink": {
+          "calls": 79,
+          "successes": 78,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 2,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 494,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 123851,
+        "cpu_seconds": 145.818001005,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 14377,
+          "successes": 14377,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 144.84093553300002,
+      "rss_peak": 53624832,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123851,
+        "cpu_seconds": 145.818431147,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 14377,
+          "successes": 14377,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 2,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 146.64725808000003,
+      "rps": 681.9084196272344,
+      "p50_ms": 10.754472999906284,
+      "p95_ms": 19.675248000112333,
+      "p99_ms": 23.853159999816853,
+      "max_ms": 42.066154000167444,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.30729430000001,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123871,
+        "cpu_seconds": 0.897042541,
+        "rss": 51789824,
+        "threads": 3,
+        "sink": {
+          "calls": 53,
+          "successes": 52,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 22,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 470,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 123871,
+        "cpu_seconds": 149.204541729,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 16134,
+          "successes": 16134,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 148.307499188,
+      "rss_peak": 53624832,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123871,
+        "cpu_seconds": 149.205204425,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 16134,
+          "successes": 16134,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 3,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 144.51315980399977,
+      "rps": 691.9785031039937,
+      "p50_ms": 10.516914999243454,
+      "p95_ms": 19.712055000127293,
+      "p99_ms": 24.153860000296845,
+      "max_ms": 44.18327099938324,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 16.472876028,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123899,
+        "cpu_seconds": 0.973928713,
+        "rss": 51519488,
+        "threads": 3,
+        "sink": {
+          "calls": 83,
+          "successes": 82,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 496,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 123899,
+        "cpu_seconds": 147.250908016,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 14789,
+          "successes": 14789,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 146.27697930300002,
+      "rss_peak": 53354496,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123899,
+        "cpu_seconds": 147.251435749,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 14789,
+          "successes": 14789,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 3,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 151.85121079100009,
+      "rps": 658.53936546897,
+      "p50_ms": 11.077759000727383,
+      "p95_ms": 20.600880000529287,
+      "p99_ms": 24.7627509997983,
+      "max_ms": 39.99911400023848,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.510587846999982,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 123992,
+        "cpu_seconds": 0.899639934,
+        "rss": 51519488,
+        "threads": 3,
+        "sink": {
+          "calls": 76,
+          "successes": 75,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 4,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 492,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 123992,
+        "cpu_seconds": 155.084520508,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 16780,
+          "successes": 16780,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 154.184880574,
+      "rss_peak": 53354496,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 123992,
+        "cpu_seconds": 155.084968972,
+        "rss": 53354496,
+        "threads": 3,
+        "sink": {
+          "calls": 16780,
+          "successes": 16780,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 4,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 143.2633409300006,
+      "rps": 698.0152727895733,
+      "p50_ms": 10.448467000060191,
+      "p95_ms": 19.23413500026072,
+      "p99_ms": 23.221965000630007,
+      "max_ms": 37.85715800040634,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.52171390699999,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 124034,
+        "cpu_seconds": 0.879378448,
+        "rss": 51789824,
+        "threads": 3,
+        "sink": {
+          "calls": 76,
+          "successes": 75,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 2,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 495,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 124034,
+        "cpu_seconds": 146.931429947,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 14288,
+          "successes": 14288,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 146.052051499,
+      "rss_peak": 53624832,
+      "threads_peak": 3,
+      "drained": {
+        "pid": 124034,
+        "cpu_seconds": 146.931974308,
+        "rss": 53624832,
+        "threads": 3,
+        "sink": {
+          "calls": 14288,
+          "successes": 14288,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "wsgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 4,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 182.14785974300048,
+      "rps": 549.0045292933659,
+      "p50_ms": 14.548525000463997,
+      "p95_ms": 18.33329200053413,
+      "p99_ms": 20.63694300068164,
+      "max_ms": 42.08142700008466,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 17.003890259000002,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 129625,
+        "cpu_seconds": 1.033181402,
+        "rss": 57085952,
+        "threads": 3,
+        "sink": {
+          "calls": 88,
+          "successes": 87,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 450,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 129625,
+        "cpu_seconds": 179.329520103,
+        "rss": 59969536,
+        "threads": 3,
+        "sink": {
+          "calls": 22090,
+          "successes": 22090,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 178.296338701,
+      "rss_peak": 59969536,
+      "threads_peak": 20,
+      "drained": {
+        "pid": 129625,
+        "cpu_seconds": 179.330095887,
+        "rss": 59969536,
+        "threads": 3,
+        "sink": {
+          "calls": 22090,
+          "successes": 22090,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 0,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 121.6370667000001,
+      "rps": 822.1178191236332,
+      "p50_ms": 9.488460000284249,
+      "p95_ms": 13.266955000290181,
+      "p99_ms": 16.45823500075494,
+      "max_ms": 36.861592000605015,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 10.350571486000007,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 330681,
+        "cpu_seconds": 1.030439432,
+        "rss": 57597952,
+        "threads": 3,
+        "sink": {
+          "calls": 109,
+          "successes": 108,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 2,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 493,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 330681,
+        "cpu_seconds": 119.98278703,
+        "rss": 60743680,
+        "threads": 3,
+        "sink": {
+          "calls": 20411,
+          "successes": 20411,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 118.952347598,
+      "rss_peak": 60743680,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 330681,
+        "cpu_seconds": 119.983205094,
+        "rss": 60743680,
+        "threads": 3,
+        "sink": {
+          "calls": 20411,
+          "successes": 20411,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 0,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 117.058215604,
+      "rps": 854.2757933223006,
+      "p50_ms": 9.358540999528486,
+      "p95_ms": 11.028615000213904,
+      "p99_ms": 11.978694000390533,
+      "max_ms": 28.444533999390842,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.961134168000001,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 679417,
+        "cpu_seconds": 0.685845974,
+        "rss": 57344000,
+        "threads": 3,
+        "sink": {
+          "calls": 89,
+          "successes": 89,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 39,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 461,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 679417,
+        "cpu_seconds": 116.423951657,
+        "rss": 60227584,
+        "threads": 3,
+        "sink": {
+          "calls": 23229,
+          "successes": 23229,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 115.738105683,
+      "rss_peak": 60227584,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 679417,
+        "cpu_seconds": 116.424403924,
+        "rss": 60227584,
+        "threads": 3,
+        "sink": {
+          "calls": 23229,
+          "successes": 23229,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 1,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 118.08907872000054,
+      "rps": 846.8183602067782,
+      "p50_ms": 9.456333999878552,
+      "p95_ms": 11.174169999321748,
+      "p99_ms": 12.091892000171356,
+      "max_ms": 23.47685999939131,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.798942582999985,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 880454,
+        "cpu_seconds": 0.683717449,
+        "rss": 57057280,
+        "threads": 3,
+        "sink": {
+          "calls": 77,
+          "successes": 76,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 496,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 880454,
+        "cpu_seconds": 117.41461708,
+        "rss": 59940864,
+        "threads": 3,
+        "sink": {
+          "calls": 23009,
+          "successes": 23009,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 116.730899631,
+      "rss_peak": 59940864,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 880454,
+        "cpu_seconds": 117.415027713,
+        "rss": 59940864,
+        "threads": 3,
+        "sink": {
+          "calls": 23009,
+          "successes": 23009,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 1,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 118.89615268099988,
+      "rps": 841.0701082002331,
+      "p50_ms": 9.5176699996955,
+      "p95_ms": 11.171445999934804,
+      "p99_ms": 12.15074499941693,
+      "max_ms": 27.344166000148107,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 10.036155584999989,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 1081475,
+        "cpu_seconds": 0.704690583,
+        "rss": 57061376,
+        "threads": 3,
+        "sink": {
+          "calls": 90,
+          "successes": 89,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 1,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 495,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 1081475,
+        "cpu_seconds": 118.275921998,
+        "rss": 59944960,
+        "threads": 3,
+        "sink": {
+          "calls": 23094,
+          "successes": 23094,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 46,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100454,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 117.571231415,
+      "rss_peak": 59944960,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 1081475,
+        "cpu_seconds": 118.278769322,
+        "rss": 59944960,
+        "threads": 3,
+        "sink": {
+          "calls": 23095,
+          "successes": 23095,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 2,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 116.31855978500062,
+      "rps": 859.708030986944,
+      "p50_ms": 9.331646000646288,
+      "p95_ms": 11.090157000580803,
+      "p99_ms": 12.032354999973904,
+      "max_ms": 27.19963799972902,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.808483139999993,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 1282497,
+        "cpu_seconds": 0.689710327,
+        "rss": 57344000,
+        "threads": 3,
+        "sink": {
+          "calls": 83,
+          "successes": 82,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 2,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 494,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 1282497,
+        "cpu_seconds": 115.124951292,
+        "rss": 60227584,
+        "threads": 3,
+        "sink": {
+          "calls": 20476,
+          "successes": 20476,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 114.435240965,
+      "rss_peak": 60489728,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 1282497,
+        "cpu_seconds": 115.125367693,
+        "rss": 60227584,
+        "threads": 3,
+        "sink": {
+          "calls": 20476,
+          "successes": 20476,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 2,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 115.65944852099983,
+      "rps": 864.607269693521,
+      "p50_ms": 9.25188499968499,
+      "p95_ms": 11.038861000088218,
+      "p99_ms": 12.038485000630317,
+      "max_ms": 25.48432799994771,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.59224045099998,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 1483518,
+        "cpu_seconds": 0.723427117,
+        "rss": 57331712,
+        "threads": 3,
+        "sink": {
+          "calls": 109,
+          "successes": 108,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 496,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 1483518,
+        "cpu_seconds": 113.283771307,
+        "rss": 60215296,
+        "threads": 3,
+        "sink": {
+          "calls": 20410,
+          "successes": 20410,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 112.56034419,
+      "rss_peak": 60215296,
+      "threads_peak": 21,
+      "drained": {
+        "pid": 1483518,
+        "cpu_seconds": 113.284356906,
+        "rss": 60215296,
+        "threads": 3,
+        "sink": {
+          "calls": 20410,
+          "successes": 20410,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 3,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 120.08814655200058,
+      "rps": 832.721653812002,
+      "p50_ms": 9.617319000426505,
+      "p95_ms": 11.372336999556865,
+      "p99_ms": 12.376455999401514,
+      "max_ms": 23.38834300007875,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.927110838000004,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 1684539,
+        "cpu_seconds": 0.677677476,
+        "rss": 57614336,
+        "threads": 3,
+        "sink": {
+          "calls": 76,
+          "successes": 75,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 7,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 489,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 1684539,
+        "cpu_seconds": 117.733041736,
+        "rss": 60235776,
+        "threads": 3,
+        "sink": {
+          "calls": 22541,
+          "successes": 22541,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 117.05536426,
+      "rss_peak": 60235776,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 1684539,
+        "cpu_seconds": 117.733531776,
+        "rss": 60235776,
+        "threads": 3,
+        "sink": {
+          "calls": 22541,
+          "successes": 22541,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 3,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 119.53999392400056,
+      "rps": 836.540112789169,
+      "p50_ms": 9.587724000084563,
+      "p95_ms": 11.330306999298045,
+      "p99_ms": 12.244255000041449,
+      "max_ms": 26.645250000001397,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.785057550000033,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 1885561,
+        "cpu_seconds": 0.688480851,
+        "rss": 57085952,
+        "threads": 3,
+        "sink": {
+          "calls": 91,
+          "successes": 90,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 496,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "after": {
+        "pid": 1885561,
+        "cpu_seconds": 117.784085447,
+        "rss": 59969536,
+        "threads": 3,
+        "sink": {
+          "calls": 20659,
+          "successes": 20659,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "server_cpu_seconds": 117.095604596,
+      "rss_peak": 59969536,
+      "threads_peak": 19,
+      "drained": {
+        "pid": 1885561,
+        "cpu_seconds": 117.784548148,
+        "rss": 59969536,
+        "threads": 3,
+        "sink": {
+          "calls": 20659,
+          "successes": 20659,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "queue_backlog": 0,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/tmp/native-logger-reference-l2q5g7w3",
+        "native_source_sha256": "70e7c52c21f0b9e11cab5d10c49f5cfd369fe5d4a2fa9eb10774ea5c44bbee99"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "reference",
+      "run": 4,
+      "mode": "database"
+    },
+    {
+      "requests": 100000,
+      "seconds": 116.12924864300021,
+      "rps": 861.1095065930884,
+      "p50_ms": 9.299289999944449,
+      "p95_ms": 10.99698200050625,
+      "p99_ms": 11.943043999963265,
+      "max_ms": 24.845136000294588,
+      "scheduled_p95_ms": null,
+      "scheduled_p99_ms": null,
+      "offered_rps": null,
+      "errors": [],
+      "client_cpu_seconds": 9.605313179999996,
+      "connections_opened": 8,
+      "connection_close_responses": 0,
+      "before": {
+        "pid": 2086582,
+        "cpu_seconds": 0.700717734,
+        "rss": 57593856,
+        "threads": 3,
+        "sink": {
+          "calls": 107,
+          "successes": 106,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 4,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 493,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "after": {
+        "pid": 2086582,
+        "cpu_seconds": 114.368030983,
+        "rss": 60215296,
+        "threads": 3,
+        "sink": {
+          "calls": 21631,
+          "successes": 21631,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "server_cpu_seconds": 113.667313249,
+      "rss_peak": 60215296,
+      "threads_peak": 20,
+      "drained": {
+        "pid": 2086582,
+        "cpu_seconds": 114.368421337,
+        "rss": 60215296,
+        "threads": 3,
+        "sink": {
+          "calls": 21631,
+          "successes": 21631,
+          "privacy_samples": 3,
+          "privacy_leaks": 0
+        },
+        "logger": {
+          "recovery_enabled": false,
+          "worker_restarts": 0,
+          "queue_backlog": 0,
+          "queue_bytes": 0,
+          "queue_max_bytes": null,
+          "batch_size": 50,
+          "interval": 1,
+          "dropped_count": 0,
+          "inserted_count": 100500,
+          "failed_insert_count": 0
+        },
+        "loop_lag_p99_ms": null,
+        "native_source_root": "/opt/drf-certification/dec8-functional/source",
+        "native_source_sha256": "5d691a1c052274165dc07d708cbed73d8712ca2f2ef1693f0b2e01226c483f49"
+      },
+      "delivery_complete": true,
+      "protocol": "asgi",
+      "workload": "json1k",
+      "variant": "candidate",
+      "run": 4,
+      "mode": "database"
+    }
+  ],
+  "assessment": {
+    "status": "inconclusive",
+    "problems": [],
+    "rows": [
+      {
+        "protocol": "wsgi",
+        "workload": "json1k",
+        "status": "passed",
+        "problems": [],
+        "metrics": {
+          "throughput_loss": {
+            "status": "passed",
+            "mean": -0.032424724858911944,
+            "lower_95": -0.07006516918816352,
+            "upper_95": 0.005215719470339643,
+            "limit": 0.03,
+            "samples": [
+              -0.020272294415733416,
+              -0.0425554515052089,
+              -0.05390383096371365,
+              0.014552595827165393,
+              -0.05994464323706916
+            ]
+          },
+          "p95_budget_ratio": {
+            "status": "passed",
+            "mean": -1.1868281248665937,
+            "lower_95": -2.2966069571513685,
+            "upper_95": -0.07704929258181892,
+            "limit": 1.0,
+            "samples": [
+              -0.4624273765221496,
+              -1.6892333254268925,
+              -1.5087718030570227,
+              -0.062241100711759687,
+              -2.211467018615144
+            ]
+          },
+          "p99_budget_ratio": {
+            "status": "passed",
+            "mean": -1.1569727752149515,
+            "lower_95": -2.1525319421856786,
+            "upper_95": -0.16141360824422435,
+            "limit": 1.0,
+            "samples": [
+              -0.2819320680524716,
+              -1.7978293545193171,
+              -1.2160598043978827,
+              -0.41497853134902174,
+              -2.074064117756064
+            ]
+          }
+        }
+      },
+      {
+        "protocol": "asgi",
+        "workload": "json1k",
+        "status": "inconclusive",
+        "problems": [],
+        "metrics": {
+          "throughput_loss": {
+            "status": "inconclusive",
+            "mean": -0.11921945925680819,
+            "lower_95": -0.3821089528105386,
+            "upper_95": 0.14367003429692224,
+            "limit": 0.03,
+            "samples": [
+              -0.4974700120995299,
+              -0.008806414062280776,
+              -0.022159773133054728,
+              -0.03829084512880643,
+              -0.029370251860369123
+            ]
+          },
+          "p95_budget_ratio": {
+            "status": "inconclusive",
+            "mean": -2.3692741317452026,
+            "lower_95": -7.1359386369005104,
+            "upper_95": 2.3973903734101056,
+            "limit": 1.0,
+            "samples": [
+              -9.211542586198455,
+              -0.43420077767648996,
+              -0.24254991805141887,
+              -0.9774478763149583,
+              -0.980629500484691
+            ]
+          },
+          "p99_budget_ratio": {
+            "status": "inconclusive",
+            "mean": -1.8233296884225443,
+            "lower_95": -5.259718646983556,
+            "upper_95": 1.6130592701384672,
+            "limit": 1.0,
+            "samples": [
+              -6.749559111522602,
+              -0.31204931861013113,
+              -0.3247811813149618,
+              -0.9102524955112105,
+              -0.8200063351538156
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

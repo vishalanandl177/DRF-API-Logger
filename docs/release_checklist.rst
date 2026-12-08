@@ -33,6 +33,13 @@ Documentation and Links
 Safety and Operations
 ---------------------
 
+The 2026-12-02 assessment at
+``docs/validation/flag-verification/README.md`` passes the enumerated flag and
+platform matrix but fails universal performance acceptance. Do not release the
+universal preview as certified until the retained performance and remaining
+resource-profile gates pass. Native callback timing and the default unbounded
+queue remain compatibility limitations, not bounded-delivery guarantees.
+
 * Review masking defaults, example payloads, body limits, retention commands,
   and endpoint policies for safe production guidance.
 * Keep performance claims bounded: capture, masking, serialization, and queue
@@ -43,6 +50,13 @@ Safety and Operations
 
 Build and Publish
 -----------------
+
+The universal preview uses separate ``dist-universal`` artifacts and its own
+artifact-preparation workflow. The provisional ``api-logger`` name is already
+occupied on PyPI. Verify a new name and ownership before configuring a dedicated
+trusted publisher. Do not publish the preview or add it as a mandatory Django
+dependency until performance, compatibility and platform gates pass. Never mix
+the two distributions in the existing ``dist/*`` upload.
 
 .. code-block:: bash
 

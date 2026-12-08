@@ -1,6 +1,11 @@
 ASGI-Native Logging
 ===================
 
+This page describes the native Django middleware. The separate Flask/FastAPI
+preview and generic ASGI adapter are documented in :doc:`universal_logger`.
+Their event schema, strict configuration and delivery lifecycle do not replace
+the existing Django contracts.
+
 DRF API Logger supports ASGI-native logging for Django deployments that run the
 middleware inside Django's async request chain. The same
 ``APILoggerMiddleware`` remains sync-capable, so existing WSGI deployments and

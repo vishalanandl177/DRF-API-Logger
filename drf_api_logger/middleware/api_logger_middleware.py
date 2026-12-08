@@ -14,8 +14,8 @@ from datetime import datetime
 
 from drf_api_logger import apps as logger_apps
 from drf_api_logger import API_LOGGER_SIGNAL
-from drf_api_logger.correlation import build_correlation_context, build_low_cardinality_metadata
-from drf_api_logger.logging_context import clear_correlation_context, set_correlation_context
+from drf_api_logger.correlation import build_correlation_context, build_low_cardinality_metadata, get_header_value
+from drf_api_logger.logging_context import reset_correlation_context, push_correlation_context
 from drf_api_logger.metrics import settings as metrics_settings
 from drf_api_logger.metrics.labels import build_low_cardinality_from_resolver
 from drf_api_logger.metrics.recorder import get_recorder
@@ -106,7 +106,7 @@ class APILoggerMiddleware:
             self.DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT = settings.DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT
 
         self.tracing_func_name = None
-        if hasattr(settings, 'DRF_API_LOGGER_TRACING_FUNC'):
+        if self.DRF_API_LOGGER_ENABLE_TRACING and getattr(settings, 'DRF_API_LOGGER_TRACING_FUNC', None) is not None:
             mod_name, func_name = settings.DRF_API_LOGGER_TRACING_FUNC.rsplit('.', 1)
             mod = importlib.import_module(mod_name)
             self.tracing_func_name = getattr(mod, func_name)
@@ -302,8 +302,13 @@ class APILoggerMiddleware:
     def _api_logger_enabled(self):
         return (
             self._api_logger_storage_enabled()
-            or metrics_settings.request_metrics_enabled()
-            or metrics_settings.profiling_metrics_enabled()
+            or (
+                metrics_settings.metrics_enabled()
+                and (
+                    metrics_settings.request_metrics_enabled()
+                    or metrics_settings.profiling_metrics_enabled()
+                )
+            )
         )
 
     def _resolve_request(self, request):
@@ -327,7 +332,7 @@ class APILoggerMiddleware:
             return None
         tracing_id = None
         if self.DRF_API_LOGGER_TRACING_ID_HEADER_NAME:
-            tracing_id = headers.get(self.DRF_API_LOGGER_TRACING_ID_HEADER_NAME)
+            tracing_id = get_header_value(headers, [self.DRF_API_LOGGER_TRACING_ID_HEADER_NAME])
         if tracing_id:
             return tracing_id
         if self.tracing_func_name:
@@ -611,6 +616,7 @@ class APILoggerMiddleware:
         correlation_context = {}
         low_cardinality = build_low_cardinality_from_resolver(resolver_match)
         logging_context_set = False
+        logging_context_token = None
         if self.DRF_API_LOGGER_ENABLE_CORRELATION:
             correlation_context = build_correlation_context(
                 request=request,
@@ -620,7 +626,7 @@ class APILoggerMiddleware:
             )
             low_cardinality = self._attach_correlation_context(request, correlation_context)
             if self.DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT:
-                set_correlation_context(correlation_context)
+                logging_context_token = push_correlation_context(correlation_context)
                 logging_context_set = True
 
         profile_this_request = self._should_profile()
@@ -641,6 +647,7 @@ class APILoggerMiddleware:
             'low_cardinality': low_cardinality,
             'metrics_low_cardinality': low_cardinality.copy(),
             'logging_context_set': logging_context_set,
+            'logging_context_token': logging_context_token,
             'profile_this_request': profile_this_request,
             'sql_profiling': self._start_sql_profiling(profile_this_request),
             'sql_data': None,
@@ -656,7 +663,7 @@ class APILoggerMiddleware:
             state['sql_data'] = self._finish_sql_profiling(state['sql_profiling'])
         finally:
             if state['logging_context_set']:
-                clear_correlation_context()
+                reset_correlation_context(state['logging_context_token'])
 
     def _request_api(self, request):
         if self.DRF_API_LOGGER_PATH_TYPE == 'FULL_PATH':

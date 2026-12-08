@@ -15,6 +15,9 @@ permissions:
   contents: read
 
 jobs:
+  universal:
+    uses: ./.github/workflows/universal-tests.yml
+
   test:
     name: Python ${{ matrix.python-version }} / ${{ matrix.django-label }} / ${{ matrix.drf-label }}
     runs-on: ubuntu-latest
@@ -42,6 +45,11 @@ jobs:
             django-package: "Django>=6.0,<6.1"
             drf-label: "DRF 3.17"
             drf-package: "djangorestframework>=3.17,<3.18"
+          - python-version: "3.13"
+            django-label: "Django 6.1"
+            django-package: "Django>=6.1,<6.2"
+            drf-label: "DRF 3.18"
+            drf-package: "djangorestframework>=3.18,<3.19"
 
     steps:
       - name: Check out repository
@@ -57,6 +65,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "${{ matrix.django-package }}" "${{ matrix.drf-package }}"
           python -m pip install -e .
+          python -m pip install ./packages/api-logger
+          python -m pip install "prometheus-client>=0.20"
 
       - name: Run full test suite
         run: python -m django test tests --settings=tests.test_settings --verbosity=1
@@ -119,6 +129,7 @@ jobs:
     needs:
       - test
       - build
+      - universal
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     environment: pypi

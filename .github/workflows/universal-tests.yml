@@ -1,0 +1,50 @@
+name: Universal logger tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  universal:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        environment: [universal-min, universal-current, universal-core]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: |
+            3.10
+            3.13
+      - run: python -m pip install tox
+      - run: python -m tox --skip-missing-interpreters false -e ${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: universal-cases-${{ matrix.os }}-${{ matrix.environment }}
+          path: build/flag-results/*.json
+          if-no-files-found: error
+
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install build twine
+      - run: python -m build packages/api-logger --outdir dist-universal
+      - run: python -m twine check dist-universal/*
+      - name: Isolated wheel import
+        run: |
+          python -m venv /tmp/logger-core-check
+          /tmp/logger-core-check/bin/python -m pip install dist-universal/*.whl
+          cd /tmp
+          /tmp/logger-core-check/bin/python -c "import api_logger, sys; assert not any(x in sys.modules for x in ('django', 'flask', 'fastapi', 'starlette'))"

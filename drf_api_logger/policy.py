@@ -136,9 +136,9 @@ def build_policy_context(
     low_cardinality = low_cardinality or {}
     status_code = getattr(response, "status_code", None)
     status_bucket = (
-        correlation_context.get("status_class")
+        _status_class(status_code)
+        or correlation_context.get("status_class")
         or low_cardinality.get("status_class")
-        or _status_class(status_code)
     )
 
     return {
