@@ -26,23 +26,15 @@ class EnumCertification(SimpleTestCase):
             },
         )
 
-    def counters(self):
+    def counters(self, *names):
+        totals = dict.fromkeys(names, 0)
         recorder = prometheus._RECORDER
-        return (
-            {
-                s.name: sum(
-                    x.value
-                    for family in recorder.registry.collect()
-                    for x in family.samples
-                    if x.name == s.name
-                )
-                for family in recorder.registry.collect()
-                for s in family.samples
-                if s.name.endswith(("_total", "_count"))
-            }
-            if recorder
-            else {}
-        )
+        if recorder:
+            for family in recorder.registry.collect():
+                for sample in family.samples:
+                    if sample.name in totals:
+                        totals[sample.name] += sample.value
+        return totals
 
     def label(self, protocol, key):
         flag = "DRF_API_LOGGER_METRICS_LABELS"
@@ -81,6 +73,7 @@ class EnumCertification(SimpleTestCase):
 
     def exporter(self, protocol, key):
         flag = "DRF_API_LOGGER_METRICS_EXPORTER"
+        requests = "drf_api_logger_http_requests_total"
         f = self.fixture(protocol, **{flag: key})
         first = f.request()[0]
         self.assertEqual(len(first), 1)
@@ -89,16 +82,14 @@ class EnumCertification(SimpleTestCase):
             **{flag: "none" if key == "prometheus" else "prometheus"}
         ):
             f.request()
-            self.assertEqual(self.counters()["drf_api_logger_http_requests_total"], 1)
+            self.assertEqual(self.counters(requests)[requests], 1)
         for value in (None, "prometheus", "invalid", ""):
             prometheus.reset_prometheus_recorder_for_tests()
             with override_settings(**{flag: value}):
                 if value is None:
                     delattr(settings, flag)
                 f.request()
-                self.assertEqual(
-                    self.counters()["drf_api_logger_http_requests_total"], 1
-                )
+                self.assertEqual(self.counters(requests)[requests], 1)
 
     def group(self, protocol, key):
         flag = "DRF_API_LOGGER_METRICS_GROUPS"
@@ -113,7 +104,15 @@ class EnumCertification(SimpleTestCase):
                 recorder = prometheus._RECORDER
                 recorder.increment_enqueued_logs()
                 recorder.observe_profiling({}, {"view_and_serialization": 0.01})
-                return self.counters()
+                # The database worker may flush unrelated events into this registry.
+                # Compare only metrics emitted by the request and the two calls above.
+                return self.counters(
+                    "drf_api_logger_request_overhead_seconds_count",
+                    "drf_api_logger_log_events_enqueued_total",
+                    "drf_api_logger_view_duration_seconds_count",
+                    "drf_api_logger_http_requests_total",
+                    "drf_api_logger_security_detection_duration_seconds_count",
+                )
 
         default = sample(None, omit=True)
         self.assertEqual(default, sample(["logger", "pipeline"]))
@@ -132,6 +131,9 @@ class EnumCertification(SimpleTestCase):
         )
         # API/security use separate master flags, not membership in this list.
         self.assertEqual(selected["drf_api_logger_http_requests_total"], 1)
+        self.assertEqual(
+            selected["drf_api_logger_security_detection_duration_seconds_count"], 1
+        )
         self.assertEqual(sample([key, key]), selected)
         self.assertEqual(sample(["invalid"]), default)
         self.assertEqual(sample([]), default)
