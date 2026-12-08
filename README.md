@@ -9,12 +9,12 @@
 
 **Request and response observability for Django REST Framework.** Configurable logging, profiling, masking, and admin analytics with production safety controls.
 
-A separate [universal logger preview](docs/universal_logger.rst) now lives in
-`packages/api-logger`, with automatic Flask/FastAPI/Starlette discovery and
-explicit ASGI/WSGI adapters. Install it from this checkout; its public package
-name and release are not finalized. Performance acceptance remains a release
-gate. Existing Django setup and defaults remain supported; see the
-[compatibility guide](docs/universal_migration.rst).
+For Flask and FastAPI, install the universal preview from this checkout and
+instrument your app after registering its routes. The preview detects the
+framework automatically. [Flask and FastAPI quick start](#flask-and-fastapi-quick-start)
+
+The preview also supports Starlette and explicit ASGI/WSGI adapters. Existing
+Django applications keep their native configuration. [Compatibility guide](docs/universal_migration.rst)
 
 All 666 framework and flag checks passed. At saturation, metadata logging
 exceeded the preview’s 5% throughput-loss limit on both Flask and FastAPI.
@@ -51,6 +51,62 @@ DRF_API_LOGGER_MAX_RESPONSE_BODY_SIZE = 65536
 ```bash
 python manage.py migrate
 ```
+
+## Flask and FastAPI quick start
+
+From the repository root, follow the steps for your framework. By default, the
+preview writes request metadata as JSON to the server's standard output. Request
+and response body capture are off. [Configuration options](docs/universal_logger.rst)
+
+### Flask
+
+Save this as `flask_app.py`. Calling `instrument(app)` wraps the Flask app in place.
+
+```python
+from flask import Flask
+from api_logger import instrument
+
+app = Flask(__name__)
+
+@app.get("/hello")
+def hello():
+    return {"message": "hello"}
+
+instrument(app)
+```
+
+```bash
+python -m pip install ./packages/api-logger flask
+python -m flask --app flask_app:app run
+```
+
+Visit `http://127.0.0.1:5000/hello`. The browser shows `{"message":"hello"}`
+and the server terminal prints a JSON log for the request.
+
+### FastAPI
+
+Save this as `fastapi_app.py`. Register routes on `api`, then serve the `app`
+returned by `instrument(api)`.
+
+```python
+from fastapi import FastAPI
+from api_logger import instrument
+
+api = FastAPI()
+
+@api.get("/hello")
+async def hello():
+    return {"message": "hello"}
+
+app = instrument(api)
+```
+
+```bash
+python -m pip install ./packages/api-logger fastapi uvicorn
+python -m uvicorn fastapi_app:app
+```
+
+Visit `http://127.0.0.1:8000/hello` and check the server terminal for the JSON log.
 
 ## Why Teams Use It
 
