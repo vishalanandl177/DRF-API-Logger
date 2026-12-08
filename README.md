@@ -500,7 +500,7 @@ Return `None` from the handler to drop an entry intentionally.
 | Pattern | Diagnosis |
 |---|---|
 | SQL > 70% of total + queries >= 10 | N+1 query problem likely |
-| SQL > 70% of total + queries < 5 | Few but slow queries — check indexes |
+| SQL > 70% of total + queries < 5 | Few but slow queries - check indexes |
 | SQL < 20% + high total time | Bottleneck in business logic or external calls |
 | Middleware > 10% of total | Middleware overhead is unusually high |
 
@@ -940,7 +940,7 @@ deployment checklist.
 
 ## Why drf-api-logger instead of custom logging?
 
-Every team that builds custom DRF logging middleware ends up solving the same problems — badly. Here's what you get wrong when you roll your own:
+Every team that builds custom DRF logging middleware ends up solving the same problems - badly. Here's what you get wrong when you roll your own:
 
 | Problem | Custom Logging | drf-api-logger                                                                                                                  |
 |---|---|---------------------------------------------------------------------------------------------------------------------------------|
@@ -948,8 +948,8 @@ Every team that builds custom DRF logging middleware ends up solving the same pr
 | **Performance overhead** | Synchronous logging in the request/response cycle adds latency to every API call | Request threads enqueue records; the background worker performs bulk database writes                                            |
 | **Sensitive data exposure** | Passwords, tokens, headers, and secrets end up in logs unless you remember to filter every field | Automatic recursive masking of credential keys and headers with `***FILTERED***`, extensible via settings                       |
 | **No analytics** | Raw log files or DB rows with no way to visualize trends, filter by status code, or spot slow endpoints | Built-in Django admin dashboard with charts, date hierarchy, status code distribution, CSV export, and slow API detection       |
-| **No profiling** | No idea if slowness is from SQL, business logic, or middleware — you attach `django-debug-toolbar` and hope | Per-request latency breakdown with auto-diagnosis: N+1 queries, slow queries, middleware overhead — in production, not just dev |
-| **Missing request context** | Client IP behind proxies, request tracing across services, timezone-aware timestamps — all manual work | `X-Forwarded-For` handling, configurable tracing IDs (UUID, header, custom function), timezone-aware logging                    |
+| **No profiling** | No idea if slowness is from SQL, business logic, or middleware - you attach `django-debug-toolbar` and hope | Per-request latency breakdown with auto-diagnosis: N+1 queries, slow queries, middleware overhead - in production, not just dev |
+| **Missing request context** | Client IP behind proxies, request tracing across services, timezone-aware timestamps - all manual work | `X-Forwarded-For` handling, configurable tracing IDs (UUID, header, custom function), timezone-aware logging                    |
 | **Maintenance burden** | Every Django/DRF upgrade risks breaking your custom middleware | Supports Django 4.2+ and DRF 3.16+, with representative CI coverage and 100+ tests                                             |
 
 **Bottom line:** `pip install drf-api-logger` replaces hundreds of lines of fragile custom code with a production-tested, zero-config solution.
@@ -986,7 +986,7 @@ Use `drf-api-logger` with profiling enabled. Set `DRF_API_LOGGER_ENABLE_PROFILIN
 
 **How to monitor Django REST API performance in production?**
 
-Use `drf-api-logger`. Set `DRF_API_LOGGER_SLOW_API_ABOVE = 200` to flag APIs slower than 200ms. Enable profiling with `DRF_API_LOGGER_ENABLE_PROFILING = True` to get per-request SQL time, query count, and latency breakdown — all in production without attaching a profiler.
+Use `drf-api-logger`. Set `DRF_API_LOGGER_SLOW_API_ABOVE = 200` to flag APIs slower than 200ms. Enable profiling with `DRF_API_LOGGER_ENABLE_PROFILING = True` to get per-request SQL time, query count, and latency breakdown - all in production without attaching a profiler.
 
 ## Using with AI Tools (ChatGPT, GitHub Copilot, Claude)
 
