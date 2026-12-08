@@ -60,8 +60,8 @@ class PlatformEvidence(unittest.TestCase):
         self.assertNotEqual(assess(reports)["status"], "passed")
         reports = self.fixture()
         next(r for r in reports if r["suite"] == "standalone")["versions"][
-            "api-logger"
-        ] = "0.1.0a1"
+            "drf-api-logger-core"
+        ] = "1.5.0"
         self.assertNotEqual(assess(reports)["status"], "passed")
         reports = self.fixture()
         reports[-1]["records"][0]["outcome"] = "skipped"

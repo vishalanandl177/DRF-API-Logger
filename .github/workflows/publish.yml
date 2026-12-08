@@ -73,6 +73,7 @@ jobs:
 
   build:
     name: Build distribution
+    needs: universal
     runs-on: ubuntu-latest
 
     steps:
@@ -116,6 +117,18 @@ jobs:
 
       - name: Validate package metadata
         run: python -m twine check dist/*
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: drf-api-logger-core-distributions
+          path: dist-core
+
+      - name: Verify aligned release wheels on real HTTP servers
+        run: |
+          python -m venv /tmp/logger-release-check
+          /tmp/logger-release-check/bin/python -m pip install dist/*.whl dist-core/*.whl flask fastapi uvicorn psutil
+          /tmp/logger-release-check/bin/python -I -c "from importlib.metadata import version; assert version('drf-api-logger') == version('drf-api-logger-core'), 'Release versions must match'"
+          /tmp/logger-release-check/bin/python -I scripts/certify_protocols.py --output "$RUNNER_TEMP/protocols.json"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v4
@@ -230,6 +243,13 @@ jobs:
           name: package-dist
           path: dist
 
+      - name: Download Flask and FastAPI distributions for GitHub Releases
+        if: steps.pypi_version.outputs.exists != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: drf-api-logger-core-distributions
+          path: dist-core
+
       - name: Ensure downloaded wheel and source distribution exist
         if: steps.pypi_version.outputs.exists != 'true'
         run: |
@@ -252,9 +272,14 @@ jobs:
           printf 'Source distribution artifacts:\n'
           printf '%s\n' "${sdist_files[@]}"
 
+          test -f dist-core/drf_api_logger_core-*.tar.gz
+          test -f dist-core/drf_api_logger_core-*.whl
+
       - name: Publish package distributions to PyPI
         if: steps.pypi_version.outputs.exists != 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
 
       - name: Create GitHub release
         if: steps.pypi_version.outputs.exists != 'true'
@@ -263,7 +288,7 @@ jobs:
           PACKAGE_NAME: ${{ steps.package.outputs.name }}
           PACKAGE_VERSION: ${{ steps.package.outputs.version }}
         run: |
-          gh release create "$PACKAGE_VERSION" dist/* \
+          gh release create "$PACKAGE_VERSION" dist/* dist-core/*.whl dist-core/*.tar.gz \
             --target "$GITHUB_SHA" \
             --title "$PACKAGE_NAME $PACKAGE_VERSION" \
             --generate-notes

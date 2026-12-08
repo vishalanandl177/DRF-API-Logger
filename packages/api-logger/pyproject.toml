@@ -3,14 +3,18 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "api-logger"
-version = "0.1.0a1"
-description = "Bounded, framework-neutral HTTP event logging (development preview)"
+name = "drf-api-logger-core"
+version = "1.5.0"
+description = "Bounded HTTP event logging for Flask, FastAPI, WSGI and ASGI applications."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
+
+[project.urls]
+Documentation = "https://drf-api-logger.readthedocs.io/en/latest/universal_logger.html"
+Source = "https://github.com/vishalanandl177/DRF-API-Logger"
 
 [tool.setuptools.packages.find]
 where = ["src"]

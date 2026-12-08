@@ -1,17 +1,23 @@
-Universal Logger Preview
+Flask and FastAPI Logger
 ========================
 
-This repository contains a separate, dependency-free development preview under
-``packages/api-logger``. Its distribution name is provisional. Install the local
-project, not an unrelated package with the same name on a public index:
+The ``drf-api-logger-core`` distribution provides the ``api_logger`` Python
+package. It has no runtime dependencies and shares version 1.5.0 with the
+native Django logger. To install from this checkout:
 
 .. code-block:: bash
 
    python -m pip install ./packages/api-logger
 
-The existing ``drf-api-logger`` distribution remains independently installable.
-The preview passed the functional platform matrix. Its peak metadata throughput
-remains below the release target. See :doc:`framework_certification`.
+After the 1.5.0 release is published, the matching core wheel is available
+from its GitHub Release:
+
+.. code-block:: bash
+
+   python -m pip install https://github.com/vishalanandl177/DRF-API-Logger/releases/download/1.5.0/drf_api_logger_core-1.5.0-py3-none-any.whl
+
+Existing Django installations use ``drf-api-logger`` independently. See
+:doc:`framework_certification` for measured request overhead and failure behavior.
 
 Framework Setup
 ---------------
@@ -218,8 +224,7 @@ RSS limits.
 An encoding failure drops and counts the event without invoking the sink or
 opening the output-failure circuit. Shutdown can finish its bounded wait while
 a worker still owns an event; that reservation is released when the worker
-finishes. This optimization does not change Django's native delivery path or
-establish a passing performance result.
+finishes. The native Django middleware has its own delivery path.
 
 Lifecycle and Health
 --------------------
@@ -252,5 +257,5 @@ explicit reinitialization or an external process supervisor.
 
 Protocols follow the `ASGI HTTP specification
 <https://asgi.readthedocs.io/en/stable/specs/www.html>`_ and `PEP 3333
-<https://peps.python.org/pep-3333/>`_. Supported-version and performance evidence
-must be checked before promoting this preview to a supported public release.
+<https://peps.python.org/pep-3333/>`_. See :doc:`framework_certification` for
+the tested framework matrix and measured application overhead.

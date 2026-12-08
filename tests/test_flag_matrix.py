@@ -58,7 +58,8 @@ class MatrixTests(unittest.TestCase):
     def test_complete_local_contracts_are_separate_from_release(self):
         result = self.check()
         self.assertTrue(result["local_contracts_passed"])
-        self.assertFalse(result["release_accepted"])
+        self.assertIsNone(result["release_accepted"])
+        self.assertEqual(result["assessment_scope"], "flag_contracts_and_platforms")
         self.assertEqual(result["rows"][0]["status"], "unsupported_verified")
 
     def test_missing_case_cannot_pass(self):

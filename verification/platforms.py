@@ -89,7 +89,7 @@ def assess(reports):
                     problems.append("framework-free environment contains a framework")
                 if (
                     suite == "standalone"
-                    and report.get("versions", {}).get("api-logger") is not None
+                    and report.get("versions", {}).get("drf-api-logger-core") is not None
                 ):
                     problems.append(
                         "standalone native environment contains the optional core"

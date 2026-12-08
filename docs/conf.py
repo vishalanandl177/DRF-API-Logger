@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.abspath('..'))
 project = 'DRF API Logger'
 copyright = '2020, Vishal Anand'
 author = 'Vishal Anand'
-release = '1.4.1'
+release = '1.5.0'
 
 extensions = [
     'sphinx.ext.autodoc',

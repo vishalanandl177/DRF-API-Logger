@@ -179,7 +179,8 @@ def export(functional, coverage, packages, output):
             name: read(functional / name / "protocols.json")["scenarios"]
             for name in ("linux", "windows")
         },
-        "release_acceptance": "Performance qualification outstanding.",
+        "assessment_scope": "functional_platform_protocol_coverage_and_packages",
+        "release_acceptance": "not_evaluated",
     }
     write_json(output / "checks.json", checks)
 

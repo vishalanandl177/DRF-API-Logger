@@ -1,7 +1,12 @@
 # Universal API Logger
 
-Development preview, built locally from this repository. The distribution name
-is provisional and is not an instruction to install an unrelated public package.
+`drf-api-logger-core` 1.5.0 provides request logging for Flask and FastAPI
+without a Django dependency. The matching wheel is included in the project's
+GitHub Release when published. To install from this repository:
+
+```bash
+python -m pip install ./packages/api-logger
+```
 
 ```python
 from api_logger import instrument, LoggerConfig
@@ -16,8 +21,9 @@ bounded background worker. Failed events are counted and discarded, never replay
 
 Metadata-only requests freeze their event at response completion and encode it
 on the delivery worker within the queue byte budget. Small event limits retain
-immediate size validation. Performance certification remains incomplete.
+immediate size validation.
 
-See the repository's `docs/universal_logger.rst` for lifecycle, configuration,
-privacy, compatibility and operational limitations. Public release remains gated
-on the validation and project-ownership checks in the implementation plan.
+Use ASGI lifespan for FastAPI and call `shutdown(app)` in the WSGI worker
+shutdown hook for Flask. Monitor `get_status(app)` for failed and dropped
+events. The repository's `docs/universal_logger.rst` covers configuration and
+shutdown. `docs/framework_certification.rst` reports observed throughput and latency.

@@ -9,22 +9,3 @@ permissions:
 jobs:
   verify:
     uses: ./.github/workflows/universal-tests.yml
-  build:
-    needs: verify
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - run: python -m pip install build twine
-      - run: python -m build packages/api-logger --outdir dist-universal
-      - run: python -m twine check dist-universal/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: universal-preview-distributions
-          path: dist-universal/*
-      - name: Publication gate
-        run: |
-          echo 'Artifact preparation only. The provisional api-logger PyPI name is already occupied.'
-          echo 'Choose and verify project ownership, pass performance gates, and configure a dedicated trusted publisher before enabling publication.'

@@ -11,7 +11,7 @@ def get_long_desc():
 
 setuptools.setup(
     name="drf-api-logger",
-    version="1.4.1",
+    version="1.5.0",
     author="Vishal Anand",
     author_email="vishalanandl177@gmail.com",
     description="Request and response observability for Django REST Framework: logging, profiling, masking, and admin analytics.",

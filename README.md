@@ -1,6 +1,6 @@
 # DRF API Logger
 
-[![Version](https://img.shields.io/badge/version-1.4.1-blue.svg)](https://github.com/vishalanandl177/DRF-API-Logger)
+[![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)](https://github.com/vishalanandl177/DRF-API-Logger)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org)
 [![Django](https://img.shields.io/badge/django-4.2%2B-green.svg)](https://djangoproject.com)
 [![DRF](https://img.shields.io/badge/djangorestframework-3.16%2B-orange.svg)](https://www.django-rest-framework.org)
@@ -9,15 +9,15 @@
 
 **Request/response logging for Django REST Framework.** Includes profiling, masking, and admin analytics with production safety controls.
 
-For Flask and FastAPI, install the universal preview from this checkout and
-instrument your app after registering its routes. The preview detects the
-framework automatically. [Flask and FastAPI quick start](#flask-and-fastapi-quick-start)
+Release `1.5.0` covers DRF, Flask, and FastAPI. Django uses `drf-api-logger`.
+Flask and FastAPI use `drf-api-logger-core`, which detects the app type when
+you call `instrument(app)`. [Flask and FastAPI quick start](#flask-and-fastapi-quick-start)
 
-The preview also supports Starlette and explicit ASGI/WSGI adapters. Existing
+The core also supports Starlette and explicit ASGI/WSGI adapters. Existing
 Django applications keep their native configuration. [Compatibility guide](docs/universal_migration.rst)
 
-All 666 framework and flag checks passed. At saturation, metadata logging
-exceeded the preview’s 5% throughput-loss limit on both Flask and FastAPI.
+All 666 framework and flag checks passed. At saturation, metadata logging reduced
+throughput and increased latency. The measured costs are published for capacity planning.
 [Feature support by framework](#feature-support-by-framework) · [Certification results](docs/framework_certification.rst)
 
 New optional Django settings are `DRF_LOGGER_QUEUE_MAX_BYTES=None` and
@@ -54,8 +54,17 @@ python manage.py migrate
 
 ## Flask and FastAPI quick start
 
-From the repository root, follow the steps for your framework. By default, the
-preview writes request metadata as JSON to the server's standard output. Request
+For local development, run the commands below from the repository root. After
+release `1.5.0` is published, install the same core in a deployment with:
+
+```bash
+python -m pip install https://github.com/vishalanandl177/DRF-API-Logger/releases/download/1.5.0/drf_api_logger_core-1.5.0-py3-none-any.whl
+```
+
+Use your existing production WSGI or ASGI server. On Flask, call
+`api_logger.shutdown(app)` in the worker shutdown hook. On FastAPI, serve the
+returned app with ASGI lifespan enabled so the worker can flush on shutdown.
+By default, the logger writes request metadata as JSON to standard output. Request
 and response body capture are off. [Configuration options](docs/universal_logger.rst)
 
 ### Flask
@@ -111,7 +120,7 @@ Visit `http://127.0.0.1:8000/hello` and check the server terminal for the JSON l
 ## Feature support by framework
 
 This table describes features supplied by the logger in this checkout.
-Flask and FastAPI share the same preview configuration and output formats.
+Flask and FastAPI share the same core configuration and output formats.
 
 | Feature | Django REST Framework | Flask | FastAPI |
 |---|---|---|---|
@@ -129,7 +138,7 @@ Flask and FastAPI share the same preview configuration and output formats.
 | Log output | Batched database writes, synchronous signal listeners, or both | JSON to stdout, Python logger or worker callback | JSON to stdout, Python logger or worker callback |
 | Built-in database storage, admin search, charts, CSV export and retention | Yes | No | No |
 | SQL profiling and slow-query diagnosis | Yes | No | No |
-| Queue health and overload | Database worker status, opt-in byte cap and worker restart in this checkout | Count and byte limits, loss counters via `get_status(app)`, automatic recovery | Count and byte limits, loss counters via `get_status(app)`, automatic recovery |
+| Queue health and overload | Database worker status, opt-in byte cap and worker restart in 1.5.0 | Count and byte limits, loss counters via `get_status(app)`, automatic recovery | Count and byte limits, loss counters via `get_status(app)`, automatic recovery |
 | Aggregate API metrics | Opt-in request count, active requests and duration histograms | Per-request timing in logs only | Per-request timing in logs only |
 | Prometheus recorder and scrape endpoint | Opt-in | No built-in exporter | No built-in exporter |
 | OpenTelemetry span and Sentry context helpers | Yes | No | No |

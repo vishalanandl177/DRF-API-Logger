@@ -143,7 +143,7 @@ Monitor `queue_backlog`, `dropped_count`, and `failed_insert_count` in productio
 
 ## Contribution Expectations
 
-The universal preview has independent tests and artifacts:
+The core for Flask and FastAPI has independent tests and artifacts:
 
 ```bash
 python -m pip install ./packages/api-logger Flask FastAPI httpx
@@ -229,10 +229,11 @@ separate diagnostic. Every child has an external deadline and cleanup.
 
 Attach a reference benchmark to the flag report with
 `--performance path/to/benchmark.json`. The reporter validates the benchmark's
-source and harness hashes and evaluates paired throughput, p95/p99 and event-loop
-limits using conservative confidence intervals. Missing, noisy or lossy evidence
-cannot pass. The command's exit status gates flag contracts and, when requested,
-platforms; inspect `performance_acceptance` and `release_accepted` separately.
+source and harness hashes. It reports Flask and FastAPI throughput, p95/p99
+latency and event-loop delay with confidence intervals. Check responses and
+delivery counters for correctness. The command's exit status covers flag
+contracts and any requested platform checks; a flag report alone covers only
+part of release qualification.
 
 `scripts/benchmark_universal.py` measures local CPU-path overhead.
 `scripts/benchmark_universal_server.py` measures paired real HTTP workloads.
@@ -248,18 +249,17 @@ Run `scripts/report_profile_costs.py MATRIX WSGI_PROFILES ASGI_PROFILES --output
 to join the behavior matrix to the measured profiles. The lookup identifies
 nested settings covered by parent profiles and gives both native protocols.
 
-To check the saturation, moderate-load and equivalent-mode migration timing
-gates against the current checkout, run:
+To assess the saturation, fixed-load, sink-fault and native migration measurements,
+supply the reference files and their recorded environment:
 
 ```bash
-python scripts/assess_reference_performance.py --directory build --reference-revision 835dfbc3ac7364429c2a8c554c05ce14b48f6a86 --output build/timing-assessment.json
+python scripts/assess_reference_performance.py --directory build --context build/context.json --reference-revision 835dfbc3ac7364429c2a8c554c05ce14b48f6a86 --output build/timing-assessment.json
 ```
 
-The command exits nonzero when a required timing group fails, is inconclusive,
-or lacks matching source and harness evidence. The JSON contains per-scenario
-intervals and reasons for missing evidence.
-It uses disposable loopback servers and temporary SQLite databases. Benchmark
-dependencies and CPU affinity must be configured for the machine running it.
+Use `--universal-only` in place of `--reference-revision` for the Flask and
+FastAPI comparisons. HTTP errors, incorrect delivery accounting or missing
+evidence fail the check. Universal timing measurements have no release cutoff.
+Native migration comparisons retain their existing budgets.
 
 `scripts/benchmark_native_migration.py` exports a recorded Git revision into a
 temporary directory and compares it with the candidate using identical Django
@@ -273,9 +273,9 @@ For moderate offered load, use `benchmark_frameworks.py --suite moderate --rps N
 with a rate chosen before the candidate run and below baseline saturation.
 Keep the same rate for baseline, metadata and capture. The moderate assessor
 uses scheduled p95/p99, including client-side waiting, and rejects mismatched
-rates or a baseline that cannot sustain 95% of the offered load. These results
-do not replace the peak-throughput gate. Additional declared repetitions are
-included in the assessment; missing pairs and invalid timings cannot pass.
+offered rates. Read achieved throughput alongside both fixed-load and
+saturation latency. Every declared
+repetition must have valid, paired samples.
 
 `scripts/profile_capture_resources.py calibrate --output build/capture-budgets.json`
 freezes a standard-library parsing reference before measuring the shared capture

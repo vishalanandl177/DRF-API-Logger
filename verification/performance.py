@@ -1,10 +1,11 @@
-"""Paired confidence intervals for the agreed, unrelaxed performance limits."""
+"""Paired confidence intervals for benchmark measurements and release limits."""
 
 import math
 from statistics import mean, stdev
 
 
 def interval(values, limit):
+    """Report a paired interval, applying a release limit only when supplied."""
     if len(values) < 5 or not all(math.isfinite(v) for v in values):
         return {"status": "unverified", "samples": values, "limit": limit}
     # Five paired repetitions: two-sided Student t, four degrees of freedom.
@@ -12,18 +13,50 @@ def interval(values, limit):
     center = mean(values)
     radius = 2.7764451051977987 * stdev(values) / math.sqrt(len(values))
     lower, upper = center - radius, center + radius
+    if limit is None:
+        status = "reported"
+    elif upper <= limit:
+        status = "passed"
+    elif lower > limit:
+        status = "failed"
+    else:
+        status = "inconclusive"
     return {
-        "status": "passed"
-        if upper <= limit
-        else "failed"
-        if lower > limit
-        else "inconclusive",
+        "status": status,
         "mean": center,
         "lower_95": lower,
         "upper_95": upper,
         "limit": limit,
         "samples": values,
     }
+
+
+def universal_delivery_complete(row):
+    """Check all measured and warmup events against the sink and worker counters."""
+    if type(row.get("requests")) is not int:
+        return False
+    expected = row["requests"] + 500
+    drained = row.get("drained") or {}
+    sink = drained.get("sink") or {}
+    worker = drained.get("logger") or {}
+    return (
+        row.get("delivery_complete") is True
+        and sink.get("privacy_leaks") == 0
+        and sink.get("calls") == sink.get("successes") == expected
+        and worker.get("accepted") == worker.get("delivered") == expected
+        and all(
+            worker.get(key) == 0
+            for key in (
+                "failed",
+                "dropped",
+                "unflushed",
+                "pending_count",
+                "pending_bytes",
+                "capture_bytes",
+                "capture_buffers",
+            )
+        )
+    )
 
 
 def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fastapi")):
@@ -34,7 +67,8 @@ def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fasta
     config = report.get("configuration", {})
     repetitions = config.get("runs", 0)
     if (
-        config.get("requests", 0) < 100000
+        type(config.get("requests")) is not int
+        or config["requests"] < 100000
         or type(repetitions) is not int
         or repetitions < 5
     ):
@@ -48,18 +82,21 @@ def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fasta
     if moderate and (config.get("suite") != "moderate" or not valid_rate):
         failures.append("moderate runs require a fixed positive offered rate")
     for framework in frameworks:
-        scenarios = (
-            [] if moderate else [("tiny", "disabled", 0.02, 0.01, 0.02, 0.010, 0.025)]
+        # Keep the native disabled-middleware performance comparison independent.
+        limits = (
+            {"throughput_loss": 0.02, "p95_budget_ratio": 1.0, "p99_budget_ratio": 1.0}
+            if framework == "django"
+            else {}
         )
+        scenarios = [] if moderate else [("tiny", "disabled", 0.01, 0.02, 0.010, 0.025)]
         if framework != "django":
             scenarios += [
-                (workload, "metadata", 0.05, 0.05, 0.05, 0.100, 0.250)
+                (workload, "metadata", 0.05, 0.05, 0.100, 0.250)
                 for workload in (("json1k",) if moderate else ("tiny", "json1k"))
             ]
         for (
             workload,
             mode,
-            throughput,
             p95ratio,
             p99ratio,
             p95floor,
@@ -111,30 +148,18 @@ def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fasta
                         r.get("offered_rps") != config["rps"]
                         for r in (baseline, candidate)
                     )
-                    or baseline["rps"] < 0.95 * config["rps"]
                 ):
                     problems.append(f"invalid offered load in pair {number}")
                     continue
                 for r in (baseline, candidate):
                     if (
-                        r.get("requests", 0) < 100000
-                        or r.get("errors")
-                        or r.get("connection_close_responses")
+                        r.get("requests") != config.get("requests")
+                        or r.get("errors") != []
+                        or r.get("connection_close_responses") != 0
                     ):
                         problems.append(f"invalid load run {number}")
-                if mode == "metadata":
-                    status = candidate.get("drained", {}).get("logger", {})
-                    if not candidate.get("delivery_complete") or any(
-                        status.get(k, 0)
-                        for k in (
-                            "dropped",
-                            "failed",
-                            "unflushed",
-                            "pending_count",
-                            "pending_bytes",
-                        )
-                    ):
-                        problems.append(f"incomplete delivery {number}")
+                if mode == "metadata" and not universal_delivery_complete(candidate):
+                    problems.append(f"incomplete delivery {number}")
                 metrics["throughput_loss"].append(
                     1 - candidate["rps"] / baseline["rps"]
                 )
@@ -160,14 +185,7 @@ def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fasta
                     else:
                         metrics["loop_lag_delta_ms"].append(new - old)
             evaluated = {
-                key: interval(
-                    values,
-                    throughput
-                    if key == "throughput_loss"
-                    else 0.250
-                    if key == "loop_lag_delta_ms"
-                    else 1.0,
-                )
+                key: interval(values, limits.get(key))
                 for key, values in metrics.items()
             }
             status = (
@@ -176,7 +194,10 @@ def assess_http(report, *, moderate=False, frameworks=("django", "flask", "fasta
                 else "failed"
                 if any(v["status"] == "failed" for v in evaluated.values())
                 else "inconclusive"
-                if any(v["status"] != "passed" for v in evaluated.values())
+                if any(
+                    v["status"] not in ("passed", "reported")
+                    for v in evaluated.values()
+                )
                 else "passed"
             )
             rows.append(

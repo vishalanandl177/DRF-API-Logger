@@ -8,7 +8,8 @@ aligned with the code being shipped.
 Version and Compatibility
 -------------------------
 
-* Update the version in ``setup.py`` before publishing a new distribution.
+* Give both distributions the same version in ``setup.py`` and
+  ``packages/api-logger/pyproject.toml``. Verify the version in both wheels.
 * Confirm ``python_requires``, Django requirements, DRF requirements, Trove
   classifiers, the README, and the documentation all describe the same
   supported versions.
@@ -33,10 +34,11 @@ Documentation and Links
 Safety and Operations
 ---------------------
 
-The universal preview must pass the 5% peak throughput-loss limit and the
-output-handler latency limits before release. The latest results are in
-:doc:`framework_certification`. Native Django callbacks remain synchronous
-and the legacy queue is unbounded by default.
+For Flask and FastAPI, check HTTP response integrity, masking, bounded
+memory, healthy delivery and recovery under slow or failed output. Publish the
+observed throughput, latency and event-loop delay in :doc:`framework_certification`.
+Django retains its native migration comparison, synchronous callbacks and
+default unbounded database queue.
 
 * Review masking defaults, example payloads, body limits, retention commands,
   and endpoint policies for safe production guidance.
@@ -49,12 +51,17 @@ and the legacy queue is unbounded by default.
 Build and Publish
 -----------------
 
-The universal preview uses separate ``dist-universal`` artifacts and its own
-artifact-preparation workflow. The provisional ``api-logger`` name is already
-occupied on PyPI. Verify a new name and ownership before configuring a dedicated
-trusted publisher. Do not publish the preview or add it as a mandatory Django
-dependency until performance, compatibility and platform gates pass. Never mix
-the two distributions in the existing ``dist/*`` upload.
+Build and test both distributions at the same version. On release, the native
+Django artifacts go to PyPI. The GitHub Release contains the wheels and source
+distributions for both packages under one version tag. Keep core artifacts out
+of the Django PyPI upload directory.
+
+If PyPI succeeds and creating the GitHub Release is interrupted, recover the
+original run's ``package-dist`` and ``drf-api-logger-core-distributions``
+artifacts with ``gh run download RUN_ID``. Verify the run commit and the
+native file hashes against PyPI. Create a missing release at that commit.
+For an existing release, verify its tag and asset digests, then upload only
+the missing original files with ``gh release upload TAG FILE``.
 
 .. code-block:: bash
 

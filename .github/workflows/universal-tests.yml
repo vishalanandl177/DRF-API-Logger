@@ -45,6 +45,15 @@ jobs:
       - name: Isolated wheel import
         run: |
           python -m venv /tmp/logger-core-check
-          /tmp/logger-core-check/bin/python -m pip install dist-universal/*.whl
+          /tmp/logger-core-check/bin/python -m pip install dist-universal/drf_api_logger_core-*.whl
           cd /tmp
           /tmp/logger-core-check/bin/python -c "import api_logger, sys; assert not any(x in sys.modules for x in ('django', 'flask', 'fastapi', 'starlette'))"
+      - name: Check installed wheel under overload
+        run: |
+          /tmp/logger-core-check/bin/python -m pip install psutil
+          /tmp/logger-core-check/bin/python -I scripts/stress_universal_memory.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drf-api-logger-core-distributions
+          path: dist-universal/*
+          if-no-files-found: error

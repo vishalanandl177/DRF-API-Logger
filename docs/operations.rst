@@ -4,8 +4,8 @@ Operations Guide
 The opt-in native settings ``DRF_LOGGER_QUEUE_MAX_BYTES`` and
 ``DRF_LOGGER_RECOVERY_ENABLED`` are described in :doc:`universal_migration`.
 Defaults preserve the unbounded legacy queue and existing worker behavior.
-The universal preview's bounded queue, capture expiry, sink circuit breaker and
-shutdown deadline are separate contracts; see :doc:`universal_logger`.
+The Flask and FastAPI logger has its own bounded queue, capture expiry, sink
+circuit breaker and shutdown deadline. See :doc:`universal_logger`.
 
 This guide covers production operation for DRF API Logger database logging,
 retention, and health checks.
@@ -13,7 +13,7 @@ retention, and health checks.
 Supported Runtime Matrix
 ------------------------
 
-DRF API Logger 1.4.1 supports:
+DRF API Logger 1.5.0 supports:
 
 - Python 3.10+
 - Django 4.2+

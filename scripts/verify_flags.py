@@ -140,6 +140,8 @@ def main():
     failed = failed or bool(missing_tests)
     versions = {}
     for name in (
+        "drf-api-logger",
+        "drf-api-logger-core",
         "Django",
         "djangorestframework",
         "flask",

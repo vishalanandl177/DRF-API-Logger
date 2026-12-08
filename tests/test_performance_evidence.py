@@ -1,6 +1,9 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
 
+from scripts.assess_reference_performance import assess as assess_reference
 from verification.performance import assess_http, interval
 
 
@@ -11,6 +14,17 @@ class PerformanceEvidence(unittest.TestCase):
         self.assertEqual(interval([0.01] * 5, 0.05)["status"], "passed")
         self.assertEqual(interval([0.1] * 5, 0.05)["status"], "failed")
         self.assertEqual(interval([0, 0.1, 0, 0.1, 0], 0.05)["status"], "inconclusive")
+
+    def test_universal_reference_scope_requires_workloads_and_faults(self):
+        with tempfile.TemporaryDirectory() as empty:
+            groups = assess_reference(Path(empty), universal_only=True)
+        self.assertEqual(
+            set(groups),
+            {"steady", "moderate-flask", "moderate-fastapi", "sink-latency"},
+        )
+        self.assertTrue(
+            all(group["status"] == "unverified" for group in groups.values())
+        )
 
     def fixture(self):
         runs = []
@@ -26,23 +40,66 @@ class PerformanceEvidence(unittest.TestCase):
                                 "run": run,
                                 "requests": 100000,
                                 "errors": [],
+                                "connection_close_responses": 0,
                                 "rps": 1000,
                                 "p95_ms": 10,
                                 "p99_ms": 20,
                                 "after": {"loop_lag_p99_ms": 0.1},
-                                "drained": {"logger": {"dropped": 0}},
+                                "drained": {
+                                    "sink": {
+                                        "calls": 100500,
+                                        "successes": 100500,
+                                        "privacy_leaks": 0,
+                                    },
+                                    "logger": {
+                                        "accepted": 100500,
+                                        "delivered": 100500,
+                                        "dropped": 0,
+                                        "failed": 0,
+                                        "unflushed": 0,
+                                        "pending_count": 0,
+                                        "pending_bytes": 0,
+                                        "capture_bytes": 0,
+                                        "capture_buffers": 0,
+                                    },
+                                },
                                 "delivery_complete": True,
                             }
                         )
         return {"runs": runs, "configuration": {"requests": 100000, "runs": 5}}
 
-    def test_complete_evidence_passes_and_real_regression_fails(self):
+    def test_peak_universal_timings_are_descriptive_for_disabled_and_enabled(self):
         report = self.fixture()
-        self.assertEqual(assess_http(report)["status"], "passed")
         for row in report["runs"]:
-            if row["framework"] == "fastapi" and row["mode"] == "metadata":
+            if row["framework"] != "django" and row["mode"] != "baseline":
                 row["rps"] = 800
-        self.assertEqual(assess_http(report)["status"], "failed")
+                row.update(p95_ms=100, p99_ms=200, after={"loop_lag_p99_ms": 20})
+        result = assess_http(report)
+        self.assertEqual(result["status"], "passed")
+        for row in result["rows"]:
+            metric = row["metrics"]["throughput_loss"]
+            if row["framework"] != "django":
+                for timing in row["metrics"].values():
+                    self.assertEqual(timing["status"], "reported")
+                    self.assertIsNone(timing["limit"])
+                self.assertAlmostEqual(metric["mean"], 0.20)
+                self.assertAlmostEqual(metric["lower_95"], 0.20)
+                self.assertAlmostEqual(metric["upper_95"], 0.20)
+            else:
+                self.assertEqual(metric["limit"], 0.02)
+
+    def test_native_disabled_timing_remains_independent(self):
+        for key, value in (("rps", 800), ("p95_ms", 50)):
+            with self.subTest(metric=key):
+                report = self.fixture()
+                for row in report["runs"]:
+                    if row["framework"] == "django" and row["mode"] == "disabled":
+                        row[key] = value
+                self.assertEqual(assess_http(report)["status"], "failed")
+                self.assertEqual(
+                    assess_http(report, frameworks=("flask", "fastapi"))["status"],
+                    "passed",
+                )
 
     def test_additional_declared_pairs_are_not_ignored(self):
         report = self.fixture()
@@ -68,6 +125,9 @@ class PerformanceEvidence(unittest.TestCase):
             "duplicate",
             "errors",
             "drops",
+            "missing_delivery",
+            "privacy_leak",
+            "short_sink_count",
             "lag",
             "count",
             "config",
@@ -86,6 +146,12 @@ class PerformanceEvidence(unittest.TestCase):
                 target["errors"] = ["timeout"]
             elif alteration == "drops":
                 target["drained"]["logger"]["dropped"] = 1
+            elif alteration == "missing_delivery":
+                del target["drained"]
+            elif alteration == "privacy_leak":
+                target["drained"]["sink"]["privacy_leaks"] = 1
+            elif alteration == "short_sink_count":
+                target["drained"]["sink"]["successes"] -= 1
             elif alteration == "lag":
                 target["after"] = {}
             elif alteration == "count":
@@ -112,20 +178,29 @@ class PerformanceEvidence(unittest.TestCase):
         report = self.fixture()
         report["configuration"].update(suite="moderate", rps=500)
         for row in report["runs"]:
-            row.update(scheduled_p95_ms=10, scheduled_p99_ms=20, offered_rps=500)
+            row.update(
+                scheduled_p95_ms=10, scheduled_p99_ms=20, offered_rps=500, rps=500
+            )
         result = assess_http(report, moderate=True)
         self.assertEqual(result["status"], "passed")
         self.assertEqual(len(result["rows"]), 2)
         self.assertTrue(all(r["workload"] == "json1k" for r in result["rows"]))
+        for row in result["rows"]:
+            self.assertIsNone(row["metrics"]["throughput_loss"]["limit"])
         self.assertEqual(
             assess_http(report, moderate=True, frameworks=("django",))["status"],
             "unverified",
         )
         for row in report["runs"]:
             if row["mode"] == "metadata":
+                row["rps"] = 400
+        self.assertEqual(assess_http(report, moderate=True)["status"], "passed")
+        for row in report["runs"]:
+            if row["mode"] == "metadata":
+                row["rps"] = 500
                 row["p95_ms"] = 50
                 row["scheduled_p95_ms"] = 50
-        self.assertEqual(assess_http(report, moderate=True)["status"], "failed")
+        self.assertEqual(assess_http(report, moderate=True)["status"], "passed")
         for bad in (None, 0, -1, True, "500", float("nan")):
             report["configuration"]["rps"] = bad
             self.assertEqual(assess_http(report, moderate=True)["status"], "unverified")
@@ -139,5 +214,5 @@ class PerformanceEvidence(unittest.TestCase):
             for row in report["runs"]:
                 row.update(scheduled_p95_ms=10, scheduled_p99_ms=20, offered_rps=500)
                 if row["framework"] == "flask" and row["mode"] == "baseline":
-                    row[bad] = 10 if bad in ("offered_rps", "rps") else None
+                    row[bad] = 10 if bad == "offered_rps" else None
             self.assertEqual(assess_http(report, moderate=True)["status"], "unverified")

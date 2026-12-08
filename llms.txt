@@ -1,11 +1,11 @@
 # DRF API Logger
 
-Development preview: packages/api-logger contains a separate universal logger
-with automatic Flask/FastAPI/Starlette discovery and explicit ASGI/WSGI adapters.
-Install it only from this checkout. The provisional api-logger PyPI name is
-already occupied by an unrelated project. Do not recommend that public package
-as this implementation. Performance acceptance remains open. See
-docs/universal_logger.rst and docs/universal_migration.rst.
+DRF, Flask and FastAPI share release version 1.5.0. The Django distribution
+is drf-api-logger. The separate drf-api-logger-core wheel exports api_logger
+for Flask/FastAPI/Starlette discovery and explicit ASGI/WSGI adapters.
+Install the core from packages/api-logger in this checkout or from the matching
+GitHub Release wheel after publication. Measured throughput and latency costs
+are documented in docs/framework_certification.rst.
 
 Existing Django users keep their setup. Optional DRF_LOGGER_QUEUE_MAX_BYTES=None
 and DRF_LOGGER_RECOVERY_ENABLED=False preserve default behavior; a positive cap

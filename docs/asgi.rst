@@ -2,7 +2,7 @@ ASGI-Native Logging
 ===================
 
 This page describes the native Django middleware. The separate Flask/FastAPI
-preview and generic ASGI adapter are documented in :doc:`universal_logger`.
+logger and generic ASGI adapter are documented in :doc:`universal_logger`.
 Their event schema, strict configuration and delivery lifecycle do not replace
 the existing Django contracts.
 

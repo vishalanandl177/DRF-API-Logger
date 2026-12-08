@@ -60,11 +60,11 @@ An empty metrics group selection restores the documented default groups.
 Release and Rollback
 --------------------
 
-Build the distributions into separate directories. Verify the new project's
-public name and ownership, finish performance/platform gates, then release the
-core before adding a tested public core dependency to Django. The preview release
-workflow defaults to artifact preparation and keeps publishing explicitly gated.
-No package publication is part of this implementation task.
+Both distributions use version 1.5.0 and are built separately. Existing Django
+applications can upgrade ``drf-api-logger`` through their usual PyPI workflow.
+Flask and FastAPI use the ``drf-api-logger-core`` wheel from the corresponding
+GitHub Release. Its import name is ``api_logger``. A standalone Django install
+continues to work without the core.
 
 No schema migration is involved. Reverting the adapter/helper integration and
 optional settings returns to the prior Django release behavior. Do not transfer

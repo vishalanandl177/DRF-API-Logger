@@ -164,7 +164,7 @@ Review Gates
 
 The repository's ``scripts/benchmark_frameworks.py`` runs real HTTP workloads
 against Django/DRF, Flask, and FastAPI, including healthy, slow, failed, and
-blocked outputs. Flask and FastAPI use the local universal preview.
+blocked outputs. Flask and FastAPI use the core distribution.
 :doc:`framework_certification` summarizes the measured results.
 ``scripts/report_profile_costs.py`` joins the flag matrix to its measured option
 profiles and writes CSVs to the directory selected with ``--output``.
@@ -173,8 +173,9 @@ Use ``scripts/benchmark_native_migration.py`` for the separate identical-setting
 comparison against an explicitly recorded Git revision. Its default signal
 comparison covers WSGI and ASGI; ``--mode database --workloads json1k`` measures
 real SQLite storage separately. Each accepted latency scenario requires five
-paired 100,000-request repetitions. Moderate-load comparisons must include
-scheduled request waiting in p95/p99 and cannot replace the peak-throughput gate.
+paired 100,000-request repetitions. Moderate-load comparisons include
+scheduled request waiting in p95/p99. For Flask and FastAPI, peak throughput,
+latency and event-loop delay are descriptive measurements.
 
 ``scripts/profile_capture_resources.py`` freezes a standard-library calibration
 before measuring the shared capture core against fixed CPU/allocation formulas.

@@ -159,5 +159,6 @@ def evaluate(manifests, reports, source_sha256, contracts_sha256, tests_sha256):
         ),
         "platform_acceptance": assess(accepted_reports),
         "performance_acceptance": "not_evaluated",
-        "release_accepted": False,
+        "assessment_scope": "flag_contracts_and_platforms",
+        "release_accepted": None,
     }

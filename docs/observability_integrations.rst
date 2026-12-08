@@ -2,7 +2,7 @@ Safe Observability Integrations
 ===============================
 
 These are native Django integrations. The separate :doc:`universal_logger`
-preview supports JSON output and explicit worker-side callbacks. It does not
+supports JSON output and explicit worker-side callbacks. It does not
 implicitly provide Django SQL profiling, admin, Prometheus or security signals
 to Flask/FastAPI applications.
 

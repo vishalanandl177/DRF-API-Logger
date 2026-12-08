@@ -128,7 +128,8 @@ def main():
         "fastapi",
         "starlette",
         "httpx",
-        "api-logger",
+        "drf-api-logger",
+        "drf-api-logger-core",
     ):
         try:
             versions[name] = importlib.metadata.version(name)
