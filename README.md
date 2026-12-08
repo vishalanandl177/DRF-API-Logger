@@ -18,7 +18,7 @@ Django applications keep their native configuration. [Compatibility guide](docs/
 
 All 666 framework and flag checks passed. At saturation, metadata logging
 exceeded the preview’s 5% throughput-loss limit on both Flask and FastAPI.
-[Framework certification results](docs/framework_certification.rst)
+[Feature support by framework](#feature-support-by-framework) · [Certification results](docs/framework_certification.rst)
 
 New optional Django settings are `DRF_LOGGER_QUEUE_MAX_BYTES=None` and
 `DRF_LOGGER_RECOVERY_ENABLED=False`. A positive byte cap bounds the queue's
@@ -107,6 +107,38 @@ python -m uvicorn fastapi_app:app
 ```
 
 Visit `http://127.0.0.1:8000/hello` and check the server terminal for the JSON log.
+
+## Feature support by framework
+
+This table describes features supplied by the logger in this checkout.
+Flask and FastAPI share the same preview configuration and output formats.
+
+| Feature | Django REST Framework | Flask | FastAPI |
+|---|---|---|---|
+| Setup | Django middleware on WSGI or ASGI | `instrument(app)` detects Flask and wraps WSGI in place | `instrument(api)` detects FastAPI and returns an ASGI app |
+| HTTP method, status and duration | Yes | Yes | Yes |
+| URL and query logging | URL or path with sensitive query values masked | Route template when known, masked query opt-in | Route template when known, masked query opt-in |
+| Client IP | First forwarded address, falling back to the peer address | Peer address, opt-in | Peer address, opt-in |
+| Header capture | Request headers | Request and response headers, opt-in | Request and response headers, opt-in |
+| Request and response bodies | JSON and selected text types, with configurable size limits | Complete JSON only, opt-in and size-limited | Complete JSON only, opt-in and size-limited |
+| Sensitive-key masking | Built-in and custom keys | Built-in and custom keys | Built-in and custom keys |
+| Request IDs, trace IDs and logging context | Opt-in correlation and context | Correlation on by default, context opt-in | Correlation on by default, context opt-in |
+| Event filtering | Method, status, URL name and namespace | Method, status, exact path and path prefix | Method, status, exact path and path prefix |
+| Per-route logging policy | Declarative rules and Python callbacks | Declarative rules | Declarative rules |
+| Sampling | Profiling sample rate | Log event sample rate | Log event sample rate |
+| Log output | Batched database writes, synchronous signal listeners, or both | JSON to stdout, Python logger or worker callback | JSON to stdout, Python logger or worker callback |
+| Built-in database storage, admin search, charts, CSV export and retention | Yes | No | No |
+| SQL profiling and slow-query diagnosis | Yes | No | No |
+| Queue health and overload | Database worker status, opt-in byte cap and worker restart in this checkout | Count and byte limits, loss counters via `get_status(app)`, automatic recovery | Count and byte limits, loss counters via `get_status(app)`, automatic recovery |
+| Aggregate API metrics | Opt-in request count, active requests and duration histograms | Per-request timing in logs only | Per-request timing in logs only |
+| Prometheus recorder and scrape endpoint | Opt-in | No built-in exporter | No built-in exporter |
+| OpenTelemetry span and Sentry context helpers | Yes | No | No |
+| Detect-only security metrics | Opt-in | No | No |
+
+Of 222 tested settings, nested values and integration entries, **152** are
+supported on DRF and **75** each on Flask and FastAPI. The tests verified
+rejection of the remaining entries on each framework. The published Django
+1.4.1 database queue is unbounded. [Certification results](docs/framework_certification.rst)
 
 ## Why Teams Use It
 
