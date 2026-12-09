@@ -85,6 +85,7 @@ python -m flask --app flask_app:app run
 
 Open <http://127.0.0.1:5000/hello>. You'll see `{"message":"hello"}` in the
 browser and a JSON request log in the terminal.
+[Capture and mask JSON bodies in the Flask tutorial](docs/flask_tutorial.rst)
 
 ### FastAPI
 
@@ -111,7 +112,7 @@ python -m uvicorn fastapi_app:app
 
 Open <http://127.0.0.1:8000/hello>. You'll see the same response and a JSON
 request log. Body capture is off by default for both Flask and FastAPI.
-[Capture options, output and shutdown](docs/universal_logger.rst)
+[Capture JSON bodies and follow a request by ID in the FastAPI tutorial](docs/fastapi_tutorial.rst)
 
 In production, call `shutdown(app)` from the Flask worker's exit hook, or enable
 ASGI lifespan when serving the FastAPI app. If the output stalls and the queue
@@ -371,6 +372,7 @@ API_LOGGER_SIGNAL.listen -= log_to_file
 
 ## Documentation Map
 
+- [Flask tutorial](docs/flask_tutorial.rst) and [FastAPI tutorial](docs/fastapi_tutorial.rst) walk through a working app, the flags it enables, and the resulting log. The [configuration reference](docs/universal_logger.rst#configuration) lists all adapter options and defaults.
 - [Copy-paste setup recipes](docs/quickstart.rst): database logging, signal-only logging, profiling, tracing, retention, and production-safe settings.
 - [ASGI-native logging](docs/asgi.rst): async middleware behavior, context isolation, queue safety, and AsyncClient validation.
 - [Safe observability integrations](docs/observability_integrations.rst): Prometheus, OpenTelemetry, and Sentry recipes using low-cardinality labels and correlation metadata.

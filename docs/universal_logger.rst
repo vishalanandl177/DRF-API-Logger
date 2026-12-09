@@ -17,6 +17,9 @@ To install from this checkout, run ``python -m pip install .``. See
 Framework Setup
 ---------------
 
+For a runnable app with capture and masking enabled, follow the
+:doc:`Flask tutorial <flask_tutorial>` or the :doc:`FastAPI tutorial <fastapi_tutorial>`.
+
 .. code-block:: python
 
    from fastapi import FastAPI
