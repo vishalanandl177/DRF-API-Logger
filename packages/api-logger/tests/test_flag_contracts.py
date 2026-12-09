@@ -13,7 +13,14 @@ from contract_fixtures import FrameworkFixture, json_body
 from native_rejection_examples import native_examples
 from test_core import wait_for
 
-from api_logger import CallbackSink, LoggerConfig, get_context, get_status, instrument, shutdown
+from api_logger import (
+    CallbackSink,
+    LoggerConfig,
+    get_context,
+    get_status,
+    instrument,
+    shutdown,
+)
 
 
 class AdapterContracts(unittest.TestCase):

@@ -127,8 +127,9 @@ the URL. The success event includes the captured query and
 ``{"item":"notebook"}`` as the request body. FastAPI returns 422 for the
 missing pickup code. The logger records ``order-error`` and omits both bodies.
 
-The complete configuration below shows the same capture, filtering,
-correlation, policy, queue and recovery flags available to Flask. The route
+Open the `complete Python example <order_logging.py>`_ to see the same capture,
+filtering, correlation, policy, queue and recovery flags available to Flask.
+The HTML and PDF guides also show the file inline. The route
 selector takes FastAPI's template ``/orders/{order_id}``. The resource
 limits illustrate per-worker settings you can adjust for your deployment.
 

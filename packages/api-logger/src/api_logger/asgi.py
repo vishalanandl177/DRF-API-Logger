@@ -28,7 +28,7 @@ class ASGILogger:
                 async def lifespan_send(message):
                     nonlocal started
                     if message["type"] == "lifespan.startup.complete":
-                        self.runtime.start()
+                        self.runtime.start(owner)
                         started = True
                     elif message["type"] in (
                         "lifespan.startup.failed",
@@ -81,6 +81,11 @@ class ASGILogger:
                 return
             candidate = scope.get("route")
             value = self.routes.get(id(candidate)) if candidate is not None else None
+            if value is None and candidate is not None:
+                details = scope.get("fastapi")
+                if isinstance(details, dict):
+                    context = details.get("effective_route_context")
+                    value = self.routes.get((id(candidate), id(context)))
             if value is None:
                 value = self.routes.get(id(scope.get("endpoint")))
             state.route = value

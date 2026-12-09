@@ -229,8 +229,13 @@ Lifecycle and Health
 
 ASGI logging starts when the app confirms lifespan startup. If the app rejects
 the server's lifespan probe, logging starts on the first eligible HTTP request.
-Separate lifespan owners cannot close
-each other's runtime. WSGI applications should call ``shutdown(app)`` from their
+If the same app starts a new lifespan after shutdown, delivery starts again
+and the counters retain both sessions. If the previous worker is still flushing
+or blocked in the sink, eligible requests drop their logs until it exits.
+The next eligible request can then start delivery. Overlapping lifespans share
+one worker until the last owner shuts down.
+
+WSGI applications should call ``shutdown(app)`` from their
 server exit hook. Async callers outside lifespan use ``await ashutdown(app)``.
 No signal handlers or workers are installed by importing the universal package.
 

@@ -2,9 +2,9 @@ DRF, Flask and FastAPI certification
 ====================================
 
 DRF, Flask and FastAPI share the ``drf-api-logger`` distribution from 1.5.0.
-On December 8, 2026, all 666 framework and flag checks passed.
-For Flask and FastAPI, throughput,
-HTTP latency and event-loop delay are reported for capacity planning. Release
+On December 9, 2026, all 666 framework and flag checks passed on both Windows
+and Linux. For Flask and FastAPI, throughput, HTTP latency and event-loop delay
+are reported for capacity planning. Release
 checks still cover application responses, masking, queue bounds, delivery and
 recovery from output failures. Native Django retains its compatibility checks.
 
@@ -56,21 +56,30 @@ Request data and output
 Real-server checks
 ------------------
 
-Across 18 installed Windows and Linux environments, 20,184 tests passed. All six
-Windows fork skips passed in their matching Linux environments.
+The December 8 certificate recorded 20,184 passing test executions across 18
+installed environments. The December 9 CI run recorded 20,232 passes across
+the same matrix, including 1,541 tests in each native Django environment.
+Both runs skipped six fork tests on Windows. Those tests passed on Linux.
+See the `December 8 certificate`_ and the `December 9 CI run`_.
 
-The 1.5.0 adapters also passed real-server checks on Windows and Linux,
-including Django WSGI and ASGI, Flask, FastAPI and forked workers. In a separate
-7,800-request fault test, Flask and FastAPI preserved HTTP responses through
-slow, failed and blocked outputs and resumed delivery after recovery. A native
-Django upgrade from 1.4.1 retained the existing SQLite log row with no pending
+Django WSGI, Django ASGI, Flask and FastAPI passed real-server checks on both
+platforms. Linux also passed the two-worker fork check. A native Django
+upgrade from 1.4.1 retained the existing SQLite log row with no pending
 migrations.
+
+In a separate local Windows fault test, Flask and FastAPI each served 3,900 measured
+requests. Of the 7,800 requests, 4,800 ran in phases that injected slow,
+failing or blocked output, or worker exit. The other 3,000 ran during healthy
+baseline and recovery phases. All measured responses had the expected status
+and body. Both adapters delivered events again during recovery.
 
 Application performance
 -----------------------
 
-Five paired runs of 100,000 requests per configuration compared metadata logging
-with the same application running without instrumentation.
+The December 8 reference benchmark compared metadata logging with the same
+application running without instrumentation at saturation. Each run served
+100,000 requests per configuration. The table shows the mean percentage loss
+across five paired runs for each workload.
 
 ===========  ========================  ==============================
 Framework    Tiny GET throughput loss  1 KiB JSON POST throughput loss
@@ -79,18 +88,30 @@ Flask                          26.47%                          22.00%
 FastAPI                        20.24%                          16.21%
 ===========  ========================  ==============================
 
-At fixed load, Flask sustained 1,800 requests/s and FastAPI sustained 2,500.
-At saturation, FastAPI's tiny GET p95 rose from 1.26 ms to 1.59 ms. Its p99
-event-loop delay also increased. Several slow or failing output runs increased
-application latency. The core stayed within its tested queue budget and resumed
-delivery after faults. Size deployments against their own latency and capacity
-requirements. These results cover the reference host and workloads above.
+Across the individual pairs, the largest observed throughput losses were
+29.25% on Flask and 22.26% on FastAPI, both for tiny GETs. At fixed load,
+Flask sustained 1,800 requests/s and FastAPI sustained 2,500. At saturation,
+the median of FastAPI's five tiny GET p95 latencies rose from 1.26 ms to
+1.59 ms. Its p99 event-loop delay also increased.
+
+The historical assessment failed its 5% metadata throughput-loss limit on
+both frameworks and its latency limits in several FastAPI output-failure
+scenarios. Its bounded-memory checks passed. These results cover the
+reference host and workloads above. See the `raw timing results`_ and the
+`historical performance assessment`_.
 
 Against published DRF API Logger 1.4.1, native signal logging passed its
 migration limits on WSGI and ASGI. SQLite logging passed on WSGI. Its initial
 ASGI comparison was inconclusive. A separate two-million-request ASGI check
-passed the throughput and latency limits and recorded every expected insert.
+passed the throughput and latency limits and recorded all 2,010,000 expected
+inserts, including warmup requests. See the `SQLite crossover results`_.
 The legacy Django queue remains unbounded by default. Applications can opt into
 ``DRF_LOGGER_QUEUE_MAX_BYTES``.
 
 For commands to rerun the flag tests and benchmarks, see :doc:`developer_testing`.
+
+.. _December 8 certificate: https://github.com/vishalanandl177/DRF-API-Logger/blob/d15eeb8a9d57f2081e223446421cd6d25adacda3/docs/validation/flag-verification/2026-12-08-1c2966ce/functional-certificate.json
+.. _December 9 CI run: https://github.com/vishalanandl177/DRF-API-Logger/actions/runs/48234126634
+.. _raw timing results: https://github.com/vishalanandl177/DRF-API-Logger/blob/d15eeb8a9d57f2081e223446421cd6d25adacda3/docs/validation/flag-verification/2026-12-08-1c2966ce/release/timing-evidence.zip
+.. _historical performance assessment: https://github.com/vishalanandl177/DRF-API-Logger/blob/d15eeb8a9d57f2081e223446421cd6d25adacda3/docs/validation/flag-verification/2026-12-08-1c2966ce/release/summary.json
+.. _SQLite crossover results: https://github.com/vishalanandl177/DRF-API-Logger/tree/d15eeb8a9d57f2081e223446421cd6d25adacda3/docs/validation/flag-verification/2026-12-08-1c2966ce/native-database-supplement

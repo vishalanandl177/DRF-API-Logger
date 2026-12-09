@@ -1,7 +1,7 @@
 """Setup diagnostics for unsupported legacy values, without changing valid defaults."""
-import math
 from django.conf import settings
 from django.core.checks import Error, register
+from drf_api_logger.metrics.settings import validated_histogram_buckets
 
 BOOLEAN_SETTINGS = (
     'DRF_API_LOGGER_DATABASE', 'DRF_API_LOGGER_SIGNAL', 'DRF_API_LOGGER_ENABLE_TRACING',
@@ -43,10 +43,8 @@ def check_configuration(app_configs, **kwargs):
         if not hasattr(settings, name):
             continue
         value = getattr(settings, name)
-        good = isinstance(value, (list, tuple)) and bool(value) and all(
-            type(v) in (int, float) and math.isfinite(v) and v > 0 for v in value)
-        if not good or tuple(value) != tuple(sorted(set(value))):
-            invalid(name, 'Use strictly increasing, positive, finite bucket boundaries.')
+        if validated_histogram_buckets(value) is None:
+            invalid(name, 'Use positive, finite bucket boundaries that remain strictly increasing as floats.')
     policy = getattr(settings, 'DRF_API_LOGGER_POLICY', None)
     if policy is not None:
         from drf_api_logger.policy import MATCH_RULE_KEYS, LoggingPolicyDecision

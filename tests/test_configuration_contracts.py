@@ -7,6 +7,21 @@ class ConfigurationContracts(SimpleTestCase):
     def test_default_configuration_valid(self):
         self.assertEqual(check_configuration(None), [])
 
+    def test_buckets_must_remain_finite_and_distinct_as_floats(self):
+        from drf_api_logger.metrics import settings as metric_settings
+
+        for setting, getter in (
+            ('DRF_API_LOGGER_METRICS_HISTOGRAM_BUCKETS_SECONDS', metric_settings.histogram_buckets_seconds),
+            ('DRF_API_LOGGER_METRICS_SIZE_BUCKETS_BYTES', metric_settings.histogram_buckets_bytes),
+        ):
+            defaults = getter()
+            for boundaries in ([10**400], [2**53, 2**53 + 1]):
+                with self.subTest(setting=setting, boundaries=boundaries), override_settings(**{setting: boundaries}):
+                    self.assertEqual(getter(), defaults)
+                    errors = check_configuration(None)
+                    self.assertEqual([error.id for error in errors], ['drf_api_logger.E801'])
+                    self.assertIn(setting, errors[0].msg)
+
     def test_unsupported_values_are_reported_without_echoing_values(self):
         cases = {
             'DRF_API_LOGGER_METRICS_ENABLED': 'False',

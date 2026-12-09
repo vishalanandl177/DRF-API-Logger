@@ -85,6 +85,7 @@ class Runtime:
         self.sink_started = None
         self.last_success = None
         self.close_deadline = None
+        self._lifespan_restart_requested = False
 
     def _check_pid(self):
         # Must happen before touching any lock inherited from the parent process.
@@ -112,10 +113,25 @@ class Runtime:
         if self.state == "running" and owner is None:
             return
         with self.lock:
-            if self.state in ("closed", "closing", "failed"):
-                return
             if owner is not None:
                 self.owners.add(owner)
+                if self.state in ("closing", "closed"):
+                    self._lifespan_restart_requested = True
+            if self.state == "closed" and self._lifespan_restart_requested:
+                # A timed-out shutdown may still own the sink. A later HTTP
+                # request can finish restarting once that worker actually exits.
+                if self.worker is not None and self.worker.is_alive():
+                    return
+                self._lifespan_restart_requested = False
+                self.close_deadline = None
+                self._startup_retry_at = None
+                self.failures = 0
+                self.retry_at = 0
+                self.restarts.clear()
+                self.circuit = "healthy"
+                self.state = "created"
+            if self.state in ("closed", "closing", "failed"):
+                return
             if self.state == "created":
                 self.state = "running"
                 try:
@@ -523,6 +539,7 @@ class Runtime:
                 self.owners.discard(owner)
                 if self.owners:
                     return
+            self._lifespan_restart_requested = False
             if self.state in ("closing", "closed"):
                 return
             self.state = "closing"

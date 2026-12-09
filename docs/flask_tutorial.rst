@@ -125,8 +125,9 @@ the URL. Look for the captured query, the original request ID and
 To try filtering, change ``status_codes`` to ``(500,)`` and restart.
 The same order still returns 201 and produces no request log.
 
-The complete configuration below shows the capture, filtering, correlation,
-policy, queue and recovery flags. The byte and time limits are example values.
+Open the `complete Python example <order_logging.py>`_ to see the capture,
+filtering, correlation, policy, queue and recovery flags. The HTML and PDF
+guides also show the file inline. The byte and time limits are example values.
 Global capture flags control what a policy can record. Rules use the route
 template, apply in order and can add masking keys.
 

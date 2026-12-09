@@ -203,10 +203,12 @@ Failures are reported at ``ERROR`` level through the Python logger
 and exception class, without raw database messages, SQL, or log payloads.
 Configure a handler for this logger in Django's ``LOGGING`` settings.
 
-``DRF_LOGGER_QUEUE_MAX_SIZE`` is a batch threshold, not a hard queue capacity.
-The queue remains unbounded, so slow or blocked writes can still build a
-backlog. Alert on both backlog and failed inserts. There is no durable spool
-or automatic retry, and failed batches cannot be recovered from this queue.
+``DRF_LOGGER_QUEUE_MAX_SIZE`` controls the bulk insert batch size. By default
+the queue can grow while database writes are slow or blocked. Set
+``DRF_LOGGER_QUEUE_MAX_BYTES`` to cap the estimated bytes retained by queued
+and in-flight records. A new record that would exceed the limit increments
+``dropped_count``. Alert on backlog, dropped records and failed inserts.
+The queue has no durable spool or automatic retry for failed batches.
 Validate database restart and connection-pool behavior with your deployment's
 backend and connection settings before relying on recovery in production.
 

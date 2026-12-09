@@ -13,6 +13,38 @@ from api_logger.delivery import Runtime
 
 
 class Lifecycle(unittest.TestCase):
+    def test_next_lifespan_waits_for_previous_worker_to_exit(self):
+        busy = threading.Event()
+        release = threading.Event()
+        seen = []
+
+        def consume(event):
+            seen.append(event["session"])
+            busy.set()
+            release.wait(2)
+
+        runtime = Runtime(LoggerConfig(flush_timeout_seconds=0), CallbackSink(consume))
+        self.addCleanup(runtime.close)
+        self.addCleanup(release.set)
+        with runtime.lifespan_owner() as first:
+            runtime.start(first)
+            runtime.emit({"session": 1})
+            self.assertTrue(busy.wait(1))
+            old_worker = runtime.worker
+            runtime.close(first)
+        with runtime.lifespan_owner() as second:
+            runtime.start(second)
+            self.assertFalse(runtime.emit({"session": 2}))
+            self.assertIs(runtime.worker, old_worker)
+            release.set()
+            old_worker.join(1)
+            self.assertFalse(old_worker.is_alive())
+            runtime.start()  # Next eligible HTTP request after the sink returned.
+            self.assertTrue(runtime.emit({"session": 2}))
+            wait_for(lambda: runtime.status()["delivered"] == 2)
+            runtime.close(second)
+        self.assertEqual(seen, [1, 2])
+
     def test_capture_only_coordinator_is_replaced_after_confirmed_exit(self):
         runtime = Runtime(
             LoggerConfig(recovery_enabled=False, capture_headers=True),
@@ -69,7 +101,7 @@ assert all(getattr(api_logger, name) is getattr(instrumentation, name)
 
         self.assertTrue(set(api_logger.__all__).issubset(dir(api_logger)))
         with self.assertRaises(AttributeError):
-            getattr(api_logger, "unknown_public_attribute")
+            _ = api_logger.unknown_public_attribute
 
     def test_one_half_open_probe_and_discard_releases_permit(self):
         runtime = Runtime(

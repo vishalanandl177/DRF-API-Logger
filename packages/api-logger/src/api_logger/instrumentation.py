@@ -2,6 +2,7 @@
 
 import inspect
 import os
+import sys
 import threading
 import weakref
 
@@ -25,6 +26,11 @@ def _process_lock():
 
 def _routes(app):
     result = {}
+    # Newer FastAPI exposes the effective templates of nested include_router()
+    # registrations here. Older versions already flatten them into app.routes.
+    iter_contexts = getattr(
+        sys.modules.get("fastapi.routing"), "iter_route_contexts", None
+    )
 
     def add(key, value):
         if key in result and result[key] != value:
@@ -33,13 +39,21 @@ def _routes(app):
             result[key] = value
 
     def visit(routes, prefix=""):
-        for route in routes:
+        for route in iter_contexts(routes) if iter_contexts else routes:
             template = getattr(route, "path", None)
             if not isinstance(template, str):
                 continue
             template = prefix + template
             endpoint = getattr(route, "endpoint", None)
-            add(id(route), template)
+            original = route.original_route if iter_contexts else route
+            add(id(original), template)
+            if iter_contexts and route._route_context is not None:
+                # The same route object can serve different inclusion prefixes.
+                # Keep the setup-verified pair to disambiguate those requests.
+                context = route._route_context
+                add((id(original), id(context)), template)
+                if context.starlette_route is not None:
+                    add(id(context.starlette_route), template)
             if endpoint is not None:
                 add(id(endpoint), template)
             children = getattr(route, "routes", ())
@@ -48,6 +62,16 @@ def _routes(app):
 
     visit(app.routes)
     return result
+
+
+def _flask_route(sender, **extra):
+    from flask import request
+
+    active_request = request._get_current_object()
+    state = active_request.environ.get("api_logger.state")
+    rule = active_request.url_rule
+    if state is not None and rule is not None:
+        state.route = rule.rule
 
 
 def instrument(app, *, framework="auto", protocol=None, config=None, sink=None):
@@ -144,15 +168,11 @@ def instrument(app, *, framework="auto", protocol=None, config=None, sink=None):
                 app.wsgi_app if framework == "flask" else app, runtime, framework
             )
             if framework == "flask" and effective.enabled:
-                from flask import request
+                from flask import request_started
 
-                @app.before_request
-                def _logger_route():
-                    active_request = request._get_current_object()
-                    state = active_request.environ.get("api_logger.state")
-                    rule = active_request.url_rule
-                    if state is not None and rule is not None:
-                        state.route = rule.rule
+                # Flask has matched the URL before this signal. User pre-request
+                # hooks can now return a response without skipping route policy.
+                request_started.connect(_flask_route, sender=app)
 
                 app.wsgi_app = wrapper
                 app.extensions["api_logger"] = wrapper

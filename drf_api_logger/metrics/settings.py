@@ -137,56 +137,39 @@ def prometheus_endpoint_path():
 
 
 def histogram_buckets_seconds():
-    value = _setting(
-        "DRF_API_LOGGER_METRICS_HISTOGRAM_BUCKETS_SECONDS",
-        (
-            0.001,
-            0.0025,
-            0.005,
-            0.01,
-            0.025,
-            0.05,
-            0.1,
-            0.25,
-            0.5,
-            1,
-            2.5,
-            5,
-            10,
-        ),
+    defaults = (
+        0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10
     )
-    return _validated_buckets(value, (0.001, 0.0025, 0.005, 0.01, 0.025, 0.05,
-                                     0.1, 0.25, 0.5, 1, 2.5, 5, 10))
+    value = _setting("DRF_API_LOGGER_METRICS_HISTOGRAM_BUCKETS_SECONDS", defaults)
+    return validated_histogram_buckets(value) or defaults
 
 
 def histogram_buckets_bytes():
-    value = _setting(
-        "DRF_API_LOGGER_METRICS_SIZE_BUCKETS_BYTES",
-        (
-            100,
-            500,
-            1000,
-            5000,
-            10000,
-            50000,
-            100000,
-            500000,
-            1000000,
-            5000000,
-        ),
+    defaults = (
+        100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000, 5000000
     )
-    return _validated_buckets(value, (100, 500, 1000, 5000, 10000, 50000,
-                                     100000, 500000, 1000000, 5000000))
+    value = _setting("DRF_API_LOGGER_METRICS_SIZE_BUCKETS_BYTES", defaults)
+    return validated_histogram_buckets(value) or defaults
 
 
-def _validated_buckets(value, default):
+def validated_histogram_buckets(value):
+    """Return strictly increasing positive float boundaries, or None if invalid."""
     if not isinstance(value, (list, tuple)) or not value:
-        return default
-    if any(type(item) not in (int, float) or not math.isfinite(item) or item <= 0
-           for item in value):
-        return default
-    buckets = tuple(float(item) for item in value)
-    return buckets if tuple(sorted(set(buckets))) == buckets else default
+        return None
+    buckets = []
+    previous = 0.0
+    for item in value:
+        if type(item) not in (int, float):
+            return None
+        try:
+            boundary = float(item)
+        except OverflowError:
+            return None
+        if not math.isfinite(boundary) or boundary <= previous:
+            return None
+        buckets.append(boundary)
+        previous = boundary
+    return tuple(buckets)
 
 
 def slow_request_threshold_seconds():

@@ -127,6 +127,42 @@ class DiscoveryAndFrameworks(unittest.TestCase):
 
 
 class ASGIProtocol(unittest.IsolatedAsyncioTestCase):
+    async def test_sequential_lifespans_log_each_sessions_requests(self):
+        events = []
+
+        async def app(scope, receive, send):
+            if scope["type"] == "lifespan":
+                await receive()
+                await send({"type": "lifespan.startup.complete"})
+                await receive()
+                await send({"type": "lifespan.shutdown.complete"})
+            else:
+                await send({"type": "http.response.start", "status": 200})
+                await send({"type": "http.response.body", "body": b"ok"})
+
+        async def send(message):
+            pass
+
+        wrapper = instrument(app, protocol="asgi", sink=CallbackSink(events.append))
+        self.addCleanup(shutdown, wrapper)
+
+        async def run_session():
+            messages = iter(("lifespan.startup", "lifespan.shutdown"))
+
+            async def receive():
+                kind = next(messages)
+                if kind == "lifespan.shutdown":
+                    scope = {"type": "http", "method": "GET", "path": "/"}
+                    await wrapper(scope, None, send)
+                return {"type": kind}
+
+            await wrapper({"type": "lifespan"}, receive, send)
+
+        for expected in (1, 2):
+            await run_session()
+            self.assertEqual([e["status_code"] for e in events], [200] * expected)
+            self.assertEqual(get_status(wrapper)["state"], "closed")
+
     async def test_rejected_lifespan_probe_allows_http_logging(self):
         async def receive():
             return {"type": "lifespan.startup"}

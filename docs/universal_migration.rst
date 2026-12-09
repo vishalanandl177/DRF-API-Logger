@@ -18,12 +18,27 @@ Verified Legacy Fixes
 
 * Tracing header names accept both hyphenated HTTP spelling and normalized keys.
 * Disabled tracing no longer imports an unused custom tracing callback.
-* Invalid histogram bucket sequences have safe runtime defaults and explicit
-  Django system-check errors rather than collector-construction failure.
-* System checks reject unsupported security mode/strategy, unknown policy keys,
-  and non-bool switch values. Valid existing defaults are preserved.
+* Histogram boundaries must convert to finite, positive floats in strictly
+  increasing order. Invalid sequences use the default buckets at runtime and
+  produce Django system-check error ``drf_api_logger.E801``.
+* System checks reject unsupported security modes, actor-tracking strategies
+  and unknown policy keys. For policy decision switches, a non-boolean value
+  still inherits the current decision. Use Python ``False`` to disable logging.
 * Queue construction errors no longer print exception text containing payloads.
 * Nested logging contexts restore the outer context instead of clearing it.
+
+Django requires Python ``True`` or ``False`` for these settings.
+
+* The settings with the ``DRF_API_LOGGER_`` prefix are ``DATABASE``, ``SIGNAL``,
+  ``ENABLE_TRACING``, ``ENABLE_CORRELATION``, ``ENABLE_LOGGING_CONTEXT``,
+  ``ENABLE_PROFILING``, ``PROFILING_SQL_TRACKING``, ``METRICS_ENABLED``,
+  ``API_METRICS_ENABLED``, ``SECURITY_METRICS_ENABLED`` and
+  ``METRICS_PROMETHEUS_ENDPOINT_ENABLED``.
+* ``DRF_LOGGER_RECOVERY_ENABLED``.
+* The switches in ``DRF_API_LOGGER_SECURITY_ACTOR_TRACKING`` are ``enabled``,
+  ``include_user_id``, ``include_ip`` and ``include_user_agent_family``.
+* The switches in ``DRF_API_LOGGER_SECURITY_BODY_INSPECTION`` are ``enabled``,
+  ``inspect_request_body`` and ``inspect_response_body``.
 
 Native Queue Options
 --------------------

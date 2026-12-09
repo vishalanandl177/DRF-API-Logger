@@ -115,7 +115,9 @@ request log. Body capture is off by default for both Flask and FastAPI.
 [Capture JSON bodies and follow a request by ID in the FastAPI tutorial](docs/fastapi_tutorial.rst)
 
 In production, call `shutdown(app)` from the Flask worker's exit hook, or enable
-ASGI lifespan when serving the FastAPI app. If the output stalls and the queue
+ASGI lifespan when serving the FastAPI app. Starting a new FastAPI lifespan
+on the same app resumes logging once the previous worker has exited.
+If the output stalls and the queue
 fills, `get_status(app)` reports dropped events. [Runnable examples](examples/universal)
 
 ## Feature support by framework
@@ -146,8 +148,10 @@ Tests cover 222 settings, option values and integrations on each framework.
 DRF supports 152 entries and rejects 70. Flask and FastAPI each support 75 and
 reject 147. All 666 checks passed. [Flag verification and benchmarks](docs/framework_certification.rst)
 
-In the reference benchmarks, metadata logging reduced peak throughput by 22% to 26%
-on Flask and 16% to 20% on FastAPI. [Benchmark details](docs/framework_certification.rst#application-performance)
+At saturation, metadata logging reduced throughput on tiny GETs by an average of
+26.47% on Flask and 20.24% on FastAPI. For 1 KiB JSON POSTs, the average losses
+were 22.00% and 16.21%, respectively. Each comparison used five paired runs on the
+reference host. [Benchmark details and raw results](docs/framework_certification.rst#application-performance)
 
 ## Why Teams Use It
 
