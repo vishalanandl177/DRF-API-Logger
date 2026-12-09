@@ -1115,7 +1115,6 @@ Thank you to the people who build and maintain DRF API Logger, and to everyone w
   </tr>
   <tr>
     <td width="240"><a href="https://github.com/kylepollina"><img src="https://avatars.githubusercontent.com/u/13981456?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;kylepollina</a></td>
-    <td width="240"><a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Dependabot (bot)</a></td>
   </tr>
 </table>
 
