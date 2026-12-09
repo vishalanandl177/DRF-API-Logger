@@ -1,23 +1,40 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2020-2026 Vishal Anand
 
+import re
+
 import setuptools
+
+
+VERSION = "1.5.0"
+REPOSITORY = "https://github.com/vishalanandl177/DRF-API-Logger"
 
 
 def get_long_desc():
     with open("README.md", "r", encoding="utf-8") as fh:
-        return fh.read()
+        readme = fh.read()
+
+    def release_link(match):
+        path = match.group(1)
+        if path.startswith("screenshots/"):
+            return f"](https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/{VERSION}/{path})"
+        view = "tree" if path == "examples/universal" else "blob"
+        return f"]({REPOSITORY}/{view}/{VERSION}/{path})"
+
+    # PyPI renders relative links against its own domain. Keep the repository
+    # README branch-relative and give the published copy release-specific URLs.
+    return re.sub(r"\]\((?![#/]|[a-zA-Z][\w+.-]*:)([^)\s]+)\)", release_link, readme)
 
 
 setuptools.setup(
     name="drf-api-logger",
-    version="1.5.0",
+    version=VERSION,
     author="Vishal Anand",
     author_email="vishalanandl177@gmail.com",
     description="API request and response logging for Django REST Framework, Flask, and FastAPI.",
     long_description=get_long_desc(),
     long_description_content_type="text/markdown",
-    url="https://github.com/vishalanandl177/DRF-API-Logger",
+    url=REPOSITORY,
     packages=setuptools.find_packages(include=["drf_api_logger", "drf_api_logger.*"])
     + ["api_logger"],
     package_dir={"api_logger": "packages/api-logger/src/api_logger"},

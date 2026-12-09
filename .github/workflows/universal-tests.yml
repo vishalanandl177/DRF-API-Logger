@@ -47,12 +47,17 @@ jobs:
           python -m venv /tmp/logger-core-check
           /tmp/logger-core-check/bin/python -m pip install dist/drf_api_logger-*.whl
           /tmp/logger-core-check/bin/python -I - <<'PY'
+          import re
           import sys
           from importlib.metadata import distribution
           from importlib.util import find_spec
           from api_logger import instrument
 
           installed = distribution("drf-api-logger")
+          links = re.findall(r"\]\(([^)\s]+)\)", installed.metadata.get_payload())
+          assert all(url.startswith(("https://", "http://", "#")) for url in links)
+          for framework in ("flask", "fastapi"):
+              assert any(url.endswith(f"/{installed.version}/docs/{framework}_tutorial.rst") for url in links)
           for name in ("django", "rest_framework", "bleach"):
               assert find_spec(name) is not None, f"Default install is missing {name}"
           assert find_spec("flask") is None and find_spec("fastapi") is None
