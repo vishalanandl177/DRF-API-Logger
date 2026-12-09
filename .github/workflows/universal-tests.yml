@@ -42,7 +42,7 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check --strict dist/*
-      - name: Isolated wheel import
+      - name: Verify the default DRF install and lazy framework imports
         run: |
           python -m venv /tmp/logger-core-check
           /tmp/logger-core-check/bin/python -m pip install dist/drf_api_logger-*.whl
@@ -53,10 +53,13 @@ jobs:
           from api_logger import instrument
 
           installed = distribution("drf-api-logger")
+          for name in ("django", "rest_framework", "bleach"):
+              assert find_spec(name) is not None, f"Default install is missing {name}"
+          assert find_spec("flask") is None and find_spec("fastapi") is None
           for name in ("api_logger", "drf_api_logger"):
               entry = next(path for path in installed.files if str(path) == f"{name}/__init__.py")
               assert str(entry.locate()) == find_spec(name).origin
-          assert not any(name in sys.modules for name in ("django", "flask", "fastapi", "starlette"))
+          assert not any(name in sys.modules for name in ("django", "rest_framework", "flask", "fastapi", "starlette"))
           PY
       - name: Check installed wheel under overload
         run: |

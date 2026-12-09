@@ -13,12 +13,15 @@ Install it in the environment where your application runs.
 pip install drf-api-logger
 ```
 
+This command includes Django, Django REST Framework and bleach, just as in
+1.4.1. If your DRF project relies on the logger to install those packages,
+keep its existing requirement, middleware and settings.
+
 To try this version from a source checkout, run `python -m pip install .` at
 the repository root.
 
-Choose your framework below. An existing DRF project keeps its middleware and
-settings. For Flask or FastAPI, pass the application to `instrument()` once
-during setup. It recognizes the actual app even when several frameworks are installed.
+For Flask or FastAPI, pass the application to `instrument()` once during setup.
+It recognizes the actual app even when several frameworks are installed.
 
 [Django REST Framework](#django-rest-framework) · [Flask](#flask) · [FastAPI](#fastapi) · [Feature comparison](#feature-support-by-framework)
 
@@ -46,11 +49,9 @@ logs. Upgrading older, large MySQL or MariaDB log tables takes additional planni
 
 ## Flask and FastAPI quick start
 
-Use your project's usual framework. To try the examples from scratch, install Flask
-or FastAPI as shown below. Both use the same logger you installed above.
-Its existing Django, Django REST Framework and bleach dependencies are included
-for DRF compatibility. Running a Flask or FastAPI app requires no Django settings
-or database migrations.
+Use the logger with your project's existing Flask or FastAPI installation.
+To try the examples from scratch, install the framework as shown below.
+The adapters run without loading Django or configuring a database.
 
 ### Flask
 
