@@ -8,12 +8,14 @@ supplement the array so filtering cannot hide the work of other enabled options.
 import json
 from itertools import combinations, product
 from pathlib import Path
-from unittest.mock import patch
+from threading import get_ident
+from unittest.mock import Mock, patch
 
 from django.test import SimpleTestCase
 
 from drf_api_logger.insert_log_into_database import InsertLogIntoDatabase
 from drf_api_logger.metrics import prometheus, rules
+from drf_api_logger.models import APILogsModel
 from tests.contract_fixtures import NativeFixture
 from tests.test_flag_defaults import DEFAULTS as REQUEST_DEFAULTS
 from tests.test_metric_certification import DEFAULTS as METRIC_DEFAULTS
@@ -135,15 +137,20 @@ class NativeInteractions(SimpleTestCase):
         self.assertEqual(
             worker._queue.qsize() + worker.get_status()["dropped_count"], expected
         )
-        with (
-            patch(
-                "drf_api_logger.insert_log_into_database.APILogsModel.objects"
-            ) as manager,
-            patch("drf_api_logger.insert_log_into_database.close_old_connections"),
-        ):
+        flush_thread = get_ident()
+        test_using = Mock()
+        real_using = APILogsModel.objects.using
+
+        def using(alias):
+            # The app's background worker can flush while this test worker runs.
+            return test_using(alias) if get_ident() == flush_thread else real_using(alias)
+
+        with patch.object(APILogsModel.objects, "using", using):
             worker._start_bulk_insertion()
         if expected and not worker.get_status()["dropped_count"]:
-            manager.using.assert_called_with(options["DRF_API_LOGGER_DEFAULT_DATABASE"])
+            test_using.assert_called_once_with(options["DRF_API_LOGGER_DEFAULT_DATABASE"])
+        else:
+            test_using.assert_not_called()
         self.assertEqual(worker.get_status()["queue_bytes"], 0)
         f.stack.close()
 
