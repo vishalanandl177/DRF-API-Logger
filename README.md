@@ -1086,26 +1086,39 @@ This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENS
 
 ## 🌟 Acknowledgments
 
-- Built with ❤️ for the Django and DRF community
-- Inspired by the need for comprehensive API monitoring
+Thank you to the people who build and maintain DRF API Logger, and to everyone who uses it.
 
-Thank you to everyone who uses DRF API Logger and to the contributors who have helped build it.
+<table>
+  <tr>
+    <td width="240"><a href="https://github.com/vishalanandl177"><img src="https://avatars.githubusercontent.com/u/16720332?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Vishal Anand</a></td>
+    <td width="240"><a href="https://github.com/dfrankow"><img src="https://avatars.githubusercontent.com/u/34655?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Dan F</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/abe-101"><img src="https://avatars.githubusercontent.com/u/82916197?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Abe Hanoka</a></td>
+    <td width="240"><a href="https://github.com/semsem-dev"><img src="https://avatars.githubusercontent.com/u/31868364?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Hassan Elseoudy</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/roshenmaghhan"><img src="https://avatars.githubusercontent.com/u/68704174?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Roshen Maghhan</a></td>
+    <td width="240"><a href="https://github.com/dzhalaevd"><img src="https://avatars.githubusercontent.com/u/72649244?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;David Dzhalaev</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/Etuloser"><img src="https://avatars.githubusercontent.com/u/19371594?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Eles</a></td>
+    <td width="240"><a href="https://github.com/cd-fge"><img src="https://avatars.githubusercontent.com/u/117348352?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;cd-fge</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/mertcangokgoz"><img src="https://avatars.githubusercontent.com/u/8042604?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Mertcan GÖKGÖZ</a></td>
+    <td width="240"><a href="https://github.com/t7spotter"><img src="https://avatars.githubusercontent.com/u/78134601?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Mohamadali Firoozi</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/OmarNunezG"><img src="https://avatars.githubusercontent.com/u/69877860?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Omar Núñez</a></td>
+    <td width="240"><a href="https://github.com/Protages"><img src="https://avatars.githubusercontent.com/u/40732568?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Vadim Troshin</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/kylepollina"><img src="https://avatars.githubusercontent.com/u/13981456?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;kylepollina</a></td>
+    <td width="240"><a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Dependabot (bot)</a></td>
+  </tr>
+</table>
 
-- [![](https://avatars.githubusercontent.com/u/16720332?v=4&s=32) Vishal Anand](https://github.com/vishalanandl177)
-- [![](https://avatars.githubusercontent.com/u/34655?v=4&s=32) Dan F](https://github.com/dfrankow)
-- [![](https://avatars.githubusercontent.com/u/82916197?v=4&s=32) Abe Hanoka](https://github.com/abe-101)
-- [![](https://avatars.githubusercontent.com/u/31868364?v=4&s=32) Hassan Elseoudy](https://github.com/semsem-dev)
-- [![](https://avatars.githubusercontent.com/u/68704174?v=4&s=32) Roshen Maghhan](https://github.com/roshenmaghhan)
-- [![](https://avatars.githubusercontent.com/u/72649244?v=4&s=32) David Dzhalaev](https://github.com/dzhalaevd)
-- [![](https://avatars.githubusercontent.com/u/19371594?v=4&s=32) Eles](https://github.com/Etuloser)
-- [![](https://avatars.githubusercontent.com/u/117348352?v=4&s=32) cd-fge](https://github.com/cd-fge)
-- [![](https://avatars.githubusercontent.com/u/8042604?v=4&s=32) Mertcan GÖKGÖZ](https://github.com/mertcangokgoz)
-- [![](https://avatars.githubusercontent.com/u/78134601?v=4&s=32) Mohamadali Firoozi](https://github.com/t7spotter)
-- [![](https://avatars.githubusercontent.com/u/69877860?v=4&s=32) Omar Núñez](https://github.com/OmarNunezG)
-- [![](https://avatars.githubusercontent.com/u/40732568?v=4&s=32) Vadim Troshin](https://github.com/Protages)
-- [![](https://avatars.githubusercontent.com/u/13981456?v=4&s=32) kylepollina](https://github.com/kylepollina)
-
-Dependency updates also come from [![](https://avatars.githubusercontent.com/in/29110?v=4&s=32) Dependabot](https://github.com/apps/dependabot).
 
 ---
 
