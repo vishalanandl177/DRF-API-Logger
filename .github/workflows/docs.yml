@@ -1,0 +1,39 @@
+name: Documentation
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - ".readthedocs.yaml"
+      - "llms.txt"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render HTML and PDF
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install documentation dependencies
+        run: |
+          python -m pip install -r docs/requirements.txt .
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra texlive-fonts-recommended tex-gyre
+      - name: Build the site and manual
+        run: |
+          python -m sphinx -W -n -b html docs build/docs/html
+          python -m sphinx -M latexpdf docs build/docs -W -n
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-preview
+          path: |
+            build/docs/html/
+            build/docs/latex/drfapilogger.pdf
+          if-no-files-found: error
