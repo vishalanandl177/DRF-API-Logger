@@ -256,8 +256,24 @@ Shutdown stops intake and bounds waiting. A stuck daemon worker can retain its
 single accounted in-flight event until the sink returns. It is not killed or
 replaced. Recovery cannot restart a terminated process, recover OOM losses,
 guarantee durable delivery, or repair application errors. In-memory events are
-lost on process termination. Compound worker/coordinator failure may require
-explicit reinitialization or an external process supervisor.
+lost on process termination. Use the service manager or container restart
+policy to start a fresh application process.
+
+Recovery during requests
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+With the default recovery settings, a failed sink opens the circuit. A later
+event probes the sink after backoff. Failed writes are counted and are never
+replayed because an output may already have accepted them. A full queue drops
+new events and accepts traffic again when space becomes available.
+
+If the delivery worker exits while the maintenance thread is unavailable, an
+eligible request can elect one replacement within the configured restart
+budget. If the maintenance thread exits while a sink is blocked, a later
+eligible request can restart maintenance and expire stale capture buffers.
+The blocked sink keeps its single worker. Delivery resumes when the sink
+returns. Watch ``failed``, ``dropped``, ``worker_restarts``, ``sink_stalled``
+and ``pending_bytes`` with ``get_status(app)``.
 
 Protocols follow the `ASGI HTTP specification
 <https://asgi.readthedocs.io/en/stable/specs/www.html>`_ and `PEP 3333

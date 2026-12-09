@@ -10,6 +10,47 @@ circuit breaker and shutdown deadline. See :doc:`universal_logger`.
 This guide covers production operation for DRF API Logger database logging,
 retention, and health checks.
 
+Failure and recovery scenarios
+------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Failure
+     - Expected behavior
+   * - DRF database connection or batch write fails
+     - The worker counts the failed batch, cleans up connections before the
+       next write and continues. An interrupted write can have an uncertain
+       outcome, so the logger never resends it.
+   * - DRF worker or supervisor fails to start or exits
+     - With ``DRF_LOGGER_RECOVERY_ENABLED=True``, the supervisor can replace the
+       worker. A later enqueue can restore the supervisor. Queued records stay
+       on the original queue throughout recovery.
+   * - DRF signal listener, custom database handler or metrics exporter raises
+     - Other signal listeners still run. A failed custom handler drops that
+       database record. Request handling continues, and future requests can log.
+   * - Optional ID generation, request observation or masking fails
+     - A failed ID generator can omit the ID for that request and is retried on
+       the next eligible request. A DRF observation or masking failure drops
+       the affected log. The view runs once, and Django security rejections
+       still propagate. Cancellation restores the request's logging context.
+   * - Flask or FastAPI sink raises, stalls or fails to flush
+     - A raised write opens the circuit for future probes. A stalled write
+       retains one worker and stays within the queue limits. Shutdown returns
+       after its configured wait. A cooperative flush failure is recorded.
+   * - Delivery and maintenance threads are unavailable together
+     - Eligible Flask and FastAPI requests can elect replacements inside their
+       restart budgets. Maintenance can resume while the delivery sink is blocked.
+   * - Capture, encoding or queue admission fails
+     - The universal adapters omit fields or drop the event, release reserved
+       capacity and continue with later requests. Queue saturation is counted.
+   * - Request disconnect, cancellation, application exception or process fork
+     - The adapters release request state and preserve application exceptions.
+       Child processes initialize their own workers and queues.
+   * - Invalid startup configuration, permanent dependency outage or process death
+     - Correct configuration errors, restore the unavailable dependency, or
+       have the service manager restart the process. In-memory logs can be lost.
+
 Supported Runtime Matrix
 ------------------------
 

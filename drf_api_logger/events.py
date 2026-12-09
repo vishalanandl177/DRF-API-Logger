@@ -1,3 +1,9 @@
+import logging
+
+
+logger = logging.getLogger(__name__)
+
+
 class EventsException(Exception):
     """
     Custom exception for the Events system.
@@ -131,7 +137,11 @@ class _EventSlot:
             try:
                 f(*a, **kw)
             except Exception as e:
-                print('DRF API LOGGER SIGNAL EXCEPTION:', e)
+                try:
+                    logger.error('DRF API LOGGER: signal listener failed (%s).', type(e).__name__)
+                except Exception:
+                    # A failed diagnostic must not skip the remaining listeners.
+                    pass
 
     def __iadd__(self, f):
         """

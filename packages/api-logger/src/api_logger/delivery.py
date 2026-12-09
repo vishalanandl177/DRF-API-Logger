@@ -111,6 +111,9 @@ class Runtime:
         if not self.config.enabled:
             return
         if self.state == "running" and owner is None:
+            if ((retry_at := coordinator.retry_at) is not None
+                    and self.needs_maintenance and time.monotonic() >= retry_at):
+                self._register_maintenance()
             return
         with self.lock:
             if owner is not None:
@@ -157,12 +160,28 @@ class Runtime:
 
     def _start_worker_locked(self):
         self.worker = threading.Thread(
-            target=self._run,
+            target=self._worker_entry,
             args=(self.generation,),
             name="api-logger-delivery",
             daemon=True,
         )
         self.worker.start()
+
+    def _worker_entry(self, generation):
+        pid = self.pid
+        try:
+            self._run(generation)
+        except BaseException:
+            # Thread exception reporting may contain sink or event data.
+            pass
+        if os.getpid() == pid:
+            with self.lock:
+                if self.state == "running" and self.generation == generation:
+                    self.diagnostics["worker_exited"] += 1
+                    if self.config.recovery_enabled:
+                        # Wake the existing request-driven election if the
+                        # coordinator is also unavailable. It owns restart limits.
+                        self._startup_retry_at = 0
 
     def diagnostic(self, kind):
         # Only fixed internal categories are accepted. Never retain exception text.
@@ -174,7 +193,7 @@ class Runtime:
         if self.state == "created":
             self.start()
         elif (startup_retry_at := self._startup_retry_at) is not None:
-            # When neither thread could start, the next request can elect
+            # When neither thread is available, the next request can elect
             # a worker under the same backoff and restart budget as maintenance.
             now = time.monotonic()
             if now >= startup_retry_at and self.maintain(now):
@@ -409,7 +428,6 @@ class Runtime:
                     self.sink_started = None
                     previous = None
                     if exited:
-                        self.diagnostics["worker_exited"] += 1
                         return
                 if generation != self.generation and not self.queue:
                     break

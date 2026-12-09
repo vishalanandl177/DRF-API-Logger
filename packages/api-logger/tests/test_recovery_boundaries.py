@@ -165,6 +165,27 @@ class RecoveryBoundaries(unittest.TestCase):
         runtime.close()
         self.assertEqual(runtime.status()["pending_count"], 0)
 
+    def test_coordinator_start_failure_has_a_cooldown_then_retries(self):
+        owner = Mock()
+        with (
+            patch.object(coordinator, "_owners", weakref.WeakSet([owner])),
+            patch.object(coordinator, "_thread", None),
+            patch.object(coordinator, "_restarts", deque()),
+            patch.object(coordinator, "_generation", 0),
+            patch.object(coordinator, "retry_at", None),
+            patch.object(coordinator.time, "monotonic", return_value=1) as clock,
+            patch.object(coordinator.threading, "Thread") as thread,
+        ):
+            thread.side_effect = [RuntimeError(), Mock()]
+            with self.assertRaises(RuntimeError):
+                coordinator.ensure_alive()
+            coordinator.ensure_alive()
+            self.assertEqual(thread.call_count, 1)
+            clock.return_value = 2
+            coordinator.ensure_alive()
+            self.assertEqual(thread.call_count, 2)
+            self.assertIsNone(coordinator.retry_at)
+
     def test_async_sink_result_and_failed_flush_remain_contained(self):
         coroutines = []
 
@@ -290,7 +311,7 @@ class RecoveryBoundaries(unittest.TestCase):
     def test_coordinator_generation_restart_cap_and_process_reset(self):
         # Preserve globals and do not replace a live coordinator's state.
         wait_for(lambda: not coordinator.status()["coordinator_alive"])
-        names = ("_pid", "_lock", "_owners", "_thread", "_generation", "_restarts")
+        names = ("_pid", "_lock", "_owners", "_thread", "_generation", "_restarts", "retry_at")
         original = {name: getattr(coordinator, name) for name in names}
         try:
             coordinator._pid = -1
@@ -303,15 +324,15 @@ class RecoveryBoundaries(unittest.TestCase):
             coordinator._thread.is_alive.return_value = False
             coordinator._restarts = deque([2, 3, 4])
             with (
-                patch.object(coordinator.time, "monotonic", return_value=301),
+                patch.object(coordinator.time, "monotonic", return_value=301) as clock,
                 patch.object(coordinator.threading, "Thread") as thread,
             ):
                 coordinator.ensure_alive()
                 thread.assert_not_called()
-                coordinator._restarts = deque([0, 3, 4])
+                clock.return_value = 302
                 coordinator.ensure_alive()
                 thread.return_value.start.assert_called_once()
-            self.assertEqual(list(coordinator._restarts), [3, 4, 301])
+            self.assertEqual(list(coordinator._restarts), [3, 4, 302])
             coordinator._run(-1)
 
             class BrokenLock:

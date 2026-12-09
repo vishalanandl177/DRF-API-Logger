@@ -14,10 +14,11 @@ _owners = weakref.WeakSet()
 _thread = None
 _generation = 0
 _restarts = deque()
+retry_at = None
 
 
 def _reset_pid():
-    global _pid, _lock, _owners, _thread, _generation, _restarts
+    global _pid, _lock, _owners, _thread, _generation, _restarts, retry_at
     if _pid != os.getpid():
         _pid = os.getpid()
         _lock = threading.Lock()
@@ -25,6 +26,7 @@ def _reset_pid():
         _thread = None
         _generation = 0
         _restarts = deque()
+        retry_at = None
 
 
 def register(runtime):
@@ -41,23 +43,31 @@ def unregister(runtime):
 
 
 def ensure_alive():
-    global _thread, _generation
+    global _thread, _generation, retry_at
     _reset_pid()
     with _lock:
         if not _owners or (_thread is not None and _thread.is_alive()):
             return
         now = time.monotonic()
+        if retry_at is not None and now < retry_at:
+            return
         while _restarts and now - _restarts[0] >= 300:
             _restarts.popleft()
         if _thread is not None:
             if len(_restarts) >= 3:
+                retry_at = _restarts[0] + 300
                 return
             _restarts.append(now)
         _generation += 1
-        _thread = threading.Thread(
-            target=_run, args=(_generation,), name="api-logger-maintenance", daemon=True
-        )
-        _thread.start()
+        try:
+            _thread = threading.Thread(
+                target=_run, args=(_generation,), name="api-logger-maintenance", daemon=True
+            )
+            _thread.start()
+        except Exception:
+            retry_at = now + 1
+            raise
+        retry_at = None
 
 
 def status():
@@ -71,7 +81,7 @@ def status():
 
 
 def _run(generation):
-    global _thread
+    global _thread, retry_at
     while True:
         try:
             with _lock:
@@ -93,6 +103,9 @@ def _run(generation):
         except Exception:
             time.sleep(0.1)
         except BaseException:
-            # A live delivery worker can elect one replacement. Avoid thread
-            # exception reporting, which could reveal exception text.
+            # Delivery may itself be blocked. Let the next eligible request
+            # elect a coordinator under the same shared restart budget.
+            with _lock:
+                if generation == _generation:
+                    retry_at = 0
             return

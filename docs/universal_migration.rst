@@ -60,6 +60,12 @@ limit. Saturated admission drops the new record and increments ``dropped_count``
 Set ``DRF_LOGGER_RECOVERY_ENABLED=True`` to supervise confirmed worker exits,
 with at most three replacements in five minutes. The same queue, counters and
 callback identity are retained. Failed database batches are never replayed.
+A temporary thread-start failure at Django startup leaves database records
+queued. If the supervisor is also unavailable, a later enqueue can restart
+it after a one-second cooldown. Failed replacement attempts consume the
+three-attempt budget. Monitor ``thread_start_failures``, ``worker_restarts``,
+``queue_backlog`` and ``failed_insert_count``. An interrupted database write
+is counted as uncertain even if the database committed it before the thread exited.
 A blocked live database worker is not duplicated. Native shutdown retains its
 existing synchronous flush semantics; the universal shutdown deadline does not
 silently change Django's existing behavior.

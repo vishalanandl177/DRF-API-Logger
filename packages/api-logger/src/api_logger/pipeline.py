@@ -34,21 +34,23 @@ def correlation(headers, config):
     result = {}
     if not config.enable_correlation:
         return result
-    if not headers:
-        if config.generate_request_id and config.max_metadata_chars >= 32:
-            result["request_id"] = uuid.uuid4().hex
-        return result
-    for header in config.request_id_headers:
-        value = first_header(headers, header)
-        if len(value) <= config.max_metadata_chars and _IDENTIFIER.fullmatch(value):
-            result["request_id"] = value
-            break
+    if headers:
+        for header in config.request_id_headers:
+            value = first_header(headers, header)
+            if len(value) <= config.max_metadata_chars and _IDENTIFIER.fullmatch(value):
+                result["request_id"] = value
+                break
     if (
         "request_id" not in result
         and config.generate_request_id
         and config.max_metadata_chars >= 32
     ):
-        result["request_id"] = uuid.uuid4().hex
+        try:
+            result["request_id"] = uuid.uuid4().hex
+        except OSError:
+            pass  # An unavailable system random source only omits this ID.
+    if not headers:
+        return result
     for header in config.trace_id_headers:
         value = first_header(headers, header)
         if header.lower() == "traceparent":

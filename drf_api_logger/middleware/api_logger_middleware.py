@@ -8,6 +8,7 @@ import uuid
 
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
+from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.urls import resolve
 from django.utils import timezone
 from datetime import datetime
@@ -335,17 +336,23 @@ class APILoggerMiddleware:
             tracing_id = get_header_value(headers, [self.DRF_API_LOGGER_TRACING_ID_HEADER_NAME])
         if tracing_id:
             return tracing_id
-        if self.tracing_func_name:
-            return self.tracing_func_name()
-        return str(uuid.uuid4())
+        try:
+            if self.tracing_func_name:
+                return self.tracing_func_name()
+            return str(uuid.uuid4())
+        except (PermissionDenied, SuspiciousOperation):
+            raise
+        except Exception:
+            # Tracing is optional. Try the configured generator on the next request.
+            return None
 
     def _start_sql_profiling(self, profile_this_request):
         if not profile_this_request or not self.DRF_API_LOGGER_PROFILING_SQL_TRACKING:
             return None
         from django.db import connection, reset_queries
         original_force_debug_cursor = connection.force_debug_cursor
-        connection.force_debug_cursor = True
         reset_queries()
+        connection.force_debug_cursor = True
         return connection, reset_queries, original_force_debug_cursor
 
     def _finish_sql_profiling(self, sql_profiling):
@@ -588,6 +595,14 @@ class APILoggerMiddleware:
                 return
 
     def _prepare_log_state(self, request):
+        try:
+            return self._collect_log_state(request)
+        except (PermissionDenied, SuspiciousOperation):
+            raise
+        except Exception:
+            return None  # Request observation failed before calling the view.
+
+    def _collect_log_state(self, request):
         resolver_match, url_name, namespace = self._resolve_request(request)
         if self._should_skip_resolved_request(url_name, namespace):
             return None
@@ -615,8 +630,6 @@ class APILoggerMiddleware:
 
         correlation_context = {}
         low_cardinality = build_low_cardinality_from_resolver(resolver_match)
-        logging_context_set = False
-        logging_context_token = None
         if self.DRF_API_LOGGER_ENABLE_CORRELATION:
             correlation_context = build_correlation_context(
                 request=request,
@@ -625,13 +638,10 @@ class APILoggerMiddleware:
                 tracing_id=tracing_id,
             )
             low_cardinality = self._attach_correlation_context(request, correlation_context)
-            if self.DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT:
-                logging_context_token = push_correlation_context(correlation_context)
-                logging_context_set = True
 
         profile_this_request = self._should_profile()
 
-        return {
+        state = {
             'resolver_match': resolver_match,
             'start_time': start_time,
             'middleware_before_start': middleware_before_start,
@@ -646,21 +656,31 @@ class APILoggerMiddleware:
             'correlation_context': correlation_context,
             'low_cardinality': low_cardinality,
             'metrics_low_cardinality': low_cardinality.copy(),
-            'logging_context_set': logging_context_set,
-            'logging_context_token': logging_context_token,
+            'logging_context_set': False,
+            'logging_context_token': None,
             'profile_this_request': profile_this_request,
-            'sql_profiling': self._start_sql_profiling(profile_this_request),
+            'sql_profiling': None,
             'sql_data': None,
             'view_end': None,
             'active_request_recorded': False,
             'profiling_payload': None,
             'profiling_metrics_recorded': False,
         }
+        if self.DRF_API_LOGGER_ENABLE_CORRELATION and self.DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT:
+            state['logging_context_token'] = push_correlation_context(correlation_context)
+            state['logging_context_set'] = True
+        try:
+            state['sql_profiling'] = self._start_sql_profiling(profile_this_request)
+        except Exception:
+            pass  # SQL profiling is optional; request context still has an owner.
+        return state
 
     def _finish_log_state_after_view(self, state, view_start):
         state['view_end'] = time.time()
         try:
             state['sql_data'] = self._finish_sql_profiling(state['sql_profiling'])
+        except Exception:
+            state['sql_data'] = None
         finally:
             if state['logging_context_set']:
                 reset_correlation_context(state['logging_context_token'])
@@ -881,6 +901,23 @@ class APILoggerMiddleware:
             except Exception:
                 pass
             return response
+        except (PermissionDenied, SuspiciousOperation):
+            raise
+        except Exception:
+            # The view has already run. Drop the log if observation or masking fails.
+            return response
+        finally:
+            self._record_active_request_end(state)
+
+    def _finish_failed_request(self, request, state, exc):
+        try:
+            self._finish_log_state_after_view(state, state['view_start'])
+            if isinstance(exc, Exception):
+                state['metrics_low_cardinality'] = self._metrics_low_cardinality(state, status_code=500)
+                self._record_exception_metrics(exc, state)
+                self._record_security_metrics(request, None, state, exception=exc)
+        except Exception:
+            pass  # Preserve the application's original exception.
         finally:
             self._record_active_request_end(state)
 
@@ -900,12 +937,8 @@ class APILoggerMiddleware:
         state['view_start'] = time.time()
         try:
             response = self.get_response(request)
-        except Exception as exc:
-            self._finish_log_state_after_view(state, state['view_start'])
-            state['metrics_low_cardinality'] = self._metrics_low_cardinality(state, status_code=500)
-            self._record_exception_metrics(exc, state)
-            self._record_security_metrics(request, None, state, exception=exc)
-            self._record_active_request_end(state)
+        except BaseException as exc:
+            self._finish_failed_request(request, state, exc)
             raise
         self._finish_log_state_after_view(state, state['view_start'])
         return self._finalize_log_response(request, response, state)
@@ -924,12 +957,8 @@ class APILoggerMiddleware:
         state['view_start'] = time.time()
         try:
             response = await self.get_response(request)
-        except Exception as exc:
-            self._finish_log_state_after_view(state, state['view_start'])
-            state['metrics_low_cardinality'] = self._metrics_low_cardinality(state, status_code=500)
-            self._record_exception_metrics(exc, state)
-            self._record_security_metrics(request, None, state, exception=exc)
-            self._record_active_request_end(state)
+        except BaseException as exc:
+            self._finish_failed_request(request, state, exc)
             raise
         self._finish_log_state_after_view(state, state['view_start'])
         return self._finalize_log_response(request, response, state)

@@ -38,7 +38,10 @@ class InsertLogIntoDatabase(Thread):
         if type(self._recovery_enabled) is not bool:
             raise ValueError('DRF_LOGGER_RECOVERY_ENABLED must be bool')
         self._replacement = None
+        self._recovery_started = False
         self._supervisor = None
+        self._supervisor_retry_at = 0
+        self._thread_start_failures = 0
         self._worker_restarts = 0
         self._restart_times = deque()
         self._queue_bytes = 0
@@ -116,10 +119,43 @@ class InsertLogIntoDatabase(Thread):
             self.start_queue_process()
 
     def start(self):
-        super().start()
-        if self._recovery_enabled:
-            self._supervisor = Thread(target=self._supervise, name='drf-logger-supervisor', daemon=True)
-            self._supervisor.start()
+        if not self._recovery_enabled:
+            return super().start()
+        with self._recovery_lock:
+            if self._recovery_started:
+                raise RuntimeError('threads can only be started once')
+            self._recovery_started = True
+        try:
+            super().start()
+        except (RuntimeError, OSError, MemoryError):
+            self._increment_stat('_thread_start_failures')
+        self._ensure_supervisor()
+
+    def _ensure_supervisor(self):
+        if self._supervisor is not None or time.monotonic() < self._supervisor_retry_at:
+            return
+        with self._recovery_lock:
+            if (self._stop_event.is_set() or self._supervisor is not None
+                    or time.monotonic() < self._supervisor_retry_at):
+                return
+            try:
+                thread = Thread(target=self._run_supervisor, name='drf-logger-supervisor', daemon=True)
+                thread.start()
+                self._supervisor = thread
+            except (RuntimeError, OSError, MemoryError):
+                self._supervisor_retry_at = time.monotonic() + 1
+                self._increment_stat('_thread_start_failures')
+
+    def _run_supervisor(self):
+        try:
+            self._supervise()
+        except BaseException:
+            # A future enqueue elects another supervisor without exposing payloads.
+            pass
+        finally:
+            with self._recovery_lock:
+                self._supervisor = None
+                self._supervisor_retry_at = time.monotonic() + 1
 
     def _supervise(self):
         while not self._stop_event.wait(.1):
@@ -134,15 +170,27 @@ class InsertLogIntoDatabase(Thread):
                 self._restart_times.append(now)
                 self._worker_restarts += 1
                 # Preserve the queue, counters, configuration and callback identity.
-                self._replacement = Thread(target=self.run, name=self.name, daemon=True)
-                self._replacement.start()
+                previous = self._replacement
+                try:
+                    self._replacement = Thread(target=self.run, name=self.name, daemon=True)
+                    self._replacement.start()
+                except (RuntimeError, OSError, MemoryError):
+                    self._replacement = previous
+                    self._increment_stat('_thread_start_failures')
 
     def is_alive(self):
         replacement = getattr(self, '_replacement', None)
         return replacement.is_alive() if replacement is not None else super().is_alive()
 
     def join(self, timeout=None):
-        replacement = self._replacement
+        if self._pid != os.getpid():
+            return  # The parent process owns this thread and its locks.
+        if not self._recovery_enabled:
+            return super().join(timeout)
+        with self._recovery_lock:
+            replacement = self._replacement
+            if replacement is None and self._recovery_started and self.ident is None:
+                return  # Initial start failed and no worker has been elected yet.
         return replacement.join(timeout) if replacement is not None else super().join(timeout)
 
     def _ensure_process(self):
@@ -162,8 +210,14 @@ class InsertLogIntoDatabase(Thread):
             data (dict): Dictionary containing fields for APILogsModel.
         """
         self._ensure_process()
+        if self._recovery_started and self._supervisor is None:
+            self._ensure_supervisor()
         if self.custom_handler:
-            data = self.custom_handler(data)
+            try:
+                data = self.custom_handler(data)
+            except Exception:
+                self._increment_stat('_dropped_count')
+                raise
             if data is None:
                 self._increment_stat('_dropped_count')
                 try:
@@ -267,15 +321,6 @@ class InsertLogIntoDatabase(Thread):
             # Background threads run outside Django's request connection cleanup.
             close_old_connections()
             APILogsModel.objects.using(self.DRF_API_LOGGER_DEFAULT_DATABASE).bulk_create(bulk_item)
-            self._increment_stat('_inserted_count', len(bulk_item))
-            try:
-                recorder = get_recorder()
-                recorder.increment_processed_logs('database', len(bulk_item))
-                recorder.observe_flush('database', time.perf_counter() - flush_start, len(bulk_item))
-                recorder.observe_storage_write('database', time.perf_counter() - flush_start)
-                self._record_queue_metrics(recorder)
-            except Exception:
-                pass
         except Exception as e:
             self._increment_stat('_failed_insert_count', len(bulk_item))
             try:
@@ -292,6 +337,21 @@ class InsertLogIntoDatabase(Thread):
                 )
             except Exception:
                 # An application logging handler must not terminate this worker.
+                pass
+        except BaseException:
+            # A terminating write may already have committed. Count it once and
+            # let the owner handle thread or process exit without replaying it.
+            self._increment_stat('_failed_insert_count', len(bulk_item))
+            raise
+        else:
+            self._increment_stat('_inserted_count', len(bulk_item))
+            try:
+                recorder = get_recorder()
+                recorder.increment_processed_logs('database', len(bulk_item))
+                recorder.observe_flush('database', time.perf_counter() - flush_start, len(bulk_item))
+                recorder.observe_storage_write('database', time.perf_counter() - flush_start)
+                self._record_queue_metrics(recorder)
+            except Exception:
                 pass
 
     def _import_custom_handler(self, handler_path):
@@ -339,6 +399,7 @@ class InsertLogIntoDatabase(Thread):
             return {
                 'recovery_enabled': self._recovery_enabled,
                 'worker_restarts': self._worker_restarts,
+                'thread_start_failures': self._thread_start_failures,
                 'queue_backlog': self._queue.qsize(),
                 'queue_bytes': self._queue_bytes,
                 'queue_max_bytes': self._byte_limit,

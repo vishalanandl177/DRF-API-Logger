@@ -13,6 +13,34 @@ from api_logger.delivery import Runtime
 
 
 class Lifecycle(unittest.TestCase):
+    def test_eligible_request_restores_capture_expiry_while_output_is_blocked(self):
+        from api_logger.capture import Buffer
+
+        blocked = threading.Event()
+        release = threading.Event()
+
+        def slow_sink(event):
+            blocked.set()
+            release.wait(5)
+
+        runtime = Runtime(
+            LoggerConfig(capture_headers=True, capture_max_age_seconds=0.01),
+            CallbackSink(slow_sink),
+        )
+        self.addCleanup(runtime.close)
+        self.addCleanup(release.set)
+        runtime.emit({"ok": 1})
+        self.assertTrue(blocked.wait(2))
+        worker = runtime.worker
+        pending = Buffer(runtime, 32, True)
+        with patch.object(runtime, "maintain", side_effect=SystemExit):
+            pending.observe(b"test")
+            wait_for(lambda: not coordinator.status()["coordinator_alive"])
+        runtime.start()  # The next eligible HTTP request.
+        wait_for(lambda: pending.reason == "expired")
+        self.assertIs(worker, runtime.worker)
+        self.assertEqual(runtime.status()["capture_bytes"], 0)
+
     def test_next_lifespan_waits_for_previous_worker_to_exit(self):
         busy = threading.Event()
         release = threading.Event()

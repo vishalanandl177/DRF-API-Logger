@@ -413,6 +413,12 @@ byte limit to bound queued data. Set `DRF_LOGGER_RECOVERY_ENABLED=True` to
 restart a stopped worker. Both options are off by default.
 [Queue limits and recovery](docs/universal_migration.rst#native-queue-options)
 
+Flask and FastAPI enable worker recovery by default. If delivery and maintenance
+both stop, an eligible request can restart them within the restart budget.
+DRF keeps worker recovery opt-in. All three continue with future events after
+an output failure. A process crash requires a service manager to restart the app.
+[Recovery during requests](docs/universal_logger.rst#recovery-during-requests)
+
 Before each batch,
 the worker closes old or unusable Django database connections. If a write fails,
 the batch is discarded without retry, `failed_insert_count` increases by its
@@ -1082,7 +1088,24 @@ This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENS
 
 - Built with ❤️ for the Django and DRF community
 - Inspired by the need for comprehensive API monitoring
-- Thanks to all contributors and users
+
+Thank you to everyone who uses DRF API Logger and to the contributors who have helped build it.
+
+- [![](https://avatars.githubusercontent.com/u/16720332?v=4&s=32) Vishal Anand](https://github.com/vishalanandl177)
+- [![](https://avatars.githubusercontent.com/u/34655?v=4&s=32) Dan F](https://github.com/dfrankow)
+- [![](https://avatars.githubusercontent.com/u/82916197?v=4&s=32) Abe Hanoka](https://github.com/abe-101)
+- [![](https://avatars.githubusercontent.com/u/31868364?v=4&s=32) Hassan Elseoudy](https://github.com/semsem-dev)
+- [![](https://avatars.githubusercontent.com/u/68704174?v=4&s=32) Roshen Maghhan](https://github.com/roshenmaghhan)
+- [![](https://avatars.githubusercontent.com/u/72649244?v=4&s=32) David Dzhalaev](https://github.com/dzhalaevd)
+- [![](https://avatars.githubusercontent.com/u/19371594?v=4&s=32) Eles](https://github.com/Etuloser)
+- [![](https://avatars.githubusercontent.com/u/117348352?v=4&s=32) cd-fge](https://github.com/cd-fge)
+- [![](https://avatars.githubusercontent.com/u/8042604?v=4&s=32) Mertcan GÖKGÖZ](https://github.com/mertcangokgoz)
+- [![](https://avatars.githubusercontent.com/u/78134601?v=4&s=32) Mohamadali Firoozi](https://github.com/t7spotter)
+- [![](https://avatars.githubusercontent.com/u/69877860?v=4&s=32) Omar Núñez](https://github.com/OmarNunezG)
+- [![](https://avatars.githubusercontent.com/u/40732568?v=4&s=32) Vadim Troshin](https://github.com/Protages)
+- [![](https://avatars.githubusercontent.com/u/13981456?v=4&s=32) kylepollina](https://github.com/kylepollina)
+
+Dependency updates also come from [![](https://avatars.githubusercontent.com/in/29110?v=4&s=32) Dependabot](https://github.com/apps/dependabot).
 
 ---
 

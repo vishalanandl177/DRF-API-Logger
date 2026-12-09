@@ -16,6 +16,56 @@ from api_logger import (
 
 
 class DiscoveryAndFrameworks(unittest.TestCase):
+    def test_missing_id_source_preserves_response_and_next_id(self):
+        from contract_fixtures import FrameworkFixture
+
+        for framework in ("flask", "fastapi"):
+            with self.subTest(framework=framework):
+                fixture = FrameworkFixture(framework)
+                try:
+                    with patch("api_logger.pipeline.uuid.uuid4", side_effect=OSError):
+                        fixture.request()
+                        self.assertNotIn("request_id", fixture.event())
+                    fixture.request()
+                finally:
+                    fixture.finish()
+                self.assertEqual(len(fixture.events), 2)
+                self.assertEqual(len(fixture.events[1]["request_id"]), 32)
+
+    def test_request_recovers_delivery_when_worker_and_maintenance_are_unavailable(self):
+        for framework in ("flask", "fastapi"):
+            with self.subTest(framework=framework):
+                self._check_delivery_recovery(framework)
+
+    def _check_delivery_recovery(self, framework):
+        import time
+
+        from contract_fixtures import FrameworkFixture
+
+        attempts = []
+
+        def output(event):
+            attempts.append(event["request_id"])
+            if len(attempts) == 1:
+                raise SystemExit("output interrupted")
+
+        with patch("api_logger.coordinator.register", side_effect=RuntimeError):
+            fixture = FrameworkFixture(
+                framework, {"recovery_initial_backoff_seconds": 0.01},
+                sink=CallbackSink(output),
+            )
+            self.addCleanup(fixture.finish)
+            fixture.request(headers={"X-Request-ID": "first"})
+            wait_for(lambda: not fixture.runtime.worker.is_alive())
+        wait_for(lambda: time.monotonic() >= fixture.runtime.retry_at)
+        fixture.request(headers={"X-Request-ID": "second"})
+        wait_for(lambda: fixture.runtime.status()["delivered"] == 1)
+        fixture.assert_released(self)
+        self.assertEqual(attempts, ["first", "second"])
+        self.assertEqual(fixture.runtime.status()["failed"], 1)
+        self.assertEqual(fixture.runtime.status()["worker_restarts"], 1)
+        fixture.finish()
+
     def test_metadata_path_preserves_scope_receive_and_response_headers(self):
         scope = {"type": "http", "method": "GET", "path": "/", "headers": []}
         sent = []
