@@ -22,21 +22,28 @@ class ASGILogger:
         if not config.enabled:
             return await self.app(scope, receive, send)
         if scope["type"] == "lifespan":
-            owner = object()
-            self.runtime.start(owner)
-            try:
+            with self.runtime.lifespan_owner() as owner:
+                started = False
 
                 async def lifespan_send(message):
-                    if message["type"] in (
+                    nonlocal started
+                    if message["type"] == "lifespan.startup.complete":
+                        self.runtime.start()
+                        started = True
+                    elif message["type"] in (
+                        "lifespan.startup.failed",
                         "lifespan.shutdown.complete",
                         "lifespan.shutdown.failed",
                     ):
                         await asyncio.to_thread(self.runtime.close, owner)
+                        started = False
                     await send(message)
 
-                return await self.app(scope, receive, lifespan_send)
-            finally:
-                await asyncio.to_thread(self.runtime.close, owner)
+                try:
+                    return await self.app(scope, receive, lifespan_send)
+                finally:
+                    if started:
+                        await asyncio.to_thread(self.runtime.close, owner)
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         method = scope.get("method", "")

@@ -10,6 +10,7 @@ import random
 import threading
 import time
 from collections import Counter, deque
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from time import perf_counter
 
@@ -90,6 +91,19 @@ class Runtime:
         if self.pid != os.getpid():
             self.pid = os.getpid()
             self._initialize()
+
+    @contextmanager
+    def lifespan_owner(self):
+        """Protect an in-progress startup without starting delivery during a probe."""
+        self._check_pid()
+        owner = object()
+        with self.lock:
+            self.owners.add(owner)
+        try:
+            yield owner
+        finally:
+            with self.lock:
+                self.owners.discard(owner)
 
     def start(self, owner=None):
         self._check_pid()

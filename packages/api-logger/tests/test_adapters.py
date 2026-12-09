@@ -127,6 +127,83 @@ class DiscoveryAndFrameworks(unittest.TestCase):
 
 
 class ASGIProtocol(unittest.IsolatedAsyncioTestCase):
+    async def test_rejected_lifespan_probe_allows_http_logging(self):
+        async def receive():
+            return {"type": "lifespan.startup"}
+
+        async def send(message):
+            pass
+
+        for raises in (True, False):
+            with self.subTest(raises=raises):
+
+                async def app(scope, receive, send, *, reject=raises):
+                    if scope["type"] == "lifespan":
+                        await receive()
+                        if reject:
+                            raise RuntimeError("lifespan unsupported")
+                        return
+                    await send({"type": "http.response.start", "status": 200})
+                    await send({"type": "http.response.body", "body": b"ok"})
+
+                events = []
+                wrapper = instrument(
+                    app, protocol="asgi", sink=CallbackSink(events.append)
+                )
+                self.addCleanup(shutdown, wrapper)
+                if raises:
+                    with self.assertRaisesRegex(RuntimeError, "lifespan unsupported"):
+                        await wrapper({"type": "lifespan"}, receive, send)
+                else:
+                    await wrapper({"type": "lifespan"}, receive, send)
+                self.assertEqual(get_status(wrapper)["state"], "created")
+                await wrapper(
+                    {"type": "http", "method": "GET", "path": "/"}, receive, send
+                )
+                shutdown(wrapper)
+                self.assertEqual([event["status_code"] for event in events], [200])
+
+    async def test_shutdown_preserves_another_pending_lifespan(self):
+        async def app(scope, receive, send):
+            await receive()
+            await send({"type": "lifespan.startup.complete"})
+            await receive()
+            await send({"type": "lifespan.shutdown.complete"})
+
+        async def send(message):
+            pass
+
+        wrapper = instrument(app, protocol="asgi")
+        self.addCleanup(shutdown, wrapper)
+        pending_start = asyncio.Event()
+        release_start = asyncio.Event()
+        release_shutdown = asyncio.Event()
+
+        async def receive_pending():
+            if not pending_start.is_set():
+                pending_start.set()
+                await release_start.wait()
+                return {"type": "lifespan.startup"}
+            await release_shutdown.wait()
+            return {"type": "lifespan.shutdown"}
+
+        scope = {"type": "lifespan"}
+        pending = asyncio.create_task(wrapper(scope, receive_pending, send))
+        await pending_start.wait()
+        messages = iter([{"type": "lifespan.startup"}, {"type": "lifespan.shutdown"}])
+
+        async def receive_first():
+            return next(messages)
+
+        try:
+            await wrapper(scope, receive_first, send)
+            self.assertEqual(get_status(wrapper)["state"], "running")
+        finally:
+            release_start.set()
+            release_shutdown.set()
+            await pending
+        self.assertEqual(get_status(wrapper)["state"], "closed")
+
     async def run_app(self, app, config=None, received=None):
         self.events, self.sent = [], []
         wrapper = instrument(

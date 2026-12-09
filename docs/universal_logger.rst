@@ -227,8 +227,9 @@ finishes. The native Django middleware has its own delivery path.
 Lifecycle and Health
 --------------------
 
-ASGI lifespan owns runtime startup and shutdown; request-driven startup is a
-fallback for servers without lifespan. Separate lifespan owners cannot close
+ASGI logging starts when the app confirms lifespan startup. If the app rejects
+the server's lifespan probe, logging starts on the first eligible HTTP request.
+Separate lifespan owners cannot close
 each other's runtime. WSGI applications should call ``shutdown(app)`` from their
 server exit hook. Async callers outside lifespan use ``await ashutdown(app)``.
 No signal handlers or workers are installed by importing the universal package.
