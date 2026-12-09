@@ -1,6 +1,11 @@
+import ast
+import json
 import re
+import runpy
+import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +16,42 @@ def read_text(relative_path):
 
 
 class DocumentationContentTests(unittest.TestCase):
+    def test_framework_tutorials_cover_supported_flags(self):
+        from api_logger import LoggerConfig
+
+        config_contracts = json.loads(read_text("packages/api-logger/tests/flag_contracts.json"))
+        integration = json.loads(read_text("verification/integration_contracts.json"))["instrument"]
+        with patch("api_logger.LoggerConfig", wraps=LoggerConfig) as constructor:
+            example = runpy.run_path(str(ROOT / "docs/order_logging.py"))
+            example["order_config"]("/orders")
+        options = constructor.call_args.kwargs
+        self.assertEqual(set(options), set(config_contracts))
+
+        policy = options["policy"]
+        paths = {f"policy.{name}" for name in policy}
+        paths.update(f"policy.default.{name}" for name in policy["default"])
+        for rule in policy["rules"]:
+            for section, items in rule.items():
+                paths.add(f"policy.rules[].{section}")
+                paths.update(f"policy.rules[].{section}.{name}" for name in items)
+        self.assertEqual(paths, set(config_contracts["policy"]["nested_contracts"]))
+
+        for framework in ("flask", "fastapi"):
+            with self.subTest(framework=framework):
+                page = read_text(f"docs/{framework}_tutorial.rst")
+                self.assertIn(".. literalinclude:: order_logging.py", page)
+                blocks = re.findall(r"\.\. code-block:: python\n\n((?:(?:   [^\n]*|)\n)+)", page)
+                calls = [
+                    node
+                    for block in blocks
+                    for node in ast.walk(ast.parse(textwrap.dedent(block)))
+                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "instrument"
+                ]
+                expected = set(integration["nested_contracts"])
+                signatures = [{f"instrument.{k.arg}" for k in call.keywords} for call in calls]
+                self.assertIn(expected, signatures)
+
     def test_readme_introduces_the_shared_install_and_each_framework(self):
         readme = read_text("README.md")
         opening = readme.split("## Django REST Framework", 1)[0].lower()

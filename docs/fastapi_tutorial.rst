@@ -105,3 +105,32 @@ The 4 KiB limits apply to captured log bodies. If a body exceeds its limit,
 the logger omits that body and the API can still process the order. Press
 Ctrl+C to stop Uvicorn. See :doc:`universal_logger` for capture rules and
 output options.
+
+Try every supported flag
+------------------------
+
+Save `order_logging.py <order_logging.py>`_ next to ``fastapi_app.py``.
+Replace the original ``app = instrument(...)`` block below the route with
+this code. Keep serving the returned ``app`` with Uvicorn.
+
+.. code-block:: python
+
+   from api_logger import JsonConsoleSink
+   from order_logging import order_config
+
+   app = instrument(api, framework="fastapi", protocol="asgi",
+                    config=order_config("/orders/{order_id}"), sink=JsonConsoleSink())
+
+Restart Uvicorn and repeat the POST above with ``?source=kiosk`` appended to
+the URL. The success event includes the captured query and
+``policy_reason`` set to ``order-created``. To try the error rule, send
+``{"item":"notebook"}`` as the request body. FastAPI returns 422 for the
+missing pickup code. The logger records ``order-error`` and omits both bodies.
+
+The complete configuration below shows the same capture, filtering,
+correlation, policy, queue and recovery flags available to Flask. The route
+selector takes FastAPI's template ``/orders/{order_id}``. The resource
+limits illustrate per-worker settings you can adjust for your deployment.
+
+.. literalinclude:: order_logging.py
+   :language: python

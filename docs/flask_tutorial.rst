@@ -103,3 +103,32 @@ serves it normally and the logger skips it because of ``exclude_paths``.
 Press Ctrl+C to stop the example. In a production WSGI server, call
 ``shutdown(app)`` from each worker's exit hook so it can flush pending logs.
 See :doc:`universal_logger` for all capture options and delivery limits.
+
+Try every supported flag
+------------------------
+
+Save `order_logging.py <order_logging.py>`_ next to ``flask_app.py``. Replace
+the original ``config = LoggerConfig(...)`` and ``instrument(app, ...)``
+lines with the following. Keep the routes and shutdown code.
+
+.. code-block:: python
+
+   from api_logger import JsonConsoleSink
+   from order_logging import order_config
+
+   instrument(app, framework="flask", protocol="wsgi",
+              config=order_config("/orders"), sink=JsonConsoleSink())
+
+Restart the app. Repeat the POST above with ``?source=kiosk`` appended to
+the URL. Look for the captured query, the original request ID and
+``policy_reason`` set to ``order-created``. The pickup code stays masked.
+To try filtering, change ``status_codes`` to ``(500,)`` and restart.
+The same order still returns 201 and produces no request log.
+
+The complete configuration below shows the capture, filtering, correlation,
+policy, queue and recovery flags. The byte and time limits are example values.
+Global capture flags control what a policy can record. Rules use the route
+template, apply in order and can add masking keys.
+
+.. literalinclude:: order_logging.py
+   :language: python
