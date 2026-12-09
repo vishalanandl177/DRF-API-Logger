@@ -1,14 +1,16 @@
 DRF API Logger
 ==============
 
-.. image:: https://img.shields.io/badge/version-1.5.0-blue.svg
-   :alt: Version
-.. image:: https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&units=none&left_color=black&right_color=orange&left_text=Downloads%20Total
-   :target: http://pepy.tech/project/drf-api-logger
-   :alt: Downloads
-.. image:: https://img.shields.io/badge/license-Apache%202.0-red.svg
-   :target: https://opensource.org/licenses/Apache-2.0
-   :alt: License
+.. only:: html
+
+   .. image:: https://img.shields.io/badge/version-1.5.0-blue.svg
+      :alt: Version
+   .. image:: https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&units=none&left_color=black&right_color=orange&left_text=Downloads%20Total
+      :target: http://pepy.tech/project/drf-api-logger
+      :alt: Downloads
+   .. image:: https://img.shields.io/badge/license-Apache%202.0-red.svg
+      :target: https://opensource.org/licenses/Apache-2.0
+      :alt: License
 
 Request and response logging for Django REST Framework, Flask and FastAPI.
 All three install ``drf-api-logger``. Follow the :doc:`Flask tutorial <flask_tutorial>`
@@ -132,20 +134,20 @@ time out after 30 seconds.
 Admin Dashboard
 ---------------
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/01-admin-dashboard.png?raw=true
+.. figure:: images/01-admin-dashboard.png
    :alt: Admin Dashboard
    :width: 100%
 
    The DRF API Logger section appears in the Django admin home page.
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/02-api-logs-list.png?raw=true
+.. figure:: images/02-api-logs-list.png
    :alt: API Logs List
    :width: 100%
 
    Log listing with charts for API call volume, status code distribution, and SQL query averages.
    Filter by date, status code, method, and SQL query volume.
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/06-api-log-detail-echo-masked.png?raw=true
+.. figure:: images/06-api-log-detail-echo-masked.png
    :alt: Log Detail with Masked Data
    :width: 100%
 
@@ -229,7 +231,7 @@ profile only a fraction of logged requests.
 Slow SQL Query Detection
 ------------------------
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/03-api-log-detail-slow-sql.png?raw=true
+.. figure:: images/03-api-log-detail-slow-sql.png
    :alt: Slow SQL Query Detection
    :width: 100%
 
@@ -238,7 +240,7 @@ Slow SQL Query Detection
 N+1 Query Detection
 --------------------
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/05-api-log-detail-n-plus-one.png?raw=true
+.. figure:: images/05-api-log-detail-n-plus-one.png
    :alt: N+1 Query Detection
    :width: 100%
 
@@ -247,7 +249,7 @@ N+1 Query Detection
 Middleware Overhead Detection
 -----------------------------
 
-.. figure:: https://raw.githubusercontent.com/vishalanandl177/DRF-API-Logger/main/screenshots/04-api-log-detail-login-masked.png?raw=true
+.. figure:: images/04-api-log-detail-login-masked.png
    :alt: Middleware Overhead Detection
    :width: 100%
 
