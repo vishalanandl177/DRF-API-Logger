@@ -1,13 +1,60 @@
 Operations Guide
 ================
 
+The opt-in native settings ``DRF_LOGGER_QUEUE_MAX_BYTES`` and
+``DRF_LOGGER_RECOVERY_ENABLED`` are described in :doc:`universal_migration`.
+Defaults preserve the unbounded legacy queue and existing worker behavior.
+The Flask and FastAPI logger has its own bounded queue, capture expiry, sink
+circuit breaker and shutdown deadline. See :doc:`universal_logger`.
+
 This guide covers production operation for DRF API Logger database logging,
 retention, and health checks.
+
+Failure and recovery scenarios
+------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Failure
+     - Expected behavior
+   * - DRF database connection or batch write fails
+     - The worker counts the failed batch, cleans up connections before the
+       next write and continues. An interrupted write can have an uncertain
+       outcome, so the logger never resends it.
+   * - DRF worker or supervisor fails to start or exits
+     - With ``DRF_LOGGER_RECOVERY_ENABLED=True``, the supervisor can replace the
+       worker. A later enqueue can restore the supervisor. Queued records stay
+       on the original queue throughout recovery.
+   * - DRF signal listener, custom database handler or metrics exporter raises
+     - Other signal listeners still run. A failed custom handler drops that
+       database record. Request handling continues, and future requests can log.
+   * - Optional ID generation, request observation or masking fails
+     - A failed ID generator can omit the ID for that request and is retried on
+       the next eligible request. A DRF observation or masking failure drops
+       the affected log. The view runs once, and Django security rejections
+       still propagate. Cancellation restores the request's logging context.
+   * - Flask or FastAPI sink raises, stalls or fails to flush
+     - A raised write opens the circuit for future probes. A stalled write
+       retains one worker and stays within the queue limits. Shutdown returns
+       after its configured wait. A cooperative flush failure is recorded.
+   * - Delivery and maintenance threads are unavailable together
+     - Eligible Flask and FastAPI requests can elect replacements inside their
+       restart budgets. Maintenance can resume while the delivery sink is blocked.
+   * - Capture, encoding or queue admission fails
+     - The universal adapters omit fields or drop the event, release reserved
+       capacity and continue with later requests. Queue saturation is counted.
+   * - Request disconnect, cancellation, application exception or process fork
+     - The adapters release request state and preserve application exceptions.
+       Child processes initialize their own workers and queues.
+   * - Invalid startup configuration, permanent dependency outage or process death
+     - Correct configuration errors, restore the unavailable dependency, or
+       have the service manager restart the process. In-memory logs can be lost.
 
 Supported Runtime Matrix
 ------------------------
 
-DRF API Logger 1.4.1 supports:
+DRF API Logger 1.5.0 supports:
 
 - Python 3.10+
 - Django 4.2+
@@ -197,10 +244,12 @@ Failures are reported at ``ERROR`` level through the Python logger
 and exception class, without raw database messages, SQL, or log payloads.
 Configure a handler for this logger in Django's ``LOGGING`` settings.
 
-``DRF_LOGGER_QUEUE_MAX_SIZE`` is a batch threshold, not a hard queue capacity.
-The queue remains unbounded, so slow or blocked writes can still build a
-backlog. Alert on both backlog and failed inserts. There is no durable spool
-or automatic retry, and failed batches cannot be recovered from this queue.
+``DRF_LOGGER_QUEUE_MAX_SIZE`` controls the bulk insert batch size. By default
+the queue can grow while database writes are slow or blocked. Set
+``DRF_LOGGER_QUEUE_MAX_BYTES`` to cap the estimated bytes retained by queued
+and in-flight records. A new record that would exceed the limit increments
+``dropped_count``. Alert on backlog, dropped records and failed inserts.
+The queue has no durable spool or automatic retry for failed batches.
 Validate database restart and connection-pool behavior with your deployment's
 backend and connection settings before relying on recovery in production.
 
@@ -320,6 +369,20 @@ Recommended operating pattern:
   sensitive in the rest of the application.
 - Use ``signal: False`` when signal listeners export externally and a request
   should remain local to database logging.
+
+Upgrading large MySQL or MariaDB log tables
+-------------------------------------------
+
+Django migration ``0003`` in version 1.2.0 added ``profiling_data`` and
+``sql_query_count`` to ``drf_api_logs``. If your installation has not applied
+it, inspect the generated SQL with ``python manage.py sqlmigrate drf_api_logger 0003``.
+Adding columns may lock or rebuild a large table depending on the
+database version, engine and table definition. Validate the operation before
+running it in production.
+
+If you use online DDL or a schema migration tool, verify that the resulting
+columns match migration ``0003`` before marking it applied with
+``python manage.py migrate drf_api_logger 0003 --fake``.
 
 Database Indexes
 ----------------

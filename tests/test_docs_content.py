@@ -1,6 +1,11 @@
+import ast
+import json
 import re
+import runpy
+import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,22 +16,56 @@ def read_text(relative_path):
 
 
 class DocumentationContentTests(unittest.TestCase):
-    def test_readme_first_screen_mentions_install_safety_and_primary_uses(self):
-        first_screen = "\n".join(read_text("README.md").splitlines()[:95]).lower()
+    def test_framework_tutorials_cover_supported_flags(self):
+        from api_logger import LoggerConfig
 
-        expected_phrases = [
-            "pip install drf-api-logger",
-            "django rest framework",
-            "request/response logging",
-            "mask",
-            "slow api",
-            "admin",
-            "production",
-        ]
+        config_contracts = json.loads(read_text("packages/api-logger/tests/flag_contracts.json"))
+        integration = json.loads(read_text("verification/integration_contracts.json"))["instrument"]
+        with patch("api_logger.LoggerConfig", wraps=LoggerConfig) as constructor:
+            example = runpy.run_path(str(ROOT / "docs/order_logging.py"))
+            example["order_config"]("/orders")
+        options = constructor.call_args.kwargs
+        self.assertEqual(set(options), set(config_contracts))
 
-        for phrase in expected_phrases:
+        policy = options["policy"]
+        paths = {f"policy.{name}" for name in policy}
+        paths.update(f"policy.default.{name}" for name in policy["default"])
+        for rule in policy["rules"]:
+            for section, items in rule.items():
+                paths.add(f"policy.rules[].{section}")
+                paths.update(f"policy.rules[].{section}.{name}" for name in items)
+        self.assertEqual(paths, set(config_contracts["policy"]["nested_contracts"]))
+
+        for framework in ("flask", "fastapi"):
+            with self.subTest(framework=framework):
+                page = read_text(f"docs/{framework}_tutorial.rst")
+                self.assertIn(".. literalinclude:: order_logging.py", page)
+                blocks = re.findall(r"\.\. code-block:: python\n\n((?:(?:   [^\n]*|)\n)+)", page)
+                calls = [
+                    node
+                    for block in blocks
+                    for node in ast.walk(ast.parse(textwrap.dedent(block)))
+                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "instrument"
+                ]
+                expected = set(integration["nested_contracts"])
+                signatures = [{f"instrument.{k.arg}" for k in call.keywords} for call in calls]
+                self.assertIn(expected, signatures)
+
+    def test_readme_introduces_the_shared_install_and_each_framework(self):
+        readme = read_text("README.md")
+        opening = readme.split("## Django REST Framework", 1)[0].lower()
+        for phrase in ("pip install drf-api-logger", "django rest framework", "flask", "fastapi"):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, first_screen)
+                self.assertIn(phrase, opening)
+        for heading, setup in (
+            ("## Django REST Framework", "drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware"),
+            ("### Flask", "instrument(app)"),
+            ("### FastAPI", "app = instrument(api)"),
+        ):
+            with self.subTest(heading=heading):
+                section = readme.split(heading + "\n", 1)[1].split("\n#", 1)[0]
+                self.assertIn(setup, section)
 
     def test_sphinx_index_links_new_adoption_docs(self):
         index = read_text("docs/index.rst")
@@ -220,7 +259,8 @@ class DocumentationContentTests(unittest.TestCase):
         readme = ROOT.joinpath("README.md").read_text(encoding="utf-8")
         llms = ROOT.joinpath("llms.txt").read_text(encoding="utf-8")
 
-        for content in (guide, readme, llms):
+        self.assertIn("docs/observability_integrations.rst", readme)
+        for content in (guide, llms):
             self.assertIn("Prometheus", content)
             self.assertIn("OpenTelemetry", content)
             self.assertIn("Sentry", content)
@@ -240,7 +280,8 @@ class DocumentationContentTests(unittest.TestCase):
         readme = read_text("README.md")
         llms = read_text("llms.txt")
 
-        for content in (guide, readme, llms):
+        self.assertIn("docs/policy_controls.rst", readme)
+        for content in (guide, llms):
             self.assertIn("DRF_API_LOGGER_POLICY", content)
             self.assertIn("log", content)
             self.assertIn("mask_keys", content)
@@ -306,12 +347,12 @@ class DocumentationContentTests(unittest.TestCase):
         readme = read_text("README.md")
         index = read_text("docs/index.rst")
 
-        for content in (readme, index):
-            self.assertIn("collapsed by default", content)
-            self.assertIn("loaded on demand", content)
-            self.assertIn("Each graph", content)
-            self.assertIn("fetches its backend data only when opened", content)
-            self.assertIn("30 seconds", content)
+        self.assertIn("screenshots/01-admin-dashboard.png", readme)
+        self.assertIn("collapsed by default", index)
+        self.assertIn("loaded on demand", index)
+        self.assertIn("Each graph", index)
+        self.assertIn("fetches its backend data only when opened", index)
+        self.assertIn("30 seconds", index)
 
 
 if __name__ == "__main__":

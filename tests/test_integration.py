@@ -3,6 +3,7 @@ Integration test cases for DRF-API-Logger
 """
 import json
 import time
+from datetime import timedelta
 from unittest.mock import Mock, patch
 from django.test import TestCase, Client
 from django.test.utils import override_settings
@@ -376,7 +377,7 @@ class TestDatabaseIntegration(TestCase):
             response='{}',
             status_code=200,
             execution_time=0.05,
-            added_on=timezone.now()
+            added_on=log.added_on + timedelta(seconds=1)
         )
         
         all_logs = self.APILogsModel.objects.all()
@@ -488,7 +489,8 @@ class TestCompleteWorkflow(TestCase):
             
             # Verify execution time
             self.assertIsInstance(signal_data['execution_time'], (int, float))
-            self.assertGreater(signal_data['execution_time'], 0)
+            # Legacy payloads round short durations; a fast request may be 0.0.
+            self.assertGreaterEqual(signal_data['execution_time'], 0)
             
         finally:
             API_LOGGER_SIGNAL.listen -= self.signal_listener

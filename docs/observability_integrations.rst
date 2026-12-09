@@ -1,6 +1,11 @@
 Safe Observability Integrations
 ===============================
 
+These are native Django integrations. The separate :doc:`universal_logger`
+supports JSON output and explicit worker-side callbacks. It does not
+implicitly provide Django SQL profiling, admin, Prometheus or security signals
+to Flask/FastAPI applications.
+
 DRF API Logger can feed metrics, traces, and error context through signal
 listeners. By default, the package does not start exporters, expose a metrics
 endpoint, or send data to external systems by itself. Applications own their

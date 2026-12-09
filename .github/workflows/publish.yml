@@ -15,6 +15,9 @@ permissions:
   contents: read
 
 jobs:
+  universal:
+    uses: ./.github/workflows/universal-tests.yml
+
   test:
     name: Python ${{ matrix.python-version }} / ${{ matrix.django-label }} / ${{ matrix.drf-label }}
     runs-on: ubuntu-latest
@@ -42,6 +45,11 @@ jobs:
             django-package: "Django>=6.0,<6.1"
             drf-label: "DRF 3.17"
             drf-package: "djangorestframework>=3.17,<3.18"
+          - python-version: "3.13"
+            django-label: "Django 6.1"
+            django-package: "Django>=6.1,<6.2"
+            drf-label: "DRF 3.18"
+            drf-package: "djangorestframework>=3.18,<3.19"
 
     steps:
       - name: Check out repository
@@ -57,12 +65,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "${{ matrix.django-package }}" "${{ matrix.drf-package }}"
           python -m pip install -e .
+          python -m pip install "prometheus-client>=0.20"
 
       - name: Run full test suite
         run: python -m django test tests --settings=tests.test_settings --verbosity=1
 
   build:
     name: Build distribution
+    needs: universal
     runs-on: ubuntu-latest
 
     steps:
@@ -74,51 +84,24 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install package and build tools
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
-          python -m pip install build twine
-
-      - name: Build package
-        run: python -m build --sdist --wheel
-
-      - name: Ensure wheel and source distribution exist
-        run: |
-          shopt -s nullglob
-          wheel_files=(dist/*.whl)
-          sdist_files=(dist/*.tar.gz)
-
-          if [ ${#wheel_files[@]} -eq 0 ]; then
-            echo "Wheel artifact is missing from dist/." >&2
-            exit 1
-          fi
-
-          if [ ${#sdist_files[@]} -eq 0 ]; then
-            echo "Source distribution artifact is missing from dist/." >&2
-            exit 1
-          fi
-
-          printf 'Wheel artifacts:\n'
-          printf '%s\n' "${wheel_files[@]}"
-          printf 'Source distribution artifacts:\n'
-          printf '%s\n' "${sdist_files[@]}"
-
-      - name: Validate package metadata
-        run: python -m twine check dist/*
-
-      - name: Upload package artifacts
-        uses: actions/upload-artifact@v4
+      - name: Download package for HTTP verification
+        uses: actions/download-artifact@v4
         with:
           name: package-dist
-          path: dist/*
-          if-no-files-found: error
+          path: dist
+
+      - name: Verify release wheel on real HTTP servers
+        run: |
+          python -m venv /tmp/logger-release-check
+          /tmp/logger-release-check/bin/python -m pip install dist/*.whl flask fastapi uvicorn psutil
+          /tmp/logger-release-check/bin/python -I scripts/certify_protocols.py --output "$RUNNER_TEMP/protocols.json"
 
   publish:
     name: Publish to PyPI
     needs:
       - test
       - build
+      - universal
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     environment: pypi
@@ -244,6 +227,8 @@ jobs:
       - name: Publish package distributions to PyPI
         if: steps.pypi_version.outputs.exists != 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
 
       - name: Create GitHub release
         if: steps.pypi_version.outputs.exists != 'true'

@@ -1,0 +1,869 @@
+{
+  "instrument": {
+    "supported_frameworks": [
+      "django",
+      "flask",
+      "fastapi"
+    ],
+    "behavior": "Select the integration from the actual application type; reject conflicting arguments before partial setup. Native config and sinks must remain None.",
+    "cases": {
+      "django": [
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        }
+      ],
+      "fastapi": [
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        }
+      ],
+      "flask": [
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        }
+      ]
+    },
+    "nested_contracts": {
+      "instrument.config": {
+        "contract_id": "integration.instrument.config",
+        "behavior": "Inherits parent contract; verify this key independently",
+        "cases": {
+          "django": [
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__config",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__config",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ],
+          "fastapi": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__config",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            }
+          ],
+          "flask": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__config",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ]
+        }
+      },
+      "instrument.framework": {
+        "contract_id": "integration.instrument.framework",
+        "behavior": "Inherits parent contract; verify this key independently",
+        "cases": {
+          "django": [
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__framework",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__framework",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ],
+          "fastapi": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__framework",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            }
+          ],
+          "flask": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__framework",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ]
+        }
+      },
+      "instrument.protocol": {
+        "contract_id": "integration.instrument.protocol",
+        "behavior": "Inherits parent contract; verify this key independently",
+        "cases": {
+          "django": [
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__protocol",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__protocol",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ],
+          "fastapi": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__protocol",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            }
+          ],
+          "flask": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__protocol",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ]
+        }
+      },
+      "instrument.sink": {
+        "contract_id": "integration.instrument.sink",
+        "behavior": "Inherits parent contract; verify this key independently",
+        "cases": {
+          "django": [
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_asgi__sink",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_integration_certification.IntegrationCertification.test_wsgi__sink",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ],
+          "fastapi": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_fastapi__sink",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            }
+          ],
+          "flask": [
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "test_integration_certification.IntegrationCertification.test_flask__sink",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ]
+        }
+      }
+    },
+    "contract_id": "integration.instrument"
+  }
+}

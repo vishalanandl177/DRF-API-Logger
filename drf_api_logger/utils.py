@@ -1,6 +1,7 @@
 import re
 from urllib.parse import unquote_plus
 from django.conf import settings
+from drf_api_logger.compatibility import matches_sensitive_key
 
 # Default list of sensitive keys to filter from logs or API data.
 SENSITIVE_KEYS = [
@@ -164,13 +165,31 @@ def mask_sensitive_data(data, mask_api_parameters=False, extra_sensitive_keys=No
     dict, str, list
         The sanitized version of the input data, with sensitive values replaced by "***FILTERED***".
     """
+    if type(data) not in (dict, list) and not (
+        mask_api_parameters and type(data) is str
+    ):
+        return data
+    if type(data) in (dict, list) and not data:
+        return data.copy()
+    if type(data) is str and '=' not in data:
+        return data
+    keys = _get_sensitive_keys(extra_sensitive_keys)
+
+    def visit(value):
+        if type(value) is dict:
+            return {key: FILTERED_VALUE if matches_sensitive_key(key, keys) else visit(child)
+                    for key, child in value.items()}
+        if type(value) is list:
+            return [visit(child) for child in value]
+        return value
+
     if type(data) is not dict:
         # Handle query string case if enabled
         if mask_api_parameters and type(data) is str:
             def replace_param(match):
                 separator, key, value = match.groups()
                 # Decode names once for matching, without rewriting the URL.
-                if _is_sensitive_key(unquote_plus(key), extra_sensitive_keys):
+                if matches_sensitive_key(unquote_plus(key), keys):
                     return '{}{}={}'.format(separator, key, FILTERED_VALUE)
                 return '{}{}={}'.format(separator, key, value)
 
@@ -178,37 +197,7 @@ def mask_sensitive_data(data, mask_api_parameters=False, extra_sensitive_keys=No
 
         # If it's a list, sanitize each item recursively
         if type(data) is list:
-            data = [
-                mask_sensitive_data(
-                    item,
-                    extra_sensitive_keys=extra_sensitive_keys,
-                )
-                for item in data
-            ]
+            data = visit(data)
         return data
 
-    # Process each key-value pair in the dictionary
-    masked_data = {}
-    for key, value in data.items():
-        if _is_sensitive_key(key, extra_sensitive_keys):
-            masked_data[key] = FILTERED_VALUE  # Mask sensitive keys
-
-        elif type(value) is dict:
-            masked_data[key] = mask_sensitive_data(
-                value,
-                extra_sensitive_keys=extra_sensitive_keys,
-            )  # Recurse into nested dict
-
-        elif type(value) is list:
-            masked_data[key] = [
-                mask_sensitive_data(
-                    item,
-                    extra_sensitive_keys=extra_sensitive_keys,
-                )
-                for item in value
-            ]  # Recurse into list
-
-        else:
-            masked_data[key] = value
-
-    return masked_data
+    return visit(data)

@@ -1,19 +1,38 @@
-# DRF API Logger
+# DRF API Logger for Django, Flask and FastAPI
 
-[![Version](https://img.shields.io/badge/version-1.4.1-blue.svg)](https://github.com/vishalanandl177/DRF-API-Logger)
+[![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)](https://github.com/vishalanandl177/DRF-API-Logger)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org)
 [![Django](https://img.shields.io/badge/django-4.2%2B-green.svg)](https://djangoproject.com)
 [![DRF](https://img.shields.io/badge/djangorestframework-3.16%2B-orange.svg)](https://www.django-rest-framework.org)
 [![Downloads](https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&left_color=black&right_color=orange&left_text=Downloads)](http://pepy.tech/project/drf-api-logger)
 [![License](https://img.shields.io/badge/license-Apache%202.0-red.svg)](https://opensource.org/licenses/Apache-2.0)
 
-**Request and response observability for Django REST Framework.** Configurable logging, profiling, masking, and admin analytics with production safety controls.
+**Request and response logging for Django REST Framework, Flask and FastAPI.** In DRF, you can search requests in Django admin, mask sensitive fields, and profile slow endpoints. In Flask and FastAPI, request logs are written as JSON to your server's output.
 
-Use `drf-api-logger` when you need to inspect DRF API calls without writing fragile custom middleware. It captures request and response metadata, masks sensitive values, stores logs asynchronously, shows slow APIs in Django admin, and can profile SQL-heavy endpoints when enabled.
+## Install
+
+Version 1.5.0 adds Flask and FastAPI support to the existing Python 3.10+ package.
+Install it in the environment where your application runs.
 
 ```bash
 pip install drf-api-logger
 ```
+
+This command includes Django, Django REST Framework and bleach, just as in
+1.4.1. If your DRF project relies on the logger to install those packages,
+keep its existing requirement, middleware and settings.
+
+To try this version from a source checkout, run `python -m pip install .` at
+the repository root.
+
+For Flask or FastAPI, pass the application to `instrument()` once during setup.
+It recognizes the actual app even when several frameworks are installed.
+
+[Django REST Framework](#django-rest-framework) · [Flask](#flask) · [FastAPI](#fastapi) · [Feature comparison](#feature-support-by-framework)
+
+## Django REST Framework
+
+Use `drf-api-logger` when you need to inspect DRF API calls without writing fragile custom middleware. It captures request and response metadata, masks sensitive values, stores logs asynchronously, shows slow APIs in Django admin, and can profile SQL-heavy endpoints when enabled.
 
 ```python
 INSTALLED_APPS = [
@@ -36,7 +55,107 @@ DRF_API_LOGGER_MAX_RESPONSE_BODY_SIZE = 65536
 python manage.py migrate
 ```
 
+## Flask and FastAPI quick start
+
+Use the logger with your project's existing Flask or FastAPI installation.
+To try the examples from scratch, install the framework as shown below.
+The adapters run without loading Django or configuring a database.
+
+### Flask
+
+Save this as `flask_app.py`. The logger attaches to the Flask app in place.
+
+```python
+from flask import Flask
+from api_logger import instrument
+
+app = Flask(__name__)
+
+@app.get("/hello")
+def hello():
+    return {"message": "hello"}
+
+instrument(app)
+```
+
+```bash
+python -m pip install flask
+python -m flask --app flask_app:app run
+```
+
+Open <http://127.0.0.1:5000/hello>. You'll see `{"message":"hello"}` in the
+browser and a JSON request log in the terminal.
+[Capture and mask JSON bodies in the Flask tutorial](docs/flask_tutorial.rst)
+
+### FastAPI
+
+Save this as `fastapi_app.py`. Define your routes first, then serve the app that
+`instrument()` returns.
+
+```python
+from fastapi import FastAPI
+from api_logger import instrument
+
+api = FastAPI()
+
+@api.get("/hello")
+async def hello():
+    return {"message": "hello"}
+
+app = instrument(api)
+```
+
+```bash
+python -m pip install fastapi uvicorn
+python -m uvicorn fastapi_app:app
+```
+
+Open <http://127.0.0.1:8000/hello>. You'll see the same response and a JSON
+request log. Body capture is off by default for both Flask and FastAPI.
+[Capture JSON bodies and follow a request by ID in the FastAPI tutorial](docs/fastapi_tutorial.rst)
+
+In production, call `shutdown(app)` from the Flask worker's exit hook, or enable
+ASGI lifespan when serving the FastAPI app. Starting a new FastAPI lifespan
+on the same app resumes logging once the previous worker has exited.
+If the output stalls and the queue
+fills, `get_status(app)` reports dropped events. [Runnable examples](examples/universal)
+
+## Feature support by framework
+
+| Feature | Django REST Framework | Flask | FastAPI |
+|---|---|---|---|
+| Setup | Django middleware on WSGI or ASGI | `instrument(app)` detects Flask and wraps WSGI in place | `instrument(api)` detects FastAPI and returns an ASGI app |
+| HTTP method, status and duration | Yes | Yes | Yes |
+| URL and query logging | URL or path with sensitive query values masked | Route template when known, masked query opt-in | Route template when known, masked query opt-in |
+| Client IP | First forwarded address, falling back to the peer address | Peer address, opt-in | Peer address, opt-in |
+| Header capture | Request headers | Request and response headers, opt-in | Request and response headers, opt-in |
+| Request and response bodies | JSON and selected text types, with configurable size limits | Complete JSON only, opt-in and size-limited | Complete JSON only, opt-in and size-limited |
+| Sensitive-key masking | Built-in and custom keys | Built-in and custom keys | Built-in and custom keys |
+| Request IDs, trace IDs and logging context | Opt-in correlation and context | Correlation on by default, context opt-in | Correlation on by default, context opt-in |
+| Event filtering | Method, status, URL name and namespace | Method, status, exact path and path prefix | Method, status, exact path and path prefix |
+| Per-route logging policy | Declarative rules and Python callbacks | Declarative rules | Declarative rules |
+| Sampling | Profiling sample rate | Log event sample rate | Log event sample rate |
+| Log output | Batched database writes, synchronous signal listeners, or both | JSON to stdout, Python logger or worker callback | JSON to stdout, Python logger or worker callback |
+| Built-in database storage, admin search, charts, CSV export and retention | Yes | No | No |
+| SQL profiling and slow-query diagnosis | Yes | No | No |
+| Queue health and overload | Database worker status, opt-in byte cap and worker restart in 1.5.0 | Count and byte limits, loss counters via `get_status(app)`, automatic recovery | Count and byte limits, loss counters via `get_status(app)`, automatic recovery |
+| Aggregate API metrics | Opt-in request count, active requests and duration histograms | Per-request timing in logs only | Per-request timing in logs only |
+| Prometheus recorder and scrape endpoint | Opt-in | No built-in exporter | No built-in exporter |
+| OpenTelemetry span and Sentry context helpers | Yes | No | No |
+| Detect-only security metrics | Opt-in | No | No |
+
+Tests cover 222 settings, option values and integrations on each framework.
+DRF supports 152 entries and rejects 70. Flask and FastAPI each support 75 and
+reject 147. All 666 checks passed. [Flag verification and benchmarks](docs/framework_certification.rst)
+
+At saturation, metadata logging reduced throughput on tiny GETs by an average of
+26.47% on Flask and 20.24% on FastAPI. For 1 KiB JSON POSTs, the average losses
+were 22.00% and 16.21%, respectively. Each comparison used five paired runs on the
+reference host. [Benchmark details and raw results](docs/framework_certification.rst#application-performance)
+
 ## Why Teams Use It
+
+The features and settings below apply to Django REST Framework.
 
 - **Request/response logging:** URL, method, headers, body, response, status code, client IP, execution time, and optional trace ID.
 - **Safe defaults:** credential-like keys and headers are masked with `***FILTERED***`; payload size limits prevent unbounded body storage.
@@ -59,7 +178,7 @@ The GitHub Actions workflow tests representative Django versions from this suppo
 DRF API Logger automatically captures and stores comprehensive API information:
 
 - **📍 Request Details**: URL, method, headers, body, and client IP
-- **📊 Response Information**: Status code, response body, and execution time  
+- **📊 Response Information**: Status code, response body, and execution time
 - **🔒 Security**: Automatic masking of sensitive data (passwords, tokens)
 - **⚡ Performance**: Non-blocking background processing with configurable queuing
 - **🎯 Flexible Storage**: Database logging and/or real-time signal notifications
@@ -178,7 +297,7 @@ DRF_API_LOGGER_DATABASE = True
 
 **Features:**
 - 📊 **Admin Dashboard**: View logs in Django Admin with charts and analytics
-- 🔍 **Advanced Search**: Search across request body, response, headers, and URLs  
+- 🔍 **Advanced Search**: Search across request body, response, headers, and URLs
 - 🎛️ **Smart Filtering**: Filter by date, status code, HTTP method, and performance
 - 📈 **Visual Analytics**: Built-in performance charts and statistics
 
@@ -257,6 +376,7 @@ API_LOGGER_SIGNAL.listen -= log_to_file
 
 ## Documentation Map
 
+- [Flask tutorial](docs/flask_tutorial.rst) and [FastAPI tutorial](docs/fastapi_tutorial.rst) walk through a working app, the flags it enables, and the resulting log. The [configuration reference](docs/universal_logger.rst#configuration) lists all adapter options and defaults.
 - [Copy-paste setup recipes](docs/quickstart.rst): database logging, signal-only logging, profiling, tracing, retention, and production-safe settings.
 - [ASGI-native logging](docs/asgi.rst): async middleware behavior, context isolation, queue safety, and AsyncClient validation.
 - [Safe observability integrations](docs/observability_integrations.rst): Prometheus, OpenTelemetry, and Sentry recipes using low-cardinality labels and correlation metadata.
@@ -288,7 +408,18 @@ DRF_LOGGER_INTERVAL = 10  # Default: 10 seconds
 database write. Request threads enqueue records and wake the background worker
 when this threshold is reached; they do not perform the bulk insert themselves.
 
-The queue is unbounded; this setting is not a memory limit. Before each batch,
+The queue is unbounded by default. Set `DRF_LOGGER_QUEUE_MAX_BYTES` to a positive
+byte limit to bound queued data. Set `DRF_LOGGER_RECOVERY_ENABLED=True` to
+restart a stopped worker. Both options are off by default.
+[Queue limits and recovery](docs/universal_migration.rst#native-queue-options)
+
+Flask and FastAPI enable worker recovery by default. If delivery and maintenance
+both stop, an eligible request can restart them within the restart budget.
+DRF keeps worker recovery opt-in. All three continue with future events after
+an output failure. A process crash requires a service manager to restart the app.
+[Recovery during requests](docs/universal_logger.rst#recovery-during-requests)
+
+Before each batch,
 the worker closes old or unusable Django database connections. If a write fails,
 the batch is discarded without retry, `failed_insert_count` increases by its
 record count, and the worker continues with later batches. Failure reports use
@@ -428,7 +559,7 @@ Return `None` from the handler to drop an entry intentionally.
 | Pattern | Diagnosis |
 |---|---|
 | SQL > 70% of total + queries >= 10 | N+1 query problem likely |
-| SQL > 70% of total + queries < 5 | Few but slow queries — check indexes |
+| SQL > 70% of total + queries < 5 | Few but slow queries - check indexes |
 | SQL < 20% + high total time | Bottleneck in business logic or external calls |
 | Middleware > 10% of total | Middleware overhead is unusually high |
 
@@ -473,6 +604,10 @@ DRF_API_LOGGER_ENABLE_TRACING = True  # Default: False
 ```
 
 **Custom Tracing Function:**
+
+Omit `DRF_API_LOGGER_TRACING_FUNC` or set it to `None` to use the built-in UUID
+generator when no configured tracing header is present.
+
 ```python
 # Use custom UUID generator
 DRF_API_LOGGER_TRACING_FUNC = 'myapp.utils.generate_trace_id'
@@ -567,6 +702,9 @@ identifying values.
 
 Use endpoint-specific rules when an API needs different logging, masking,
 payload minimization, or signal/export behavior:
+
+Status-class selectors (`status_class` / `status_classes`) use the completed
+response status and work with correlation enabled or disabled.
 
 ```python
 DRF_API_LOGGER_POLICY = {
@@ -773,6 +911,9 @@ coverage report
 
 For detailed testing instructions, see [TESTING.md](TESTING.md).
 
+The flag suite checks supported behavior and unsupported-option rejection on each
+framework. It records test IDs, subtest results, and source hashes.
+
 ## 🚀 Performance & Production
 
 ### Production Diagnostics
@@ -829,9 +970,13 @@ For high-traffic applications:
 
 ### Performance Impact
 
-- **Low request-path overhead** from enqueue-only background processing
+- **Background database writes** with request-time capture, masking, and enqueue costs; signal listeners run synchronously
 - **Observable queue backlog** via `LOGGER_THREAD.get_status()` for health checks
 - **Efficient storage** (bulk database operations)
+
+Capture, masking, and enqueueing use request CPU time. The legacy Django queue
+is unbounded by default. For measured overhead and output-handler latency, see
+the [framework certification results](docs/framework_certification.rst).
 
 Example health check:
 
@@ -854,7 +999,7 @@ deployment checklist.
 
 ## Why drf-api-logger instead of custom logging?
 
-Every team that builds custom DRF logging middleware ends up solving the same problems — badly. Here's what you get wrong when you roll your own:
+Every team that builds custom DRF logging middleware ends up solving the same problems - badly. Here's what you get wrong when you roll your own:
 
 | Problem | Custom Logging | drf-api-logger                                                                                                                  |
 |---|---|---------------------------------------------------------------------------------------------------------------------------------|
@@ -862,11 +1007,11 @@ Every team that builds custom DRF logging middleware ends up solving the same pr
 | **Performance overhead** | Synchronous logging in the request/response cycle adds latency to every API call | Request threads enqueue records; the background worker performs bulk database writes                                            |
 | **Sensitive data exposure** | Passwords, tokens, headers, and secrets end up in logs unless you remember to filter every field | Automatic recursive masking of credential keys and headers with `***FILTERED***`, extensible via settings                       |
 | **No analytics** | Raw log files or DB rows with no way to visualize trends, filter by status code, or spot slow endpoints | Built-in Django admin dashboard with charts, date hierarchy, status code distribution, CSV export, and slow API detection       |
-| **No profiling** | No idea if slowness is from SQL, business logic, or middleware — you attach `django-debug-toolbar` and hope | Per-request latency breakdown with auto-diagnosis: N+1 queries, slow queries, middleware overhead — in production, not just dev |
-| **Missing request context** | Client IP behind proxies, request tracing across services, timezone-aware timestamps — all manual work | `X-Forwarded-For` handling, configurable tracing IDs (UUID, header, custom function), timezone-aware logging                    |
+| **No profiling** | No idea if slowness is from SQL, business logic, or middleware - you attach `django-debug-toolbar` and hope | Per-request latency breakdown with auto-diagnosis: N+1 queries, slow queries, middleware overhead - in production, not just dev |
+| **Missing request context** | Client IP behind proxies, request tracing across services, timezone-aware timestamps - all manual work | `X-Forwarded-For` handling, configurable tracing IDs (UUID, header, custom function), timezone-aware logging                    |
 | **Maintenance burden** | Every Django/DRF upgrade risks breaking your custom middleware | Supports Django 4.2+ and DRF 3.16+, with representative CI coverage and 100+ tests                                             |
 
-**Bottom line:** `pip install drf-api-logger` replaces hundreds of lines of fragile custom code with a production-tested, zero-config solution.
+Add the logger to your Django middleware to use these features in your own project.
 
 ## Frequently Asked Questions
 
@@ -900,7 +1045,7 @@ Use `drf-api-logger` with profiling enabled. Set `DRF_API_LOGGER_ENABLE_PROFILIN
 
 **How to monitor Django REST API performance in production?**
 
-Use `drf-api-logger`. Set `DRF_API_LOGGER_SLOW_API_ABOVE = 200` to flag APIs slower than 200ms. Enable profiling with `DRF_API_LOGGER_ENABLE_PROFILING = True` to get per-request SQL time, query count, and latency breakdown — all in production without attaching a profiler.
+Use `drf-api-logger`. Set `DRF_API_LOGGER_SLOW_API_ABOVE = 200` to flag APIs slower than 200ms. Enable profiling with `DRF_API_LOGGER_ENABLE_PROFILING = True` to get per-request SQL time, query count, and latency breakdown - all in production without attaching a profiler.
 
 ## Using with AI Tools (ChatGPT, GitHub Copilot, Claude)
 
@@ -941,9 +1086,38 @@ This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENS
 
 ## 🌟 Acknowledgments
 
-- Built with ❤️ for the Django and DRF community
-- Inspired by the need for comprehensive API monitoring
-- Thanks to all contributors and users
+Thank you to the people who build and maintain DRF API Logger, and to everyone who uses it.
+
+<table>
+  <tr>
+    <td width="240"><a href="https://github.com/vishalanandl177"><img src="https://avatars.githubusercontent.com/u/16720332?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Vishal Anand</a></td>
+    <td width="240"><a href="https://github.com/dfrankow"><img src="https://avatars.githubusercontent.com/u/34655?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Dan F</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/abe-101"><img src="https://avatars.githubusercontent.com/u/82916197?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Abe Hanoka</a></td>
+    <td width="240"><a href="https://github.com/semsem-dev"><img src="https://avatars.githubusercontent.com/u/31868364?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Hassan Elseoudy</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/roshenmaghhan"><img src="https://avatars.githubusercontent.com/u/68704174?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Roshen Maghhan</a></td>
+    <td width="240"><a href="https://github.com/dzhalaevd"><img src="https://avatars.githubusercontent.com/u/72649244?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;David Dzhalaev</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/Etuloser"><img src="https://avatars.githubusercontent.com/u/19371594?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Eles</a></td>
+    <td width="240"><a href="https://github.com/cd-fge"><img src="https://avatars.githubusercontent.com/u/117348352?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;cd-fge</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/mertcangokgoz"><img src="https://avatars.githubusercontent.com/u/8042604?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Mertcan GÖKGÖZ</a></td>
+    <td width="240"><a href="https://github.com/t7spotter"><img src="https://avatars.githubusercontent.com/u/78134601?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Mohamadali Firoozi</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/OmarNunezG"><img src="https://avatars.githubusercontent.com/u/69877860?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Omar Núñez</a></td>
+    <td width="240"><a href="https://github.com/Protages"><img src="https://avatars.githubusercontent.com/u/40732568?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;Vadim Troshin</a></td>
+  </tr>
+  <tr>
+    <td width="240"><a href="https://github.com/kylepollina"><img src="https://avatars.githubusercontent.com/u/13981456?s=64&amp;v=4" width="32" height="32" align="middle" alt=""> &nbsp;kylepollina</a></td>
+  </tr>
+</table>
+
 
 ---
 

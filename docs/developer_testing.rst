@@ -76,6 +76,7 @@ The CI workflow tests representative supported combinations:
 - Python 3.11, Django 4.2, DRF 3.16
 - Python 3.12, Django 5.2, DRF 3.16
 - Python 3.13, Django 6.0, DRF 3.17
+- Python 3.13, Django 6.1, DRF 3.18
 
 This matrix is representative coverage, not the complete Django 4.2+ support
 list.
@@ -160,6 +161,54 @@ Queue health:
 
 Review Gates
 ------------
+
+The repository's ``scripts/benchmark_frameworks.py`` runs real HTTP workloads
+against Django/DRF, Flask, and FastAPI, including healthy, slow, failed, and
+blocked outputs. :doc:`framework_certification` summarizes the measured results.
+``scripts/report_profile_costs.py`` joins the flag matrix to its measured option
+profiles and writes CSVs to the directory selected with ``--output``.
+
+Use ``scripts/benchmark_native_migration.py`` for the separate identical-settings
+comparison against an explicitly recorded Git revision. Its default signal
+comparison covers WSGI and ASGI; ``--mode database --workloads json1k`` measures
+real SQLite storage separately. Each accepted latency scenario requires five
+paired 100,000-request repetitions. Moderate-load comparisons include
+scheduled request waiting in p95/p99. For Flask and FastAPI, peak throughput,
+latency and event-loop delay are descriptive measurements.
+
+``scripts/profile_capture_resources.py`` freezes a standard-library calibration
+before measuring the shared capture core against fixed CPU/allocation formulas.
+``scripts/profile_flag_costs.py`` measures one active configuration per supported
+top-level flag, with separate native WSGI and ASGI runs. These whole-server
+profiles are diagnostic and do not certify every combination's timing.
+``scripts/profile_callback_isolation.py`` measures CPU-bound and GIL-holding
+callbacks; bounded thread delivery does not guarantee their scheduling isolation.
+See ``TESTING.md`` for commands and scope restrictions.
+
+For universal development, use ``tox -e universal-min,universal-current,universal-core``
+and the commands in ``TESTING.md``. The Django and adapter environments install
+the same package. The standalone environment exercises a native Django project
+with its bundled adapters. Universal fork tests
+run on Linux CI; Windows skips do not prove fork support. The flag inventories
+detect missing contracts but do not certify all behavioral combinations.
+
+``scripts/verify_flags.py`` emits exact test and subtest outcomes with runtime,
+dependency and source/test/contract hashes. ``scripts/report_flags.py`` joins them
+to the native, universal and integration manifests and exits nonzero for
+incomplete local contracts. The interaction manifest freezes each covering-array
+case and selected values. ``--require-platforms`` also requires all nine
+installed-package environments on both Windows and Linux. ``--performance`` attaches source-checked
+reference measurements without treating functional passes as performance passes.
+See ``TESTING.md`` for commands. The flag report distinguishes supported behavior
+from explicit rejection on each framework.
+
+``scripts/certify_protocols.py`` runs disposable real servers and checks file
+transfer, SSE, disconnects, error responses, masking and orderly shutdown on both
+OSes, plus Linux forked workers and FastAPI background failure.
+
+Real Prometheus export tests require the optional ``prometheus-client`` development
+dependency. A test for a missing optional dependency must simulate absence and must
+not depend on whether another test imported the installed module.
 
 Before a pull request is ready:
 

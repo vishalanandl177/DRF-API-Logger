@@ -22,7 +22,7 @@ def _prettify_json_field(value):
     limit is applied here so even large bodies are prettified in full.
     """
     if value is None or value == '':
-        return mark_safe('<div class="apilogs-empty">— empty —</div>')
+        return mark_safe('<div class="apilogs-empty">- empty -</div>')
 
     text = value if isinstance(value, str) else str(value)
     stripped = text.strip()

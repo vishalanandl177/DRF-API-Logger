@@ -8,7 +8,8 @@ aligned with the code being shipped.
 Version and Compatibility
 -------------------------
 
-* Update the version in ``setup.py`` before publishing a new distribution.
+* Set the version in ``setup.py``. Verify that the ``drf-api-logger`` wheel
+  and source distribution contain both ``drf_api_logger`` and ``api_logger``.
 * Confirm ``python_requires``, Django requirements, DRF requirements, Trove
   classifiers, the README, and the documentation all describe the same
   supported versions.
@@ -33,6 +34,12 @@ Documentation and Links
 Safety and Operations
 ---------------------
 
+For Flask and FastAPI, check HTTP response integrity, masking, bounded
+memory, healthy delivery and recovery under slow or failed output. Publish the
+observed throughput, latency and event-loop delay in :doc:`framework_certification`.
+Django retains its native migration comparison, synchronous callbacks and
+default unbounded database queue.
+
 * Review masking defaults, example payloads, body limits, retention commands,
   and endpoint policies for safe production guidance.
 * Keep performance claims bounded: capture, masking, serialization, and queue
@@ -44,11 +51,20 @@ Safety and Operations
 Build and Publish
 -----------------
 
+Test the release wheel on DRF, Flask and FastAPI. Publish that wheel and its
+source distribution to PyPI and attach the same files to the GitHub Release.
+
+If PyPI succeeds and creating the GitHub Release is interrupted, recover the
+original run's artifact with ``gh run download RUN_ID -n package-dist``.
+Verify the run commit and the file hashes against PyPI. Create a missing release at that commit.
+For an existing release, verify its tag and asset digests, then upload only
+the missing original files with ``gh release upload TAG FILE``.
+
 .. code-block:: bash
 
    python test_runner_simple.py
    python -m django test tests --settings=tests.test_settings --verbosity=1
-   python -m build --sdist --wheel
+   python -m build
    python -m twine check dist/*
 
 * Inspect the wheel and source distribution before upload.

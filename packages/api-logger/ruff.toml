@@ -1,0 +1,4 @@
+target-version = "py310"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "BLE", "S110", "SIM102", "RUF022", "RUF059"]

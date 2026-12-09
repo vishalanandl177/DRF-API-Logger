@@ -8,6 +8,7 @@ from django.test import TestCase, RequestFactory
 from django.http import HttpResponse
 from django.contrib.auth.models import AnonymousUser
 from django.conf import settings
+from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.test.utils import override_settings
 
 from drf_api_logger.middleware.api_logger_middleware import APILoggerMiddleware
@@ -19,6 +20,41 @@ def middleware_exploding_policy(context):
 
 class TestAPILoggerMiddleware(TestCase):
     """Test cases for the API Logger Middleware"""
+
+    @override_settings(DRF_API_LOGGER_SIGNAL=True)
+    def test_django_security_rejections_still_propagate(self):
+        middleware = APILoggerMiddleware(get_response=self.get_response)
+        for name in ('get_headers', 'mask_sensitive_data'):
+            for error in (PermissionDenied, SuspiciousOperation):
+                with self.subTest(name=name, error=error), patch(
+                    'drf_api_logger.middleware.api_logger_middleware.' + name, side_effect=error
+                ), self.assertRaises(error):
+                    middleware(self.factory.get('/api/test/'))
+
+    @override_settings(DRF_API_LOGGER_SIGNAL=True)
+    def test_observation_and_masking_failures_preserve_view_and_next_event(self):
+        view = Mock(side_effect=self.get_response)
+        middleware = APILoggerMiddleware(get_response=view)
+        module = 'drf_api_logger.middleware.api_logger_middleware'
+        with patch(module + '.API_LOGGER_SIGNAL.listen') as listener:
+            for name in ('get_headers', 'mask_sensitive_data'):
+                with self.subTest(name=name), patch(module + '.' + name, side_effect=ValueError):
+                    self.assertEqual(middleware(self.factory.get('/api/test/')).status_code, 200)
+                    listener.assert_not_called()
+            middleware(self.factory.get('/api/test/'))
+            listener.assert_called_once()
+        self.assertEqual(view.call_count, 3)
+
+    @override_settings(DRF_API_LOGGER_SIGNAL=True, DRF_API_LOGGER_ENABLE_TRACING=True)
+    def test_failed_trace_generator_is_retried_on_the_next_request(self):
+        middleware = APILoggerMiddleware(get_response=self.get_response)
+        middleware.tracing_func_name = Mock(side_effect=[ValueError('private'), 'recovered'])
+        first = self.factory.get('/api/test/')
+        second = self.factory.get('/api/test/')
+        self.assertEqual(middleware(first).status_code, 200)
+        self.assertIsNone(getattr(first, 'tracing_id', None))
+        self.assertEqual(middleware(second).status_code, 200)
+        self.assertEqual(second.tracing_id, 'recovered')
 
     def setUp(self):
         """Set up test fixtures"""

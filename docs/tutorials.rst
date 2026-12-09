@@ -5,6 +5,18 @@ These examples are safe to adapt for blog posts, Stack Overflow answers,
 internal runbooks, and video tutorials. They avoid direct identities and real
 secrets.
 
+Flask and FastAPI
+-----------------
+
+Choose your framework to run a small app with body capture and masking enabled.
+Each tutorial includes a request you can send and the log fields to look for.
+
+.. toctree::
+   :maxdepth: 1
+
+   flask_tutorial
+   fastapi_tutorial
+
 Maintainer-Led Production Walkthrough
 --------------------------------------
 

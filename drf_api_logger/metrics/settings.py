@@ -1,3 +1,5 @@
+import math
+
 from django.conf import settings
 from django.utils.module_loading import import_string
 
@@ -135,56 +137,39 @@ def prometheus_endpoint_path():
 
 
 def histogram_buckets_seconds():
-    value = _setting(
-        "DRF_API_LOGGER_METRICS_HISTOGRAM_BUCKETS_SECONDS",
-        (
-            0.001,
-            0.0025,
-            0.005,
-            0.01,
-            0.025,
-            0.05,
-            0.1,
-            0.25,
-            0.5,
-            1,
-            2.5,
-            5,
-            10,
-        ),
+    defaults = (
+        0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10
     )
-    if not isinstance(value, (list, tuple)):
-        return None
-    buckets = []
-    for item in value:
-        if isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0:
-            buckets.append(float(item))
-    return tuple(buckets) or None
+    value = _setting("DRF_API_LOGGER_METRICS_HISTOGRAM_BUCKETS_SECONDS", defaults)
+    return validated_histogram_buckets(value) or defaults
 
 
 def histogram_buckets_bytes():
-    value = _setting(
-        "DRF_API_LOGGER_METRICS_SIZE_BUCKETS_BYTES",
-        (
-            100,
-            500,
-            1000,
-            5000,
-            10000,
-            50000,
-            100000,
-            500000,
-            1000000,
-            5000000,
-        ),
+    defaults = (
+        100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000, 5000000
     )
-    if not isinstance(value, (list, tuple)):
+    value = _setting("DRF_API_LOGGER_METRICS_SIZE_BUCKETS_BYTES", defaults)
+    return validated_histogram_buckets(value) or defaults
+
+
+def validated_histogram_buckets(value):
+    """Return strictly increasing positive float boundaries, or None if invalid."""
+    if not isinstance(value, (list, tuple)) or not value:
         return None
     buckets = []
+    previous = 0.0
     for item in value:
-        if isinstance(item, (int, float)) and not isinstance(item, bool) and item > 0:
-            buckets.append(float(item))
-    return tuple(buckets) or None
+        if type(item) not in (int, float):
+            return None
+        try:
+            boundary = float(item)
+        except OverflowError:
+            return None
+        if not math.isfinite(boundary) or boundary <= previous:
+            return None
+        buckets.append(boundary)
+        previous = boundary
+    return tuple(buckets)
 
 
 def slow_request_threshold_seconds():
@@ -214,7 +199,6 @@ def security_metrics_enabled():
     return (
         metrics_enabled()
         and _as_bool("DRF_API_LOGGER_SECURITY_METRICS_ENABLED", False)
-        and "security" in set(metrics_groups() + ("security",))
     )
 
 

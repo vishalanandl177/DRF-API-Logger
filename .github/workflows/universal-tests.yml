@@ -1,0 +1,77 @@
+name: Universal logger tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  universal:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        environment: [universal-min, universal-current, universal-core]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: |
+            3.10
+            3.13
+      - run: python -m pip install tox
+      - run: python -m tox --skip-missing-interpreters false -e ${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: universal-cases-${{ matrix.os }}-${{ matrix.environment }}
+          path: build/flag-results/*.json
+          if-no-files-found: error
+
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Verify the default DRF install and lazy framework imports
+        run: |
+          python -m venv /tmp/logger-core-check
+          /tmp/logger-core-check/bin/python -m pip install dist/drf_api_logger-*.whl
+          /tmp/logger-core-check/bin/python -I - <<'PY'
+          import re
+          import sys
+          from importlib.metadata import distribution
+          from importlib.util import find_spec
+          from api_logger import instrument
+
+          installed = distribution("drf-api-logger")
+          links = re.findall(r"\]\(([^)\s]+)\)", installed.metadata.get_payload())
+          assert all(url.startswith(("https://", "http://", "#")) for url in links)
+          for framework in ("flask", "fastapi"):
+              assert any(url.endswith(f"/{installed.version}/docs/{framework}_tutorial.rst") for url in links)
+          for name in ("django", "rest_framework", "bleach"):
+              assert find_spec(name) is not None, f"Default install is missing {name}"
+          assert find_spec("flask") is None and find_spec("fastapi") is None
+          for name in ("api_logger", "drf_api_logger"):
+              entry = next(path for path in installed.files if str(path) == f"{name}/__init__.py")
+              assert str(entry.locate()) == find_spec(name).origin
+          assert not any(name in sys.modules for name in ("django", "rest_framework", "flask", "fastapi", "starlette"))
+          PY
+      - name: Check installed wheel under overload
+        run: |
+          /tmp/logger-core-check/bin/python -m pip install psutil
+          /tmp/logger-core-check/bin/python -I scripts/stress_universal_memory.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-dist
+          path: dist/*
+          if-no-files-found: error

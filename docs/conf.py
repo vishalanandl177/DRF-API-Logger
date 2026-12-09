@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.abspath('..'))
 project = 'DRF API Logger'
 copyright = '2020, Vishal Anand'
 author = 'Vishal Anand'
-release = '1.4.1'
+release = '1.5.0'
 
 extensions = [
     'sphinx.ext.autodoc',
@@ -20,7 +20,7 @@ napoleon_use_ivar = True
 html_theme = 'sphinx_rtd_theme'
 
 html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "/")
-html_extra_path = ["../llms.txt"]
+html_extra_path = ["../llms.txt", "order_logging.py"]
 
 pygments_style = 'sphinx'
 

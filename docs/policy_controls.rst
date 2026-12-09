@@ -96,6 +96,12 @@ events that should remain local to database logging:
 When ``signal`` is ``False``, ``API_LOGGER_SIGNAL.listen`` is not called for the
 matching request.
 
+``status_class`` and ``status_classes`` match the completed response status
+(``2xx``, ``4xx``, and so on), independently of correlation enablement. A valid
+response status takes precedence over metadata captured before the response.
+When evaluating a policy without a response status, supplied correlation and
+low-cardinality metadata remain the fallback.
+
 Callable Policy
 ---------------
 

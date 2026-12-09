@@ -101,6 +101,22 @@ class TestSignalSystem(TestCase):
         # Working listener should still receive data
         self.assertEqual(len(self.signal_data), 1)
 
+    def test_listener_and_diagnostic_failure_do_not_skip_later_listeners(self):
+        failing = Mock(side_effect=[ValueError("private listener data"), ValueError("private"), None])
+        API_LOGGER_SIGNAL.listen += failing
+        API_LOGGER_SIGNAL.listen += self.signal_listener
+        with self.assertLogs("drf_api_logger.events", level="ERROR") as logs:
+            API_LOGGER_SIGNAL.listen(test=0)
+        self.assertIn("ValueError", logs.output[0])
+        self.assertNotIn("private", logs.output[0])
+        with patch("builtins.print", side_effect=OSError("output unavailable")), patch(
+            "logging.Logger.error", side_effect=OSError("output unavailable")
+        ):
+            API_LOGGER_SIGNAL.listen(test=1)
+            API_LOGGER_SIGNAL.listen(test=2)
+        self.assertEqual(self.signal_data, [{"test": 0}, {"test": 1}, {"test": 2}])
+        self.assertEqual(failing.call_count, 3)
+
 
 @override_settings(DRF_API_LOGGER_DATABASE=True)
 class TestBackgroundThread(TestCase):

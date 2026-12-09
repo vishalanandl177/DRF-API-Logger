@@ -1,0 +1,92 @@
+name: Flag contract execution evidence
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        environment:
+          - py310-django42-drf316
+          - py311-django42-drf316
+          - py312-django52-drf316
+          - py313-django60-drf317
+          - py313-django61-drf318
+          - universal-min
+          - universal-current
+          - universal-core
+          - standalone-native
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Preserve source bytes for cross-platform evidence hashes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.13
+      - run: python -m pip install tox
+      - name: Require interpreter and record every case
+        run: python -m tox --skip-missing-interpreters false -e ${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flag-cases-${{ matrix.os }}-${{ matrix.environment }}
+          path: build/flag-results/*.json
+          if-no-files-found: error
+
+  protocols:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install . flask fastapi uvicorn psutil
+      - run: python scripts/certify_protocols.py --output build/protocols.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protocol-results-${{ matrix.os }}
+          path: build/protocols.json
+          if-no-files-found: error
+
+  aggregate:
+    needs: [contracts, protocols]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: flag-cases-*
+          path: build/downloaded-flag-results
+      - name: Require complete behavioral and installed-package platform evidence
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          subprocess.run([sys.executable, 'scripts/report_flags.py', *map(str, Path('build/downloaded-flag-results').rglob('*.json')), '--require-platforms', '--output', 'build/flag-matrix'], check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-flag-evidence
+          path: build/flag-matrix

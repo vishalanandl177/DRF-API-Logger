@@ -275,8 +275,7 @@ class TestAdmin(TestCase):
 
         for empty in ('', None):
             rendered = str(_prettify_json_field(empty))
-            self.assertIn('apilogs-empty', rendered)
-            self.assertNotIn('apilogs-json', rendered)
+            self.assertHTMLEqual(rendered, '<div class="apilogs-empty">- empty -</div>')
 
     def test_admin_prettify_truncation_marker(self):
         """Truncation markers keep a badge and are not mangled as JSON"""

@@ -21,6 +21,21 @@ def async_test_trace_id():
 
 
 class AsyncAPILoggerMiddlewareTests(SimpleTestCase):
+    @override_settings(DRF_API_LOGGER_SIGNAL=True, DRF_API_LOGGER_ENABLE_CORRELATION=True,
+                       DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT=True)
+    async def test_view_cancellation_restores_context_without_replacing_cancellation(self):
+        cancelled = asyncio.CancelledError()
+
+        async def view(request):
+            self.assertTrue(get_correlation_context())
+            raise cancelled
+
+        middleware = APILoggerMiddleware(view)
+        with self.assertRaises(asyncio.CancelledError) as caught:
+            await middleware(self.factory.get('/api/test/', headers={'X-Request-ID': 'cancelled'}))
+        self.assertIs(caught.exception, cancelled)
+        self.assertFalse(get_correlation_context())
+
     def setUp(self):
         self.factory = AsyncRequestFactory()
 

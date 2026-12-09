@@ -153,6 +153,30 @@ class MiddlewareCredentialTests(TestCase):
 
 
 class WorkerRecoveryTests(SimpleTestCase):
+    @patch('drf_api_logger.insert_log_into_database.APILogsModel.objects.using')
+    def test_interrupted_write_releases_budget_and_counts_uncertain_batch(self, using):
+        with override_settings(DRF_LOGGER_QUEUE_MAX_BYTES=65536, DRF_LOGGER_QUEUE_MAX_SIZE=1):
+            worker = InsertLogIntoDatabase()
+        using.return_value.bulk_create.side_effect = [SystemExit(), None]
+        for url in ('/interrupted', '/later'):
+            worker.put_log_data({'api': url})
+        with self.assertRaises(SystemExit):
+            worker._start_bulk_insertion()
+        worker._start_bulk_insertion()
+        self.assertEqual(worker.get_status()['failed_insert_count'], 1)
+        self.assertEqual(worker.get_status()['inserted_count'], 1)
+        self.assertEqual(worker.get_status()['queue_bytes'], 0)
+        self.assertEqual(using.return_value.bulk_create.call_count, 2)
+
+    def test_custom_handler_failure_is_counted_and_next_record_is_admitted(self):
+        worker = InsertLogIntoDatabase()
+        worker.custom_handler = Mock(side_effect=[ValueError('private'), {'api': '/ok'}])
+        with self.assertRaises(ValueError):  # Direct caller retains its existing exception.
+            worker.put_log_data({'api': '/first'})
+        worker.put_log_data({'api': '/ok'})
+        self.assertEqual(worker.get_status()['dropped_count'], 1)
+        self.assertEqual(worker.get_status()['queue_backlog'], 1)
+
     def setUp(self):
         # These tests own their workers and never replace process signal handlers.
         self.signal_patch = patch('drf_api_logger.insert_log_into_database.signal.signal')
