@@ -51,7 +51,7 @@ setuptools.setup(
     project_urls={
         "Documentation": "https://drf-api-logger.readthedocs.io/en/latest/",
         "Maintainer Tutorial": "https://coderssecret.com/blog/drf-api-logger-django-rest-framework",
-        "Operations Guide": "https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/operations.rst",
+        "Operations Guide": "https://drf-api-logger.readthedocs.io/en/latest/operations.html",
         "AI Guidance": "https://github.com/vishalanandl177/DRF-API-Logger/blob/main/llms.txt",
         "Source": "https://github.com/vishalanandl177/DRF-API-Logger",
         "Issue Tracker": "https://github.com/vishalanandl177/DRF-API-Logger/issues",

@@ -57,7 +57,7 @@ jobs:
           links = re.findall(r"\]\(([^)\s]+)\)", installed.metadata.get_payload())
           assert all(url.startswith(("https://", "http://", "#")) for url in links)
           for framework in ("flask", "fastapi"):
-              assert any(url.endswith(f"/{installed.version}/docs/{framework}_tutorial.rst") for url in links)
+              assert f"https://drf-api-logger.readthedocs.io/en/latest/{framework}_tutorial.html" in links
           for name in ("django", "rest_framework", "bleach"):
               assert find_spec(name) is not None, f"Default install is missing {name}"
           assert find_spec("flask") is None and find_spec("fastapi") is None

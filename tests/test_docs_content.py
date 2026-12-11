@@ -67,6 +67,22 @@ class DocumentationContentTests(unittest.TestCase):
                 section = readme.split(heading + "\n", 1)[1].split("\n#", 1)[0]
                 self.assertIn(setup, section)
 
+    def test_docs_have_unique_search_descriptions(self):
+        descriptions = set()
+        for page in (ROOT / "docs").glob("*.rst"):
+            with self.subTest(page=page.name):
+                matches = re.findall(r"^   :description: (.+)$", page.read_text(encoding="utf-8"), re.M)
+                self.assertEqual(len(matches), 1)
+                self.assertNotIn(matches[0], descriptions)
+                descriptions.add(matches[0])
+
+    def test_django_security_settings_are_discoverable(self):
+        reference = read_text("docs/django_reference.rst")
+        for option in ("DRF_API_LOGGER_TRUSTED_PROXIES", "DRF_API_LOGGER_STRUCTURED_ONLY", "ROUTE_TEMPLATE"):
+            self.assertIn(option, reference)
+        for page in ("README.md", "docs/index.rst"):
+            self.assertIn("img.shields.io/pypi/v/drf-api-logger.svg", read_text(page))
+
     def test_sphinx_index_links_new_adoption_docs(self):
         index = read_text("docs/index.rst")
 
@@ -259,7 +275,7 @@ class DocumentationContentTests(unittest.TestCase):
         readme = ROOT.joinpath("README.md").read_text(encoding="utf-8")
         llms = ROOT.joinpath("llms.txt").read_text(encoding="utf-8")
 
-        self.assertIn("docs/observability_integrations.rst", readme)
+        self.assertIn("https://drf-api-logger.readthedocs.io/en/latest/observability_integrations.html", readme)
         for content in (guide, llms):
             self.assertIn("Prometheus", content)
             self.assertIn("OpenTelemetry", content)
@@ -280,7 +296,7 @@ class DocumentationContentTests(unittest.TestCase):
         readme = read_text("README.md")
         llms = read_text("llms.txt")
 
-        self.assertIn("docs/policy_controls.rst", readme)
+        self.assertIn("https://drf-api-logger.readthedocs.io/en/latest/policy_controls.html", readme)
         for content in (guide, llms):
             self.assertIn("DRF_API_LOGGER_POLICY", content)
             self.assertIn("log", content)
@@ -294,12 +310,12 @@ class DocumentationContentTests(unittest.TestCase):
 
     def test_doctor_command_is_documented(self):
         operations = read_text("docs/operations.rst")
-        index = read_text("docs/index.rst")
+        reference = read_text("docs/django_reference.rst")
         readme = read_text("README.md")
         testing = read_text("TESTING.md")
         developer_testing = read_text("docs/developer_testing.rst")
 
-        for content in (operations, index, readme, testing, developer_testing):
+        for content in (operations, reference, readme, testing, developer_testing):
             self.assertIn("drf_api_logger_doctor", content)
             self.assertIn("--fail-level", content)
 
@@ -345,14 +361,14 @@ class DocumentationContentTests(unittest.TestCase):
 
     def test_admin_chart_lazy_loading_is_documented(self):
         readme = read_text("README.md")
-        index = read_text("docs/index.rst")
+        reference = read_text("docs/django_reference.rst")
 
         self.assertIn("screenshots/01-admin-dashboard.png", readme)
-        self.assertIn("collapsed by default", index)
-        self.assertIn("loaded on demand", index)
-        self.assertIn("Each graph", index)
-        self.assertIn("fetches its backend data only when opened", index)
-        self.assertIn("30 seconds", index)
+        self.assertIn("collapsed by default", reference)
+        self.assertIn("loaded on demand", reference)
+        self.assertIn("Each graph", reference)
+        self.assertIn("fetches its backend data only when opened", reference)
+        self.assertIn("30 seconds", reference)
 
 
 if __name__ == "__main__":

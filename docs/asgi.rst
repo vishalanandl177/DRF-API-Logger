@@ -1,5 +1,10 @@
-ASGI-Native Logging
-===================
+.. _asgi-native-logging:
+
+Django request logging under ASGI
+=================================
+
+.. meta::
+   :description: Configure Django API logging under ASGI and check async middleware, request context isolation and queue behavior with Django AsyncClient.
 
 This page describes the native Django middleware. The separate Flask/FastAPI
 logger and generic ASGI adapter are documented in :doc:`universal_logger`.

@@ -1,6 +1,9 @@
 Security Signals
 ================
 
+.. meta::
+   :description: Configure detect-only security metrics for Django APIs, review bounded inspection rules and interpret suspicious activity counts and false positives.
+
 DRF API Logger can emit optional, detect-only security metrics for suspicious
 API activity. Security signals are disabled by default and do not block
 requests.

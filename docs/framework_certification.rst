@@ -1,6 +1,9 @@
 DRF, Flask and FastAPI certification
 ====================================
 
+.. meta::
+   :description: Review versioned DRF, Flask and FastAPI compatibility results, unsupported options and measured throughput and latency for API request logging.
+
 DRF, Flask and FastAPI share the ``drf-api-logger`` distribution from 1.5.0.
 On December 9, 2026, all 666 framework and flag checks passed on both Windows
 and Linux. For Flask and FastAPI, throughput, HTTP latency and event-loop delay
@@ -11,8 +14,8 @@ recovery from output failures. Native Django retains its compatibility checks.
 Flag behavior
 -------------
 
-Each of the 222 settings, nested options, enum values and integration entries
-has a test on each framework. DRF uses its native Django settings. Flask and
+The 1.5.0 certification tested each of the 222 settings, nested options, enum
+values and integration entries on all three frameworks. DRF uses its native Django settings. Flask and
 FastAPI use the core's ``LoggerConfig``. An unsupported option must be rejected.
 
 =====================  =================  ============================

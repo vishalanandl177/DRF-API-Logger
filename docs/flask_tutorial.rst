@@ -1,6 +1,9 @@
 Log your first Flask request
 ============================
 
+.. meta::
+   :description: Add JSON request logging to a Flask order endpoint, capture its response and verify that the pickup code is masked in terminal output.
+
 Build a small Flask app that accepts an order, returns a receipt and writes a
 JSON log to the server terminal. The log will show the item ordered and mask
 the pickup code.

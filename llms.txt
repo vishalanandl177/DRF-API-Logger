@@ -189,9 +189,9 @@ Anti-patterns:
 
 Useful docs:
 - README: https://github.com/vishalanandl177/DRF-API-Logger#readme
-- Safe observability integrations: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/observability_integrations.rst
-- Metrics: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/metrics.rst
-- Security signals: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/security_signals.rst
-- Operations guide: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/operations.rst
-- Compliance guide: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/compliance.rst
-- Developer testing guide: https://github.com/vishalanandl177/DRF-API-Logger/blob/main/docs/developer_testing.rst
+- Safe observability integrations: https://drf-api-logger.readthedocs.io/en/latest/observability_integrations.html
+- Metrics: https://drf-api-logger.readthedocs.io/en/latest/metrics.html
+- Security signals: https://drf-api-logger.readthedocs.io/en/latest/security_signals.html
+- Operations guide: https://drf-api-logger.readthedocs.io/en/latest/operations.html
+- Compliance guide: https://drf-api-logger.readthedocs.io/en/latest/compliance.html
+- Developer testing guide: https://drf-api-logger.readthedocs.io/en/latest/developer_testing.html

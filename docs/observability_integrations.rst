@@ -1,6 +1,9 @@
 Safe Observability Integrations
 ===============================
 
+.. meta::
+   :description: Export Django request metrics to Prometheus, add attributes to OpenTelemetry spans and attach request correlation context to Sentry errors.
+
 These are native Django integrations. The separate :doc:`universal_logger`
 supports JSON output and explicit worker-side callbacks. It does not
 implicitly provide Django SQL profiling, admin, Prometheus or security signals

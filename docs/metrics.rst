@@ -1,5 +1,10 @@
-Metrics
-=============
+.. _metrics:
+
+Monitor Django API latency and logger health with Prometheus
+============================================================
+
+.. meta::
+   :description: Enable Prometheus metrics for Django API latency, queue health and logger overhead. Configure a scrape endpoint and choose low-cardinality labels.
 
 DRF API Logger can expose optional first-party metrics for logger health,
 background pipeline behavior, API request timing, and security-signal counts.
