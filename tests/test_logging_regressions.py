@@ -4,6 +4,7 @@ import atexit
 import json
 import signal
 import threading
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from django.db import DatabaseError, IntegrityError, OperationalError
@@ -24,7 +25,7 @@ def transform_log(data):
 class CredentialMaskingTests(SimpleTestCase):
     def test_compound_credentials_and_nested_values(self):
         keys = (
-            'access_token', 'refresh_token', 'id_token', 'auth_token',
+            'accessToken', 'clientSecret', 'tenantAPIKey', 'access_token', 'refresh_token', 'id_token', 'auth_token',
             'user_password', 'X-Auth-Token', 'CLIENT-SECRET', ' tenant_api_key ',
         )
         data = {'nested': [{key: 'credential-canary' for key in keys}]}
@@ -74,13 +75,23 @@ class CredentialMaskingTests(SimpleTestCase):
 
 @override_settings(DRF_API_LOGGER_DATABASE=True, DRF_API_LOGGER_SIGNAL=True)
 class MiddlewareCredentialTests(TestCase):
+    def test_missing_route_and_failed_policy_hide_path_values(self):
+        middleware = APILoggerMiddleware(lambda request: JsonResponse({}))
+        request = RequestFactory().get('/reset/path-canary/?code=query-canary')
+        for match, expected in ((None, '/[unresolved]'), (SimpleNamespace(route='reset/<code>/'), '/reset/<code>/')):
+            with self.subTest(route=expected):
+                self.assertEqual(middleware._policy_api(SimpleNamespace(policy_error=True), request, match), expected)
+                api = middleware._policy_api(SimpleNamespace(policy_error=False), request, match)
+                self.assertNotIn('path-canary', api)
+                self.assertIn(expected, api)
+
     @patch('drf_api_logger.middleware.api_logger_middleware.resolve')
     @patch('drf_api_logger.apps.LOGGER_THREAD')
     def test_credentials_are_masked_before_signal_and_persistence(self, queue, resolve):
         resolve.return_value.namespace = None
         resolve.return_value.app_name = None
         resolve.return_value.url_name = 'credential_probe'
-        resolve.return_value.route = 'api/probe/'
+        resolve.return_value.route = 'api/probe/<str:code>/'
         events = []
 
         def listener(**data):
@@ -104,8 +115,8 @@ class MiddlewareCredentialTests(TestCase):
                 ]},
             ):
                 request = RequestFactory().post(
-                    '/api/probe/?access_%74oken=url-canary&state=visible',
-                    data=json.dumps({'nested': [{'refresh_token': 'body-canary'}],
+                    '/api/probe/path-canary/?access_%74oken=url-canary&state=visible',
+                    data=json.dumps({'nested': [{'refreshToken': 'body-canary'}],
                                      'tenant_account_id': 'policy-canary'}),
                     content_type='application/json',
                     HTTP_X_AUTH_TOKEN='header-canary',

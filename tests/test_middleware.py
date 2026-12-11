@@ -549,6 +549,7 @@ class TestAPILoggerMiddleware(TestCase):
     @patch('drf_api_logger.middleware.api_logger_middleware.resolve')
     def test_path_type_raw_uri_logs_with_request_raw_uri(self, mock_resolve):
         """Test RAW_URI uses the sync request raw URI method when available."""
+        mock_resolve.return_value.route = 'api/test/'
         mock_resolve.return_value.namespace = None
         mock_resolve.return_value.url_name = 'test'
 

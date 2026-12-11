@@ -205,7 +205,7 @@ class AdapterContracts(unittest.TestCase):
                 },
             )
             f.request(
-                body=json_body({"private_field": "fixture-only"}),
+                body=json_body({"private_field": "fixture-only", "accessToken": "body-canary"}),
                 path="/echo/1?private_field=fixture-only",
                 headers={"Private-Field": "fixture-only"},
             )
@@ -214,6 +214,7 @@ class AdapterContracts(unittest.TestCase):
                 event["request_body"]["private_field"],
                 "***FILTERED***" if keys else "fixture-only",
             )
+            self.assertNotIn("body-canary", json.dumps(event))
             if keys:
                 self.assertNotIn("fixture-only", json.dumps(event))
 

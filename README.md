@@ -607,6 +607,14 @@ DRF_API_LOGGER_PATH_TYPE = 'ABSOLUTE'  # Options: ABSOLUTE, FULL_PATH, RAW_URI
 | `FULL_PATH` | `/api/v1/?page=123` |
 | `RAW_URI` | `http://127.0.0.1:8000/api/v1/?page=123` (bypasses host validation) |
 
+Django logs the resolved route template for every path type. Parameter values
+are omitted, and unresolved paths appear as `/[unresolved]`. Query fields still
+use key-based masking. For all three frameworks, credential names such as
+`accessToken` follow the same masking rules as `access_token`. Add your own
+sensitive field names for application-specific credentials. Flask and FastAPI
+reject correlation header names that match built-in, configured, or policy mask
+keys at setup time.
+
 ### Request Tracing
 
 **Enable Request Tracing:**

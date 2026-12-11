@@ -9,6 +9,18 @@ from api_logger import LoggerConfig, instrument
 
 
 class ConfigBoundaries(unittest.TestCase):
+    def test_sensitive_headers_cannot_supply_correlation_ids(self):
+        for option in ("request_id_headers", "trace_id_headers"):
+            for header in ("Authorization", "xApiKey", "X-Tenant-Credential"):
+                with self.subTest(option=option, header=header), self.assertRaises(ValueError):
+                    LoggerConfig(sensitive_keys=("tenant_credential",), **{option: (header,)})
+
+    def test_route_mask_cannot_be_a_trace_id_source(self):
+        with self.assertRaises(ValueError):
+            LoggerConfig(trace_id_headers=("Private-Field",), policy={
+                "rules": [{"match": {"method": "GET"}, "set": {"mask_keys": ["privateField"]}}]
+            })
+
     def default(self, framework, field):
         events = []
         for options in ({}, {field.name: field.default}):

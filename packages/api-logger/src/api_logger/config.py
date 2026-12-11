@@ -4,6 +4,7 @@ import math
 import re
 from dataclasses import dataclass, fields
 
+from .masking import DEFAULT_KEYS, key_forms, sensitive
 from .policy import compile_policy
 
 
@@ -112,7 +113,14 @@ class LoggerConfig:
             for path in self.exclude_paths + self.exclude_path_prefixes
         ):
             raise ValueError("excluded paths must begin with /")
+        policy = compile_policy(self.policy)
+        masked_keys = {name for key in DEFAULT_KEYS + self.sensitive_keys for name in key_forms(key)}
+        decisions = [policy["default"], *(decision for _, decision in policy["rules"])]
+        for decision in decisions:
+            masked_keys.update(name for key in decision["mask_keys"] for name in key_forms(key))
         for header in self.request_id_headers + self.trace_id_headers:
             if not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", header):
                 raise ValueError("invalid correlation header name")
-        object.__setattr__(self, "policy", compile_policy(self.policy))
+            if sensitive(header, masked_keys):
+                raise ValueError("correlation headers cannot be sensitive headers")
+        object.__setattr__(self, "policy", policy)

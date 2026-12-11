@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from .capture import DISABLED, Buffer, Retained
 from .events import MetadataSnapshot
-from .masking import normalize
+from .masking import key_forms
 from .policy import evaluate
 from .processing import first_header, masked_headers, query
 
@@ -242,7 +242,7 @@ class RequestState:
             elif optional:
                 keys = runtime.sensitive_keys
                 if decision["mask_keys"]:
-                    keys = keys.union(normalize(key) for key in decision["mask_keys"])
+                    keys = keys.union(name for key in decision["mask_keys"] for name in key_forms(key))
                 if config.capture_headers and decision.get("headers", True):
                     for name, retained in (
                         ("request_headers", self.request_header_capture),

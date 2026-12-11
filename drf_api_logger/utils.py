@@ -2,7 +2,7 @@ from ipaddress import ip_address, ip_network
 import re
 from urllib.parse import unquote_plus
 from django.conf import settings
-from drf_api_logger.compatibility import matches_sensitive_key
+from drf_api_logger.compatibility import key_forms, matches_sensitive_key
 
 # Default list of sensitive keys to filter from logs or API data.
 SENSITIVE_KEYS = [
@@ -32,10 +32,6 @@ if hasattr(settings, 'DRF_API_LOGGER_EXCLUDE_KEYS'):
 FILTERED_VALUE = "***FILTERED***"
 
 
-def _normalize_sensitive_key(key):
-    return str(key).strip().lower().replace('-', '_')
-
-
 def _get_sensitive_keys(extra_sensitive_keys=None):
     keys = list(SENSITIVE_KEYS)
     if hasattr(settings, 'DRF_API_LOGGER_EXCLUDE_KEYS'):
@@ -43,17 +39,12 @@ def _get_sensitive_keys(extra_sensitive_keys=None):
             keys.extend(settings.DRF_API_LOGGER_EXCLUDE_KEYS)
     if type(extra_sensitive_keys) in (list, tuple):
         keys.extend(extra_sensitive_keys)
-    return {_normalize_sensitive_key(key) for key in keys}
+    return {name for key in keys for name in key_forms(key)}
 
 
 def _is_sensitive_key(key, extra_sensitive_keys=None):
     """Match exact keys or compound names ending in a delimited sensitive key."""
-    normalized = _normalize_sensitive_key(key)
-    sensitive_keys = _get_sensitive_keys(extra_sensitive_keys)
-    return normalized in sensitive_keys or any(
-        sensitive_key and normalized.endswith('_' + sensitive_key)
-        for sensitive_key in sensitive_keys
-    )
+    return matches_sensitive_key(key, _get_sensitive_keys(extra_sensitive_keys))
 
 
 def get_headers(request=None):

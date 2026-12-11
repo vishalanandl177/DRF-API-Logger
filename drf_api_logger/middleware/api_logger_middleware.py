@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.urls import resolve
 from django.utils import timezone
 from datetime import datetime
+from urllib.parse import urlsplit, urlunsplit
 
 from drf_api_logger import apps as logger_apps
 from drf_api_logger import API_LOGGER_SIGNAL
@@ -285,10 +286,13 @@ class APILoggerMiddleware:
             'response_body': response_body if decision.response_body else '',
         }
 
-    def _policy_api(self, decision, request, api):
+    def _policy_api(self, decision, request, resolver_match):
+        route = getattr(resolver_match, 'route', None)
+        path = '/' + route.lstrip('/') if isinstance(route, str) else '/[unresolved]'
         if decision.policy_error:
-            return getattr(request, 'path', '') or ''
-        return api
+            return path
+        uri = urlsplit(self._request_api(request))
+        return urlunsplit((uri.scheme, uri.netloc if uri.scheme else '', path, uri.query, ''))
 
     def _safe_queue_log_data(self, data):
         try:
@@ -705,7 +709,7 @@ class APILoggerMiddleware:
         try:
             return dict(
                 api=mask_sensitive_data(
-                    self._policy_api(policy_decision, request, self._request_api(request)),
+                    self._policy_api(policy_decision, request, state['resolver_match']),
                     mask_api_parameters=True,
                     extra_sensitive_keys=policy_decision.mask_keys,
                 ),
