@@ -30,7 +30,7 @@ class Runtime:
             name for key in DEFAULT_KEYS + config.sensitive_keys for name in key_forms(key)
         )
         request_headers = (
-            config.request_id_headers + config.trace_id_headers
+            config._safe_request_id_headers + config._safe_trace_id_headers
             if config.enable_correlation
             else ()
         )

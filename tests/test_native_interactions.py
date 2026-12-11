@@ -79,6 +79,7 @@ LEVELS.update(
             "metrics/",
             "private/metrics/",
         ),
+        "DRF_API_LOGGER_STRUCTURED_ONLY": (False, True),
         "DRF_API_LOGGER_TRUSTED_PROXIES": ([], ["127.0.0.1"]),
     }
 )

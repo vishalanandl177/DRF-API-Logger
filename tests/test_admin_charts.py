@@ -85,6 +85,19 @@ class AdminChartDataEndpointTests(TestCase):
         log.refresh_from_db()
         self.assertEqual(log.response, "  =1")
 
+    def test_mixed_permission_bulk_export_denies_entire_selection(self):
+        listing = reverse("admin:drf_api_logger_apilogsmodel_changelist")
+        ids = list(self.APILogsModel.objects.values_list("pk", flat=True))
+        def permitted(request, obj=None):
+            return obj is None or obj.pk != ids[-1]
+
+        with patch("drf_api_logger.admin.APILogsAdmin.has_view_permission", side_effect=permitted):
+            for select_across in ("0", "1"):
+                response = self.client.post(listing, {"action": "export_as_csv", "_selected_action": ids,
+                                                      "select_across": select_across})
+                self.assertEqual(response.status_code, 403)
+                self.assertNotIn("Content-Disposition", response)
+
     def test_single_export_checks_object_permission(self):
         log = self.APILogsModel.objects.first()
         change = reverse("admin:drf_api_logger_apilogsmodel_change", args=[log.pk])

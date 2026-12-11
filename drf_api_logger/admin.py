@@ -123,6 +123,8 @@ if database_log_enabled():
             writer.writerow(field_names)
             # Write rows
             for obj in queryset:
+                if not self.has_view_permission(request, obj):
+                    raise PermissionDenied
                 writer.writerow([_csv_cell(getattr(obj, field)) for field in field_names])
 
             return response

@@ -70,6 +70,12 @@ def get_headers(request=None):
 
 def get_client_ip(request):
     """Use forwarded addresses only behind explicitly trusted proxy networks."""
+    if not hasattr(settings, 'DRF_API_LOGGER_TRUSTED_PROXIES'):
+        try:
+            forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+            return forwarded.split(',')[0] if forwarded else request.META.get('REMOTE_ADDR')
+        except Exception:
+            return ''
     peer = request.META.get('REMOTE_ADDR')
     if not isinstance(peer, str):
         return ''

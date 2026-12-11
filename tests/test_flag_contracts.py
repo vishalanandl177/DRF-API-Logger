@@ -104,7 +104,8 @@ class NativeAdapterContracts(SimpleTestCase):
         flag = "DRF_API_LOGGER_TRUSTED_PROXIES"
         headers = {"X-Forwarded-For": "192.0.2.9, 198.51.100.8, 127.0.0.2"}
         for options, expected in (
-            ({}, "127.0.0.1"),
+            ({}, "192.0.2.9"),
+            ({flag: []}, "127.0.0.1"),
             ({flag: ["127.0.0.0/8"]}, "198.51.100.8"),
             ({flag: ["invalid"]}, "127.0.0.1"),
         ):
@@ -124,6 +125,36 @@ class NativeAdapterContracts(SimpleTestCase):
             "protocol": protocol,
             "aspect": "behavior",
             "additional_aspects": ["default", "invalid_boundary", "lifetime", "application_invariants"],
+        }
+    del case, protocol
+
+    def structured_body_contract(self, protocol):
+        flag = "DRF_API_LOGGER_STRUCTURED_ONLY"
+        for value, expected in ((None, "visible"), (True, ""), (False, "visible"), ("invalid", "visible")):
+            options = {"DRF_API_LOGGER_CONTENT_TYPES": ["text/plain"]}
+            if value is not None:
+                options[flag] = value
+            events, _, _ = self.request(protocol, options, path="/text/")
+            self.assertEqual(events[0]["response"], expected)
+
+        from tests.contract_fixtures import NativeFixture
+
+        fixture = NativeFixture(self, protocol, {flag: True, "DRF_API_LOGGER_CONTENT_TYPES": ["text/plain"]})
+        fixture.post("/text/", data=b"{}", content_type="application/json")
+        with override_settings(**{flag: False}):
+            fixture.post("/text/", data=b"{}", content_type="application/json")
+        self.assertEqual([event["response"] for event in fixture.events], ["", ""])
+
+    def test_wsgi_structured_only(self):
+        self.structured_body_contract("wsgi")
+
+    def test_asgi_structured_only(self):
+        self.structured_body_contract("asgi")
+
+    for protocol, case in (("wsgi", test_wsgi_structured_only), ("asgi", test_asgi_structured_only)):
+        case.contract = {
+            "flag": "DRF_API_LOGGER_STRUCTURED_ONLY", "framework": "django", "protocol": protocol,
+            "aspect": "behavior", "additional_aspects": ["default", "invalid_boundary", "lifetime", "application_invariants"],
         }
     del case, protocol
 

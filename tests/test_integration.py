@@ -471,7 +471,7 @@ class TestCompleteWorkflow(TestCase):
             self.assertEqual(signal_data['status_code'], 200)
             self.assertIn('/api/test/', signal_data['api'])
             
-            self.assertEqual(signal_data['client_ip_address'], '127.0.0.1')
+            self.assertEqual(signal_data['client_ip_address'], '10.0.0.1')
 
             # Verify headers were captured
             headers = as_json_dict(signal_data['headers'])

@@ -25,7 +25,7 @@ class MetadataPlan:
             or config.policy["default"] != {"mask_keys": ()}
             or any(
                 type(name) is not str
-                for name in config.request_id_headers + config.trace_id_headers
+                for name in config._safe_request_id_headers + config._safe_trace_id_headers
             )
         ):
             return None

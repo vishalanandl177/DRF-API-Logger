@@ -6,7 +6,7 @@ import re
 import setuptools
 
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 REPOSITORY = "https://github.com/vishalanandl177/DRF-API-Logger"
 
 

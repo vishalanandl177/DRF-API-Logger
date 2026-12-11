@@ -2,7 +2,7 @@
 
 # Latest supported local development stack.
 Django>=6.0,<6.1
-djangorestframework>=3.17,<3.18
+djangorestframework>=3.18.2,<3.19
 
 # Test, coverage, packaging, and release checks.
 coverage>=7.6

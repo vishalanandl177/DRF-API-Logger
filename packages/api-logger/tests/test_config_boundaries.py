@@ -6,20 +6,24 @@ from dataclasses import FrozenInstanceError, fields
 from contract_fixtures import FrameworkFixture
 
 from api_logger import LoggerConfig, instrument
+from api_logger.pipeline import correlation
 
 
 class ConfigBoundaries(unittest.TestCase):
     def test_sensitive_headers_cannot_supply_correlation_ids(self):
         for option in ("request_id_headers", "trace_id_headers"):
             for header in ("Authorization", "xApiKey", "X-Tenant-Credential"):
-                with self.subTest(option=option, header=header), self.assertRaises(ValueError):
-                    LoggerConfig(sensitive_keys=("tenant_credential",), **{option: (header,)})
+                with self.subTest(option=option, header=header):
+                    config = LoggerConfig(sensitive_keys=("tenant_credential",), **{option: (header, "X-Safe")})
+                    self.assertEqual(getattr(config, option), (header, "X-Safe"))
+                    ids = correlation([(header, "hidden"), ("X-Safe", "safe")], config)
+                    self.assertEqual(ids["request_id" if option == "request_id_headers" else "trace_id"], "safe")
 
     def test_route_mask_cannot_be_a_trace_id_source(self):
-        with self.assertRaises(ValueError):
-            LoggerConfig(trace_id_headers=("Private-Field",), policy={
-                "rules": [{"match": {"method": "GET"}, "set": {"mask_keys": ["privateField"]}}]
-            })
+        config = LoggerConfig(trace_id_headers=("Private-Field",), policy={
+            "rules": [{"match": {"method": "GET"}, "set": {"mask_keys": ["privateField"]}}]
+        })
+        self.assertNotIn("trace_id", correlation([("Private-Field", "hidden")], config))
 
     def default(self, framework, field):
         events = []

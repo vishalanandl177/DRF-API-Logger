@@ -8,6 +8,7 @@ import uuid
 
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
+from django.core.handlers.wsgi import LimitedStream
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.urls import resolve
 from django.utils import timezone
@@ -53,9 +54,10 @@ class APILoggerMiddleware:
         if hasattr(settings, 'DRF_API_LOGGER_SIGNAL'):
             self.DRF_API_LOGGER_SIGNAL = settings.DRF_API_LOGGER_SIGNAL
 
+        self.structured_only = getattr(settings, 'DRF_API_LOGGER_STRUCTURED_ONLY', False) is True
         self.DRF_API_LOGGER_PATH_TYPE = 'ABSOLUTE'
         if hasattr(settings, 'DRF_API_LOGGER_PATH_TYPE'):
-            if settings.DRF_API_LOGGER_PATH_TYPE in ['ABSOLUTE', 'RAW_URI', 'FULL_PATH']:
+            if settings.DRF_API_LOGGER_PATH_TYPE in ['ABSOLUTE', 'RAW_URI', 'FULL_PATH', 'ROUTE_TEMPLATE']:
                 self.DRF_API_LOGGER_PATH_TYPE = settings.DRF_API_LOGGER_PATH_TYPE
 
         self.DRF_API_LOGGER_SKIP_URL_NAME = []
@@ -199,33 +201,55 @@ class APILoggerMiddleware:
         if limit > -1 and len(raw_bytes) > limit:
             return self._truncation_marker(label, len(raw_bytes), limit)
 
+        if self.structured_only and not self._is_json_content_type(content_type):
+            return ''
         try:
-            decoded = raw_bytes.decode('utf-8')
-        except Exception:
+            return json.loads(raw_bytes.decode('utf-8'))
+        except UnicodeDecodeError:
+            return ''
+        except (ValueError, RecursionError):
+            if not self.structured_only and (content_type.startswith('text/') or content_type in (
+                'application/xml', 'application/x-www-form-urlencoded',
+            )):
+                return raw_bytes.decode('utf-8')
             return ''
 
-        if self._is_json_content_type(content_type):
-            try:
-                return json.loads(decoded)
-            except Exception:
-                return ''
-
+    @staticmethod
+    def _capture_size(request):
+        """Bound a body read using Django's actual stream, including ASGI spools."""
+        cached = getattr(request, '_body', None)
+        if isinstance(cached, bytes):
+            return len(cached)
+        stream = getattr(request, '_stream', None)
+        if isinstance(stream, LimitedStream):
+            return stream.limit
         try:
-            return json.loads(decoded)
-        except Exception:
-            if content_type.startswith('text/') or content_type in (
-                'application/xml',
-                'application/x-www-form-urlencoded',
-            ):
-                return decoded
-        return ''
+            if stream is not None and stream.seekable():
+                position = stream.tell()
+                try:
+                    stream.seek(0, 2)
+                    return stream.tell()
+                finally:
+                    stream.seek(position)
+        except (AttributeError, OSError, ValueError):
+            pass
+        return None
 
     def _get_request_data(self, request):
+        content_type = self._normalize_content_type(request.META.get('CONTENT_TYPE'))
+        if self.structured_only and not self._is_json_content_type(content_type):
+            return ''
+        limit = self.DRF_API_LOGGER_MAX_REQUEST_BODY_SIZE
+        if limit >= 0:
+            size = self._capture_size(request)
+            if size is None:
+                return ''
+            if size > limit:
+                return self._truncation_marker('Request body', size, limit)
         try:
             raw_body = request.body
         except Exception:
             return ''
-        content_type = self._normalize_content_type(request.META.get('CONTENT_TYPE'))
         return self._decode_body(
             raw_body,
             self.DRF_API_LOGGER_MAX_REQUEST_BODY_SIZE,
@@ -287,6 +311,8 @@ class APILoggerMiddleware:
         }
 
     def _policy_api(self, decision, request, resolver_match):
+        if self.DRF_API_LOGGER_PATH_TYPE != 'ROUTE_TEMPLATE':
+            return request.path if decision.policy_error else self._request_api(request)
         route = getattr(resolver_match, 'route', None)
         path = '/' + route.lstrip('/') if isinstance(route, str) else '/[unresolved]'
         if decision.policy_error:
@@ -390,6 +416,12 @@ class APILoggerMiddleware:
         if limit <= 0:
             return b""
         try:
+            cached = getattr(request, '_body', None)
+            if isinstance(cached, bytes):
+                return cached[:limit]
+            size = self._capture_size(request)
+            if size is None or size > limit:
+                return None
             return request.body[:limit]
         except Exception:
             return None

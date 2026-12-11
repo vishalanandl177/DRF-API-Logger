@@ -394,10 +394,10 @@ API_LOGGER_SIGNAL.listen -= log_to_file
 
 ### Client IP addresses behind a reverse proxy
 
-Django logging uses the connection peer (`REMOTE_ADDR`) by default. When upgrading,
-deployments behind a proxy may start recording the proxy address. To record the
-client address, configure `DRF_API_LOGGER_TRUSTED_PROXIES` with the IP addresses
-or CIDRs of your actual forwarding proxies, for example `["192.0.2.10/32"]`.
+Leaving `DRF_API_LOGGER_TRUSTED_PROXIES` unset preserves 1.5.0 behavior:
+the first forwarded address wins. Only use that behavior when ingress controls
+the header. Set an empty list to always log the connection peer, or configure
+trusted forwarding proxy addresses and CIDRs, for example `["192.0.2.10/32"]`.
 Ensure each proxy appends the address of its connection peer or replaces the
 incoming forwarding header at the edge. The logger reads `X-Forwarded-For` from
 right to left and selects the first untrusted hop. Invalid or entirely trusted
@@ -607,13 +607,22 @@ DRF_API_LOGGER_PATH_TYPE = 'ABSOLUTE'  # Options: ABSOLUTE, FULL_PATH, RAW_URI
 | `FULL_PATH` | `/api/v1/?page=123` |
 | `RAW_URI` | `http://127.0.0.1:8000/api/v1/?page=123` (bypasses host validation) |
 
-Django logs the resolved route template for every path type. Parameter values
-are omitted, and unresolved paths appear as `/[unresolved]`. Query fields still
-use key-based masking. For all three frameworks, credential names such as
-`accessToken` follow the same masking rules as `access_token`. Add your own
-sensitive field names for application-specific credentials. Flask and FastAPI
-reject correlation header names that match built-in, configured, or policy mask
-keys at setup time.
+Existing path modes retain their 1.5.0 output. Set `DRF_API_LOGGER_PATH_TYPE = 'ROUTE_TEMPLATE'`
+to omit path parameter values and use `/[unresolved]` for unmatched routes.
+Legacy modes can retain secrets in paths. Query masking applies in every mode.
+
+Set `DRF_API_LOGGER_STRUCTURED_ONLY = True` to omit non-JSON bodies, including
+forms, XML and plain text. Leaving it unset preserves legacy capture. Key masking
+cannot protect arbitrary text. Finite capture limits can skip an unknown-size
+stream to avoid consuming the application's input.
+
+All three frameworks mask credential names such as `accessToken`. Correlation
+skips sensitive header sources and tries the next configured header. Declare
+keys from dynamic policies globally if they must be excluded from correlation.
+
+Admin charts and exports require log-view permission. CSV export protects
+formula-like text by adding a literal apostrophe. Numeric cells and stored
+log records retain their values. Historical data is not rewritten.
 
 ### Request Tracing
 

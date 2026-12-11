@@ -183,6 +183,17 @@ def _policy_config():
     return {}
 
 
+def declared_mask_keys():
+    """Correlation runs before route decisions, so honor masks from every rule."""
+    config = _policy_config()
+    rules = config.get("rules", ())
+    decisions = [config.get("default")]
+    if isinstance(rules, (tuple, list)):
+        decisions.extend(rules)
+    return tuple(key for decision in decisions if isinstance(decision, dict)
+                 for key in _as_mask_keys(decision.get("mask_keys")))
+
+
 def _apply_declarative_policy(context):
     config = _policy_config()
     decision = decision_from_mapping(config.get("default"))

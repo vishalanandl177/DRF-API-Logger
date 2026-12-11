@@ -35,7 +35,7 @@ def correlation(headers, config):
     if not config.enable_correlation:
         return result
     if headers:
-        for header in config.request_id_headers:
+        for header in config._safe_request_id_headers:
             value = first_header(headers, header)
             if len(value) <= config.max_metadata_chars and _IDENTIFIER.fullmatch(value):
                 result["request_id"] = value
@@ -51,7 +51,7 @@ def correlation(headers, config):
             pass  # An unavailable system random source only omits this ID.
     if not headers:
         return result
-    for header in config.trace_id_headers:
+    for header in config._safe_trace_id_headers:
         value = first_header(headers, header)
         if header.lower() == "traceparent":
             match = _TRACEPARENT.fullmatch(value)

@@ -121,6 +121,7 @@ class LoggerConfig:
         for header in self.request_id_headers + self.trace_id_headers:
             if not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", header):
                 raise ValueError("invalid correlation header name")
-            if sensitive(header, masked_keys):
-                raise ValueError("correlation headers cannot be sensitive headers")
+        for field_name in ("request_id_headers", "trace_id_headers"):
+            safe_headers = tuple(header for header in getattr(self, field_name) if not sensitive(header, masked_keys))
+            object.__setattr__(self, "_safe_" + field_name, safe_headers)
         object.__setattr__(self, "policy", policy)
