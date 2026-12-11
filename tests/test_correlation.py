@@ -49,6 +49,12 @@ class CorrelationHelperTests(TestCase):
         self.assertIsNone(parse_traceparent("00-00000000000000000000000000000000-00f067aa0ba902b7-01"))
         self.assertIsNone(parse_traceparent("invalid"))
 
+    @override_settings(DRF_API_LOGGER_EXCLUDE_KEYS=['tenant_credential'])
+    def test_sensitive_headers_are_skipped_when_selecting_ids(self):
+        headers = {'AUTHORIZATION': 'fixture', 'X_TENANT_CREDENTIAL': 'fixture', 'X_REQUEST_ID': 'ok'}
+        self.assertIsNone(get_header_value(headers, ['HTTP_AUTHORIZATION', 'X-Tenant-Credential']))
+        self.assertEqual(get_header_value(headers, ['Authorization', 'X-Request-ID']), 'ok')
+
     def test_get_header_value_accepts_django_meta_and_header_style_names(self):
         headers = {
             "X_REQUEST_ID": "req-1",

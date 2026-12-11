@@ -1,6 +1,9 @@
 Flask and FastAPI Logger
 ========================
 
+.. meta::
+   :description: Look up Flask and FastAPI request logger options for JSON capture, masking, sampling, output sinks, queue limits, worker recovery and shutdown.
+
 Starting with 1.5.0, DRF, Flask and FastAPI use the same PyPI package.
 Install it in your application's environment.
 
@@ -84,7 +87,9 @@ reconfiguration is supported.
        headers are preserved. IDs beyond the bound may be unavailable.
    * - ``sensitive_keys=()``
      - Extra exact/suffix keys added to built-in credential masking. Built-in
-       keys cannot be removed. Query names are URL-decoded once.
+       keys cannot be removed. Query names are URL-decoded once. Version 1.5.1
+       recognizes camelCase boundaries, so the default ``token`` rule masks
+       ``accessToken``. On 1.5.0, include ``"accessToken"`` in ``sensitive_keys``.
    * - ``sample_rate=1.0``
      - Event sampling in [0,1]; 0 bypasses events, 1 avoids RNG. Independent of
        Django's profiling sample rate.

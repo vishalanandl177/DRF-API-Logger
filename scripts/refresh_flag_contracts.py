@@ -109,7 +109,7 @@ def main():
         ),
         "DRF_API_LOGGER_METRICS_LABELS": sorted(ALLOWED_LABELS),
         "DRF_API_LOGGER_METRICS_EXPORTER": ("none", "prometheus"),
-        "DRF_API_LOGGER_PATH_TYPE": ("ABSOLUTE", "RAW_URI", "FULL_PATH"),
+        "DRF_API_LOGGER_PATH_TYPE": ("ABSOLUTE", "RAW_URI", "FULL_PATH", "ROUTE_TEMPLATE"),
     }
     for parent, keys in native_keys.items():
         for key in keys:

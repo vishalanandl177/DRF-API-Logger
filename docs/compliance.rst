@@ -1,5 +1,10 @@
-Compliance Readiness
-====================
+.. _compliance-readiness:
+
+Data minimization and credential masking in Django API logs
+===========================================================
+
+.. meta::
+   :description: Control which Django request data reaches logs. Review sensitive key matching, JSON body capture, retention and access to stored records.
 
 DRF API Logger can be used in regulated environments, but compliance depends on
 deployment configuration, database controls, retention policies, and the data
@@ -20,6 +25,13 @@ payloads:
 Set either value to ``0`` when the body should never be stored. Oversized bodies
 are replaced with a truncation marker that records the observed byte size and
 configured limit.
+
+In Django, version 1.5.1 adds ``DRF_API_LOGGER_STRUCTURED_ONLY = True`` to
+restrict body capture to JSON media types. The default is ``False``, which
+retains the existing content-type and size settings. Enable it when endpoints
+accept forms, XML or plain text that could contain credentials. Configure
+``DRF_API_LOGGER_PATH_TYPE = "ROUTE_TEMPLATE"`` to omit values embedded in
+Django URL paths. See :doc:`django_reference` for examples.
 
 Sensitive Data Masking
 ----------------------
@@ -48,7 +60,9 @@ hyphen. This covers ``access_token``, ``refresh_token``, ``id_token``,
 ``auth_token``, and ``user_password``. It leaves ``token_type`` and
 ``accessibility`` visible; a configured ``key`` masks ``tenant_key`` but not
 ``monkey``. Global exclusions and per-request policy keys use the same rule.
-Add camelCase names such as ``accessToken`` explicitly to your exclusions.
+Version 1.5.1 also recognizes camelCase word boundaries in Django, Flask and
+FastAPI. For example, the default ``token`` rule masks ``accessToken``. On
+1.5.0, add ``accessToken`` explicitly to your exclusions.
 
 URL query parameter names are decoded once before matching, including percent
 escapes and ``+`` as a space. For example, ``access_%74oken`` is masked while

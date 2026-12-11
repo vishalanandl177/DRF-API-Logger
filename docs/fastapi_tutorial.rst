@@ -1,6 +1,9 @@
 Log a FastAPI request and response
 ==================================
 
+.. meta::
+   :description: Instrument a FastAPI order endpoint, serve it with Uvicorn, mask JSON fields and use a request ID to find the matching log event.
+
 Build a small order API that writes one JSON log event per request. You will
 mask a pickup code and use a request ID to find the event for a specific order.
 

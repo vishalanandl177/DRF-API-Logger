@@ -1,6 +1,9 @@
 Tutorials and Community Snippets
 ================================
 
+.. meta::
+   :description: Follow Django API logging examples for slow requests, masking, retention and trace IDs, or build a working Flask or FastAPI request logger.
+
 These examples are safe to adapt for blog posts, Stack Overflow answers,
 internal runbooks, and video tutorials. They avoid direct identities and real
 secrets.

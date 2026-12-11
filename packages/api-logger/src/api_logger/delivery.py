@@ -16,7 +16,7 @@ from time import perf_counter
 
 from . import coordinator
 from .events import EncodedEvent, MetadataSnapshot
-from .masking import DEFAULT_KEYS, normalize
+from .masking import DEFAULT_KEYS, key_forms
 
 _METADATA_ENCODER = json.JSONEncoder(
     ensure_ascii=True, allow_nan=False, separators=(",", ":")
@@ -27,10 +27,10 @@ class Runtime:
     def __init__(self, config, sink):
         self.config, self.sink = config, sink
         self.sensitive_keys = frozenset(
-            normalize(key) for key in DEFAULT_KEYS + config.sensitive_keys
+            name for key in DEFAULT_KEYS + config.sensitive_keys for name in key_forms(key)
         )
         request_headers = (
-            config.request_id_headers + config.trace_id_headers
+            config._safe_request_id_headers + config._safe_trace_id_headers
             if config.enable_correlation
             else ()
         )

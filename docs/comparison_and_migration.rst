@@ -1,5 +1,10 @@
-Comparison and Migration Guide
-==============================
+.. _comparison-and-migration-guide:
+
+Migrate from custom Django request logging
+==========================================
+
+.. meta::
+   :description: Compare DRF API Logger with custom middleware, request tracking and audit packages, then migrate Django settings and validate the resulting logs.
 
 This guide explains when DRF API Logger is a fit, where adjacent tools fit, and
 how to migrate from common request logging approaches without losing safety

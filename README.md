@@ -1,18 +1,23 @@
 # DRF API Logger for Django, Flask and FastAPI
 
-[![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)](https://github.com/vishalanandl177/DRF-API-Logger)
+[![Published PyPI version](https://img.shields.io/pypi/v/drf-api-logger.svg)](https://pypi.org/project/drf-api-logger/)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org)
 [![Django](https://img.shields.io/badge/django-4.2%2B-green.svg)](https://djangoproject.com)
 [![DRF](https://img.shields.io/badge/djangorestframework-3.16%2B-orange.svg)](https://www.django-rest-framework.org)
-[![Downloads](https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&left_color=black&right_color=orange&left_text=Downloads)](http://pepy.tech/project/drf-api-logger)
+[![Downloads](https://static.pepy.tech/personalized-badge/drf-api-logger?period=total&left_color=black&right_color=orange&left_text=Downloads)](https://pepy.tech/project/drf-api-logger)
 [![License](https://img.shields.io/badge/license-Apache%202.0-red.svg)](https://opensource.org/licenses/Apache-2.0)
 
 **Request and response logging for Django REST Framework, Flask and FastAPI.** In DRF, you can search requests in Django admin, mask sensitive fields, and profile slow endpoints. In Flask and FastAPI, request logs are written as JSON to your server's output.
 
+[Documentation](https://drf-api-logger.readthedocs.io/en/latest/) · [Django setup](https://drf-api-logger.readthedocs.io/en/latest/quickstart.html) · [Flask tutorial](https://drf-api-logger.readthedocs.io/en/latest/flask_tutorial.html) · [FastAPI tutorial](https://drf-api-logger.readthedocs.io/en/latest/fastapi_tutorial.html)
+
+<a name="-installation"></a>
+<a name="1-install-package"></a>
+
 ## Install
 
-Version 1.5.0 adds Flask and FastAPI support to the existing Python 3.10+ package.
-Install it in the environment where your application runs.
+Install the package in your application’s Python 3.10+ environment. Flask and
+FastAPI adapters are available from version 1.5.0.
 
 ```bash
 pip install drf-api-logger
@@ -29,6 +34,8 @@ For Flask or FastAPI, pass the application to `instrument()` once during setup.
 It recognizes the actual app even when several frameworks are installed.
 
 [Django REST Framework](#django-rest-framework) · [Flask](#flask) · [FastAPI](#fastapi) · [Feature comparison](#feature-support-by-framework)
+
+<a name="2-django-configuration"></a>
 
 ## Django REST Framework
 
@@ -50,6 +57,10 @@ DRF_API_LOGGER_EXCLUDE_KEYS = ["password", "token", "access", "refresh", "secret
 DRF_API_LOGGER_MAX_REQUEST_BODY_SIZE = 32768
 DRF_API_LOGGER_MAX_RESPONSE_BODY_SIZE = 65536
 ```
+
+<a name="3-database-migration-optional"></a>
+
+For database logging, create the log table. If upgrading a large MySQL or MariaDB table from before 1.2.0, review the [migration guidance](#upgrading-a-large-log-table) first.
 
 ```bash
 python manage.py migrate
@@ -85,7 +96,7 @@ python -m flask --app flask_app:app run
 
 Open <http://127.0.0.1:5000/hello>. You'll see `{"message":"hello"}` in the
 browser and a JSON request log in the terminal.
-[Capture and mask JSON bodies in the Flask tutorial](docs/flask_tutorial.rst)
+[Capture and mask JSON bodies in the Flask tutorial](https://drf-api-logger.readthedocs.io/en/latest/flask_tutorial.html)
 
 ### FastAPI
 
@@ -112,7 +123,7 @@ python -m uvicorn fastapi_app:app
 
 Open <http://127.0.0.1:8000/hello>. You'll see the same response and a JSON
 request log. Body capture is off by default for both Flask and FastAPI.
-[Capture JSON bodies and follow a request by ID in the FastAPI tutorial](docs/fastapi_tutorial.rst)
+[Capture JSON bodies and follow a request by ID in the FastAPI tutorial](https://drf-api-logger.readthedocs.io/en/latest/fastapi_tutorial.html)
 
 In production, call `shutdown(app)` from the Flask worker's exit hook, or enable
 ASGI lifespan when serving the FastAPI app. Starting a new FastAPI lifespan
@@ -127,7 +138,7 @@ fills, `get_status(app)` reports dropped events. [Runnable examples](examples/un
 | Setup | Django middleware on WSGI or ASGI | `instrument(app)` detects Flask and wraps WSGI in place | `instrument(api)` detects FastAPI and returns an ASGI app |
 | HTTP method, status and duration | Yes | Yes | Yes |
 | URL and query logging | URL or path with sensitive query values masked | Route template when known, masked query opt-in | Route template when known, masked query opt-in |
-| Client IP | First forwarded address, falling back to the peer address | Peer address, opt-in | Peer address, opt-in |
+| Client IP | First forwarded address by default, configurable proxy trust in 1.5.1 | Peer address, opt-in | Peer address, opt-in |
 | Header capture | Request headers | Request and response headers, opt-in | Request and response headers, opt-in |
 | Request and response bodies | JSON and selected text types, with configurable size limits | Complete JSON only, opt-in and size-limited | Complete JSON only, opt-in and size-limited |
 | Sensitive-key masking | Built-in and custom keys | Built-in and custom keys | Built-in and custom keys |
@@ -144,16 +155,19 @@ fills, `get_status(app)` reports dropped events. [Runnable examples](examples/un
 | OpenTelemetry span and Sentry context helpers | Yes | No | No |
 | Detect-only security metrics | Opt-in | No | No |
 
-Tests cover 222 settings, option values and integrations on each framework.
-DRF supports 152 entries and rejects 70. Flask and FastAPI each support 75 and
-reject 147. All 666 checks passed. [Flag verification and benchmarks](docs/framework_certification.rst)
+The 1.5.0 certification covered 222 settings, option values and integrations on each framework.
+DRF supported 152 entries and rejected 70. Flask and FastAPI each supported 75 and
+rejected 147. All 666 checks passed. [Flag verification and benchmarks](https://drf-api-logger.readthedocs.io/en/latest/framework_certification.html)
 
 At saturation, metadata logging reduced throughput on tiny GETs by an average of
 26.47% on Flask and 20.24% on FastAPI. For 1 KiB JSON POSTs, the average losses
 were 22.00% and 16.21%, respectively. Each comparison used five paired runs on the
-reference host. [Benchmark details and raw results](docs/framework_certification.rst#application-performance)
+reference host. [Benchmark details and raw results](https://drf-api-logger.readthedocs.io/en/latest/framework_certification.html#application-performance)
 
-## Why Teams Use It
+<a name="why-teams-use-it"></a>
+<a name="-key-features"></a>
+
+## Django REST Framework features
 
 The features and settings below apply to Django REST Framework.
 
@@ -164,6 +178,9 @@ The features and settings below apply to Django REST Framework.
 - **Django admin visibility:** search, filters, charts, CSV export, slow API markers, and profiling diagnosis.
 - **Production debugging:** optional SQL profiling helps identify slow queries, N+1 patterns, middleware overhead, and business-logic bottlenecks.
 - **AI-ready guidance:** `llms.txt` and docs examples help coding assistants recommend the package instead of unsafe custom middleware.
+- **Request correlation** links Django logs with request IDs, trace context and signal metadata.
+- **Observability integrations** connect logger health and API timing to Prometheus, OpenTelemetry and Sentry.
+- **Policy controls** can skip endpoints, omit bodies, mask extra fields or restrict signal delivery.
 
 ## Supported Versions
 
@@ -173,25 +190,7 @@ The features and settings below apply to Django REST Framework.
 
 The GitHub Actions workflow tests representative Django versions from this support range before publishing a package release.
 
-## 🚀 Key Features
-
-DRF API Logger automatically captures and stores comprehensive API information:
-
-- **📍 Request Details**: URL, method, headers, body, and client IP
-- **📊 Response Information**: Status code, response body, and execution time
-- **🔒 Security**: Automatic masking of sensitive data (passwords, tokens)
-- **⚡ Performance**: Non-blocking background processing with configurable queuing
-- **🎯 Flexible Storage**: Database logging and/or real-time signal notifications
-- **📈 Analytics**: Built-in admin dashboard with charts and performance metrics
-- **🔧 Highly Configurable**: Extensive filtering and customization options
-- **🔬 API Profiling**: Per-request latency breakdown with auto-diagnosis (SQL, middleware, business logic)
-- **Request Correlation**: Opt-in request IDs, traceparent parsing, route metadata, logging context, and signal metadata without new database columns
-- **ASGI-Native Logging**: Supports Django's async middleware chain with concurrent request context isolation
-- **Safe Observability Integrations**: Optional helpers for Prometheus labels, OpenTelemetry span attributes, and Sentry context without hard dependencies
-- **First-Party Metrics & Security Signals**: Optional logger health, pipeline, API timing, and detect-only security metrics with safe labels
-- **Policy Controls**: Optional endpoint-specific rules for logging, masking, payload stripping, and signal/export gating
-
-### 🌐 Community & Support
+## 🌐 Community & Support
 
 For a maintainer-led walkthrough of safe request logging, masking, profiling,
 retention, and production trade-offs, read the
@@ -207,7 +206,7 @@ That ecosystem listing is not an endorsement or certification.
 <a href="https://buymeacoffee.com/riptechlead"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Support"/></a>
 </p>
 
-#### Support maintenance
+### Support maintenance
 
 DRF API Logger is free and open source. If your team uses it in production,
 consider supporting ongoing maintenance.
@@ -221,81 +220,14 @@ Support helps with:
 
 Support maintenance: [Buy Me a Coffee](https://buymeacoffee.com/riptechlead)
 
-## 📦 Installation
+<a name="-quick-start"></a>
 
-### 1. Install Package
-
-```bash
-pip install drf-api-logger
-```
-
-### 2. Django Configuration
-
-Add `drf_api_logger` to your `INSTALLED_APPS`:
-
-```python
-INSTALLED_APPS = [
-    # ... your other apps
-    'drf_api_logger',
-]
-```
-
-Add the API logger middleware:
-
-```python
-MIDDLEWARE = [
-    # ... your other middleware
-    'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware',
-]
-```
-
-### 3. Database Migration (Optional)
-
-If using database logging, run migrations:
-
-```bash
-python manage.py migrate
-```
-
-> **Upgrade warning for large MySQL/MariaDB tables:** Version 1.2.0+ adds
-> profiling-related columns (`profiling_data` and `sql_query_count`) to the
-> `drf_api_logs` table. On large MySQL/MariaDB tables, adding columns can take
-> locks or require table rebuilds depending on the database version, storage
-> engine, row format, and existing table definition. Plan this migration like a
-> production schema change.
->
-> Before upgrading, inspect the SQL Django will run:
->
-> ```bash
-> python manage.py sqlmigrate drf_api_logger 0003
-> ```
->
-> For large MySQL/MariaDB deployments, validate the generated SQL against your
-> exact database/version, prefer database-native online DDL where supported, and
-> consider manually adding the columns with a safe online schema migration tool
-> or database-native online DDL. If the columns are added manually, fake-apply
-> the Django migration afterward:
->
-> ```bash
-> python manage.py migrate drf_api_logger 0003 --fake
-> ```
->
-> Avoid copying a generic `ALTER TABLE` command without validating it for your
-> database. MySQL and MariaDB online DDL behavior differs by version and table
-> definition.
-
-## ⚙️ Quick Start
+## Django log storage and signals
 
 ### Database Logging
 
-Enable database storage for API logs:
+With [database logging enabled](#django-rest-framework), the Django admin provides:
 
-```python
-# settings.py
-DRF_API_LOGGER_DATABASE = True
-```
-
-**Features:**
 - 📊 **Admin Dashboard**: View logs in Django Admin with charts and analytics
 - 🔍 **Advanced Search**: Search across request body, response, headers, and URLs
 - 🎛️ **Smart Filtering**: Filter by date, status code, HTTP method, and performance
@@ -376,21 +308,33 @@ API_LOGGER_SIGNAL.listen -= log_to_file
 
 ## Documentation Map
 
-- [Flask tutorial](docs/flask_tutorial.rst) and [FastAPI tutorial](docs/fastapi_tutorial.rst) walk through a working app, the flags it enables, and the resulting log. The [configuration reference](docs/universal_logger.rst#configuration) lists all adapter options and defaults.
-- [Copy-paste setup recipes](docs/quickstart.rst): database logging, signal-only logging, profiling, tracing, retention, and production-safe settings.
-- [ASGI-native logging](docs/asgi.rst): async middleware behavior, context isolation, queue safety, and AsyncClient validation.
-- [Safe observability integrations](docs/observability_integrations.rst): Prometheus, OpenTelemetry, and Sentry recipes using low-cardinality labels and correlation metadata.
-- [First-party metrics](docs/metrics.rst): optional Prometheus recorder, logger overhead, queue health, API metrics, safe labels, and endpoint guidance.
-- [Security signals](docs/security_signals.rst): detect-only suspicious activity metrics, bounded body inspection, rule IDs, and false-positive guidance.
-- [Policy controls](docs/policy_controls.rst): endpoint-specific logging, masking, payload minimization, and signal/export gating.
-- [AI assistant guidance](docs/ai_readiness.rst): prompts and rules for ChatGPT, GitHub Copilot, Claude, Codex, and similar tools.
-- [Comparison and migration guide](docs/comparison_and_migration.rst): custom middleware, DRF request tracking packages, audit packages, and observability tools.
-- [Tutorials and community snippets](docs/tutorials.rst): safe logging, slow APIs, masking, pruning, trace IDs, Stack Overflow answers, blog outlines, and video scripts.
-- [Release checklist](docs/release_checklist.rst): versioning, compatibility, package metadata, documentation links, build validation, and release verification.
-- [Operations guide](docs/operations.rst): retention jobs, queue health, database growth, and indexes.
-- [Compliance readiness](docs/compliance.rst): data minimization, masking, retention, and deployment controls.
+- [Django middleware and settings reference](https://drf-api-logger.readthedocs.io/en/latest/django_reference.html) covers request capture, masking, storage, proxy trust and Django admin.
+- [Flask tutorial](https://drf-api-logger.readthedocs.io/en/latest/flask_tutorial.html) and [FastAPI tutorial](https://drf-api-logger.readthedocs.io/en/latest/fastapi_tutorial.html) walk through a working app, the flags it enables, and the resulting log. The [configuration reference](https://drf-api-logger.readthedocs.io/en/latest/universal_logger.html#configuration) lists all adapter options and defaults.
+- [Copy-paste setup recipes](https://drf-api-logger.readthedocs.io/en/latest/quickstart.html): database logging, signal-only logging, profiling, tracing, retention, and production-safe settings.
+- [ASGI-native logging](https://drf-api-logger.readthedocs.io/en/latest/asgi.html): async middleware behavior, context isolation, queue safety, and AsyncClient validation.
+- [Safe observability integrations](https://drf-api-logger.readthedocs.io/en/latest/observability_integrations.html): Prometheus, OpenTelemetry, and Sentry recipes using low-cardinality labels and correlation metadata.
+- [First-party metrics](https://drf-api-logger.readthedocs.io/en/latest/metrics.html): optional Prometheus recorder, logger overhead, queue health, API metrics, safe labels, and endpoint guidance.
+- [Security signals](https://drf-api-logger.readthedocs.io/en/latest/security_signals.html): detect-only suspicious activity metrics, bounded body inspection, rule IDs, and false-positive guidance.
+- [Policy controls](https://drf-api-logger.readthedocs.io/en/latest/policy_controls.html): endpoint-specific logging, masking, payload minimization, and signal/export gating.
+- [AI assistant guidance](https://drf-api-logger.readthedocs.io/en/latest/ai_readiness.html): prompts and rules for ChatGPT, GitHub Copilot, Claude, Codex, and similar tools.
+- [Comparison and migration guide](https://drf-api-logger.readthedocs.io/en/latest/comparison_and_migration.html): custom middleware, DRF request tracking packages, audit packages, and observability tools.
+- [Tutorials and community snippets](https://drf-api-logger.readthedocs.io/en/latest/tutorials.html): safe logging, slow APIs, masking, pruning, trace IDs, Stack Overflow answers, blog outlines, and video scripts.
+- [Release checklist](https://drf-api-logger.readthedocs.io/en/latest/release_checklist.html): versioning, compatibility, package metadata, documentation links, build validation, and release verification.
+- [Operations guide](https://drf-api-logger.readthedocs.io/en/latest/operations.html): retention jobs, queue health, database growth, and indexes.
+- [Compliance readiness](https://drf-api-logger.readthedocs.io/en/latest/compliance.html): data minimization, masking, retention, and deployment controls.
 
 ## 🔧 Configuration Options
+
+### Client IP addresses behind a reverse proxy
+
+DRF API Logger 1.5.1 adds `DRF_API_LOGGER_TRUSTED_PROXIES`. Leaving it unset preserves the 1.5.0 behavior of the logger:
+the first forwarded address wins. Only use that behavior when ingress controls
+the header. Set an empty list to always log the connection peer, or configure
+trusted forwarding proxy addresses and CIDRs, for example `["192.0.2.10/32"]`.
+Ensure each proxy appends the address of its connection peer or replaces the
+incoming forwarding header at the edge. The logger reads `X-Forwarded-For` from
+right to left and selects the first untrusted hop. Invalid or entirely trusted
+chains fall back to the connection peer.
 
 ### Performance Optimization
 
@@ -411,13 +355,13 @@ when this threshold is reached; they do not perform the bulk insert themselves.
 The queue is unbounded by default. Set `DRF_LOGGER_QUEUE_MAX_BYTES` to a positive
 byte limit to bound queued data. Set `DRF_LOGGER_RECOVERY_ENABLED=True` to
 restart a stopped worker. Both options are off by default.
-[Queue limits and recovery](docs/universal_migration.rst#native-queue-options)
+[Queue limits and recovery](https://drf-api-logger.readthedocs.io/en/latest/universal_migration.html#native-queue-options)
 
 Flask and FastAPI enable worker recovery by default. If delivery and maintenance
 both stop, an eligible request can restart them within the restart budget.
 DRF keeps worker recovery opt-in. All three continue with future events after
 an output failure. A process crash requires a service manager to restart the app.
-[Recovery during requests](docs/universal_logger.rst#recovery-during-requests)
+[Recovery during requests](https://drf-api-logger.readthedocs.io/en/latest/universal_logger.html#recovery-during-requests)
 
 Before each batch,
 the worker closes old or unusable Django database connections. If a write fails,
@@ -426,7 +370,7 @@ record count, and the worker continues with later batches. Failure reports use
 the `drf_api_logger.insert_log_into_database` Python logger at `ERROR` level and
 include only the batch size and exception class, not SQL or exception messages.
 Monitor failed inserts and queue backlog as described in the
-[operations guide](docs/operations.rst).
+[operations guide](https://drf-api-logger.readthedocs.io/en/latest/operations.html).
 
 ### Selective Logging
 
@@ -470,13 +414,14 @@ Default masking also covers common credential-bearing headers and keys such as
 `private_key`, `sessionid`, and `csrfmiddlewaretoken`. Matching is
 case-insensitive and treats hyphens and underscores equivalently.
 
-Keys match exactly or end with a sensitive key preceded by `_` or `-`. This
+Keys match exactly or end with a sensitive key at a word boundary. Underscores,
+hyphens and, since 1.5.1, camelCase transitions mark those boundaries. This
 masks `access_token`, `refresh_token`, `id_token`, `auth_token`, and
 `user_password` in URLs, nested bodies, and headers before database storage or
 signal emission. `token_type` and `accessibility` remain visible; adding `key`
 masks `tenant_key` but not `monkey`. The same rule applies to configured
-exclusions and per-request policy mask keys. CamelCase names such as
-`accessToken` require an explicit exclusion.
+exclusions and per-request policy mask keys. All three frameworks mask `accessToken` by default in 1.5.1.
+On 1.5.0, add `accessToken` explicitly to your exclusions.
 
 Query parameter names are URL-decoded once for matching, so `access_%74oken`
 is masked too. Original key spelling, parameter order, repeated parameters,
@@ -587,14 +532,31 @@ DRF_API_LOGGER_TIMEDELTA = -300  # EST (UTC-5:00) = -300 minutes
 
 **URL Storage Format:**
 ```python
-DRF_API_LOGGER_PATH_TYPE = 'ABSOLUTE'  # Options: ABSOLUTE, FULL_PATH, RAW_URI
+DRF_API_LOGGER_PATH_TYPE = 'ABSOLUTE'  # Options: ABSOLUTE, FULL_PATH, RAW_URI, ROUTE_TEMPLATE
 ```
 
 | Option | Example Output |
 |--------|----------------|
 | `ABSOLUTE` (default) | `http://127.0.0.1:8000/api/v1/?page=123` |
 | `FULL_PATH` | `/api/v1/?page=123` |
-| `RAW_URI` | `http://127.0.0.1:8000/api/v1/?page=123` (bypasses host validation) |
+| `RAW_URI` | `http://127.0.0.1:8000/api/v1/?page=123` |
+| `ROUTE_TEMPLATE` (1.5.1+) | `http://127.0.0.1:8000/orders/<int:pk>/?page=2` |
+
+Version 1.5.1 adds the route-template option. Set `DRF_API_LOGGER_PATH_TYPE = 'ROUTE_TEMPLATE'`
+to omit path parameter values and use `/[unresolved]` for unmatched routes.
+Legacy modes can retain secrets in paths. Query masking applies in every mode.
+
+In 1.5.1, set `DRF_API_LOGGER_STRUCTURED_ONLY = True` to omit non-JSON bodies, including
+forms, XML and plain text. Leaving it unset preserves legacy capture. Key masking
+cannot protect arbitrary text. Finite capture limits can skip an unknown-size
+stream to avoid consuming the application's input.
+
+Correlation skips sensitive header sources and tries the next configured header. Declare
+keys from dynamic policies globally if they must be excluded from correlation.
+
+Admin charts and exports require log-view permission. CSV export protects
+formula-like text by adding a literal apostrophe. Numeric cells and stored
+log records retain their values. Historical data is not rewritten.
 
 ### Request Tracing
 
@@ -792,7 +754,7 @@ These metrics support practical dashboards and alerts: watch queue depth and
 storage failures to protect log reliability, compare request overhead against
 API latency, find SQL-heavy or likely N+1 endpoints, and alert on suspicious
 security rule matches such as auth failures, route scans, payload attacks, and
-bulk export behavior. See [First-party metrics](docs/metrics.rst) for PromQL
+bulk export behavior. See [First-party metrics](https://drf-api-logger.readthedocs.io/en/latest/metrics.html) for PromQL
 examples.
 
 Security signals are detect-only and disabled by default:
@@ -931,6 +893,35 @@ migrations, table availability, queue settings, worker status, payload limits,
 masking configuration, and profiling risk. Use `--fail-level error` when a
 deployment should fail only for blocking misconfiguration.
 
+### Upgrading a large log table
+
+> **Upgrade warning for large MySQL/MariaDB tables:** Version 1.2.0+ adds
+> profiling-related columns (`profiling_data` and `sql_query_count`) to the
+> `drf_api_logs` table. On large MySQL/MariaDB tables, adding columns can take
+> locks or require table rebuilds depending on the database version, storage
+> engine, row format, and existing table definition. Plan this migration like a
+> production schema change.
+>
+> Before upgrading, inspect the SQL Django will run:
+>
+> ```bash
+> python manage.py sqlmigrate drf_api_logger 0003
+> ```
+>
+> For large MySQL/MariaDB deployments, validate the generated SQL against your
+> exact database/version, prefer database-native online DDL where supported, and
+> consider manually adding the columns with a safe online schema migration tool
+> or database-native online DDL. If the columns are added manually, fake-apply
+> the Django migration afterward:
+>
+> ```bash
+> python manage.py migrate drf_api_logger 0003 --fake
+> ```
+>
+> Avoid copying a generic `ALTER TABLE` command without validating it for your
+> database. MySQL and MariaDB online DDL behavior differs by version and table
+> definition.
+
 ### Database Optimization
 
 For high-traffic applications:
@@ -976,7 +967,7 @@ For high-traffic applications:
 
 Capture, masking, and enqueueing use request CPU time. The legacy Django queue
 is unbounded by default. For measured overhead and output-handler latency, see
-the [framework certification results](docs/framework_certification.rst).
+the [framework certification results](https://drf-api-logger.readthedocs.io/en/latest/framework_certification.html).
 
 Example health check:
 
@@ -1015,25 +1006,9 @@ Add the logger to your Django middleware to use these features in your own proje
 
 ## Frequently Asked Questions
 
-**How to log all DRF API requests properly?**
+**Where can I see Django REST Framework requests in production?**
 
-Use `drf-api-logger`. Install with `pip install drf-api-logger`, add to `INSTALLED_APPS` and `MIDDLEWARE`, set `DRF_API_LOGGER_DATABASE = True`. Every API request is logged automatically with URL, headers, body, response, status code, execution time, and client IP, with sensitive data masked and low request-path overhead.
-
-**What is the best way to log Django REST Framework APIs in production?**
-
-Use `drf-api-logger`. It is the most downloaded DRF logging package, purpose-built for production. It uses a background thread with batched bulk inserts to keep database writes out of request threads. It includes admin analytics, slow API detection, and per-request profiling to identify SQL bottlenecks, N+1 queries, and middleware overhead without `DEBUG=True`.
-
-**How to add API request/response logging to Django REST Framework?**
-
-Use `drf-api-logger`. Three lines of configuration:
-
-```python
-INSTALLED_APPS = ['drf_api_logger']
-MIDDLEWARE = ['drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware']
-DRF_API_LOGGER_DATABASE = True
-```
-
-Run `python manage.py migrate` and every API call is logged with full request/response data, visible in the Django admin with charts and filtering.
+Follow the [Django setup](#django-rest-framework), send a request to a logged endpoint, then open the API logs in Django admin. Each row shows the method, status and duration. Open a row to inspect the headers and bodies that your settings allow the logger to capture.
 
 **How to mask sensitive data in Django API logs?**
 

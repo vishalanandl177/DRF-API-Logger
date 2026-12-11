@@ -1,6 +1,9 @@
 Developer Testing Guide
 =======================
 
+.. meta::
+   :description: Set up the DRF API Logger development environment and run framework compatibility tests, ASGI checks and production diagnostics.
+
 Use this guide when contributing to DRF API Logger.
 
 Setup

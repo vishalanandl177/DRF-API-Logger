@@ -1,5 +1,10 @@
-Compatibility and Migration
-===========================
+.. _compatibility-and-migration:
+
+Upgrade DRF API Logger and adopt Flask or FastAPI logging
+=========================================================
+
+.. meta::
+   :description: Review Django upgrade compatibility and opt-in queue controls, then add Flask or FastAPI logging using the same Python distribution.
 
 Existing Django installations keep their middleware path, model and migrations,
 admin, signal payloads, database serialization, URL/timezone behavior, synchronous

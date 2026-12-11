@@ -1,6 +1,9 @@
 Release Checklist
 =================
 
+.. meta::
+   :description: Verify DRF API Logger release versions, Python package metadata, compatibility checks and documentation links before publishing a distribution.
+
 Use this checklist for every DRF API Logger release. It keeps package
 metadata, compatibility claims, documentation, and public learning resources
 aligned with the code being shipped.

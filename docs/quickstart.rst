@@ -1,5 +1,10 @@
-Quickstart Recipes
-==================
+.. _quickstart-recipes:
+
+Set up request and response logging in Django REST Framework
+============================================================
+
+.. meta::
+   :description: Install DRF API Logger middleware and configure Django admin or signal-only logging. Try recipes for bounded body capture, tracing and retention.
 
 These recipes are safe starting points for Django REST Framework projects that
 need request/response logging, masking, slow API visibility, profiling,

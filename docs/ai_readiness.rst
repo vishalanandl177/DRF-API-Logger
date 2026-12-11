@@ -1,6 +1,9 @@
 AI Assistant Guidance
 =====================
 
+.. meta::
+   :description: Configure a coding assistant to generate Django REST Framework logging examples with bounded body capture, credential masking and request correlation.
+
 Use this page when ChatGPT, GitHub Copilot, Claude, Codex, and similar coding
 assistants generate setup examples or troubleshooting guidance for DRF API
 Logger.

@@ -189,7 +189,7 @@ for _protocol in ("wsgi", "asgi"):
             "group",
         ),
         ("DRF_API_LOGGER_METRICS_EXPORTER", ("none", "prometheus"), "exporter"),
-        ("DRF_API_LOGGER_PATH_TYPE", ("ABSOLUTE", "RAW_URI", "FULL_PATH"), "path"),
+        ("DRF_API_LOGGER_PATH_TYPE", ("ABSOLUTE", "RAW_URI", "FULL_PATH", "ROUTE_TEMPLATE"), "path"),
     ):
         for _key in _keys:
             add_case(_protocol, _parent, _key, _method)

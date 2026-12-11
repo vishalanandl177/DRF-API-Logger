@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from .capture import DISABLED, Buffer, Retained
 from .events import MetadataSnapshot
-from .masking import normalize
+from .masking import key_forms
 from .policy import evaluate
 from .processing import first_header, masked_headers, query
 
@@ -35,7 +35,7 @@ def correlation(headers, config):
     if not config.enable_correlation:
         return result
     if headers:
-        for header in config.request_id_headers:
+        for header in config._safe_request_id_headers:
             value = first_header(headers, header)
             if len(value) <= config.max_metadata_chars and _IDENTIFIER.fullmatch(value):
                 result["request_id"] = value
@@ -51,7 +51,7 @@ def correlation(headers, config):
             pass  # An unavailable system random source only omits this ID.
     if not headers:
         return result
-    for header in config.trace_id_headers:
+    for header in config._safe_trace_id_headers:
         value = first_header(headers, header)
         if header.lower() == "traceparent":
             match = _TRACEPARENT.fullmatch(value)
@@ -242,7 +242,7 @@ class RequestState:
             elif optional:
                 keys = runtime.sensitive_keys
                 if decision["mask_keys"]:
-                    keys = keys.union(normalize(key) for key in decision["mask_keys"])
+                    keys = keys.union(name for key in decision["mask_keys"] for name in key_forms(key))
                 if config.capture_headers and decision.get("headers", True):
                     for name, retained in (
                         ("request_headers", self.request_header_capture),

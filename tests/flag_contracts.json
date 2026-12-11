@@ -97,7 +97,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "metrics/settings.py:200"
+      "metrics/settings.py:183"
     ]
   },
   "DRF_API_LOGGER_CONTENT_TYPES": {
@@ -180,9 +180,9 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:162",
-      "middleware/api_logger_middleware.py:165",
-      "middleware/api_logger_middleware.py:163"
+      "middleware/api_logger_middleware.py:166",
+      "middleware/api_logger_middleware.py:169",
+      "middleware/api_logger_middleware.py:167"
     ]
   },
   "DRF_API_LOGGER_CORRELATION_CONTEXT_FUNC": {
@@ -264,7 +264,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "correlation.py:135"
+      "correlation.py:143"
     ]
   },
   "DRF_API_LOGGER_CORRELATION_REQUEST_ID_HEADERS": {
@@ -345,10 +345,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "correlation.py:162",
-      "middleware/api_logger_middleware.py:95",
-      "middleware/api_logger_middleware.py:97",
-      "middleware/api_logger_middleware.py:96"
+      "correlation.py:170",
+      "middleware/api_logger_middleware.py:99",
+      "middleware/api_logger_middleware.py:101",
+      "middleware/api_logger_middleware.py:100"
     ]
   },
   "DRF_API_LOGGER_CORRELATION_TRACE_ID_HEADERS": {
@@ -429,10 +429,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "correlation.py:92",
-      "middleware/api_logger_middleware.py:100",
-      "middleware/api_logger_middleware.py:102",
-      "middleware/api_logger_middleware.py:101"
+      "correlation.py:100",
+      "middleware/api_logger_middleware.py:104",
+      "middleware/api_logger_middleware.py:106",
+      "middleware/api_logger_middleware.py:105"
     ]
   },
   "DRF_API_LOGGER_CUSTOM_HANDLER": {
@@ -488,7 +488,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "insert_log_into_database.py:80"
+      "insert_log_into_database.py:83"
     ]
   },
   "DRF_API_LOGGER_DATABASE": {
@@ -582,12 +582,12 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:47",
-      "middleware/api_logger_middleware.py:48",
-      "utils.py:116",
-      "utils.py:136",
-      "utils.py:117",
-      "utils.py:137"
+      "middleware/api_logger_middleware.py:50",
+      "middleware/api_logger_middleware.py:51",
+      "utils.py:109",
+      "utils.py:129",
+      "utils.py:110",
+      "utils.py:130"
     ]
   },
   "DRF_API_LOGGER_DEFAULT_DATABASE": {
@@ -1125,29 +1125,27 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "admin.py:483",
-      "admin.py:484",
-      "admin.py:493",
-      "admin.py:494",
+      "admin.py:501",
+      "admin.py:502",
       "diagnostics.py:40",
-      "insert_log_into_database.py:55",
-      "insert_log_into_database.py:56",
+      "insert_log_into_database.py:58",
+      "insert_log_into_database.py:59",
       "management/commands/prune_api_logs.py:48"
     ],
     "protocol_requirements": {
       "django": {
-        "asgi": [
-          "behavior"
-        ],
-        "wsgi": [
-          "behavior"
-        ],
         "service": [
           "behavior",
           "default",
           "invalid_boundary",
           "lifetime",
           "application_invariants"
+        ],
+        "wsgi": [
+          "behavior"
+        ],
+        "asgi": [
+          "behavior"
         ]
       }
     }
@@ -1236,9 +1234,9 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "correlation.py:154",
-      "middleware/api_logger_middleware.py:91",
-      "middleware/api_logger_middleware.py:92"
+      "correlation.py:162",
+      "middleware/api_logger_middleware.py:95",
+      "middleware/api_logger_middleware.py:96"
     ]
   },
   "DRF_API_LOGGER_ENABLE_LOGGING_CONTEXT": {
@@ -1321,8 +1319,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:105",
-      "middleware/api_logger_middleware.py:106"
+      "middleware/api_logger_middleware.py:109",
+      "middleware/api_logger_middleware.py:110"
     ]
   },
   "DRF_API_LOGGER_ENABLE_PROFILING": {
@@ -1409,15 +1407,15 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "admin.py:212",
-      "admin.py:213",
-      "admin.py:430",
-      "admin.py:418",
+      "admin.py:228",
+      "admin.py:229",
+      "admin.py:448",
+      "admin.py:434",
       "diagnostics.py:409",
-      "middleware/api_logger_middleware.py:125",
-      "middleware/api_logger_middleware.py:126",
-      "utils.py:143",
-      "utils.py:144"
+      "middleware/api_logger_middleware.py:129",
+      "middleware/api_logger_middleware.py:130",
+      "utils.py:136",
+      "utils.py:137"
     ]
   },
   "DRF_API_LOGGER_ENABLE_TRACING": {
@@ -1502,8 +1500,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:85",
-      "middleware/api_logger_middleware.py:86"
+      "middleware/api_logger_middleware.py:89",
+      "middleware/api_logger_middleware.py:90"
     ]
   },
   "DRF_API_LOGGER_EXCLUDE_KEYS": {
@@ -1588,12 +1586,12 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:376",
-      "utils.py:26",
-      "utils.py:40",
       "utils.py:27",
+      "utils.py:37",
       "utils.py:28",
-      "utils.py:41",
-      "utils.py:42"
+      "utils.py:29",
+      "utils.py:38",
+      "utils.py:39"
     ]
   },
   "DRF_API_LOGGER_MAX_REQUEST_BODY_SIZE": {
@@ -1679,9 +1677,9 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:309",
-      "middleware/api_logger_middleware.py:115",
-      "middleware/api_logger_middleware.py:117",
-      "middleware/api_logger_middleware.py:116"
+      "middleware/api_logger_middleware.py:119",
+      "middleware/api_logger_middleware.py:121",
+      "middleware/api_logger_middleware.py:120"
     ]
   },
   "DRF_API_LOGGER_MAX_RESPONSE_BODY_SIZE": {
@@ -1766,9 +1764,9 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:310",
-      "middleware/api_logger_middleware.py:120",
-      "middleware/api_logger_middleware.py:122",
-      "middleware/api_logger_middleware.py:121"
+      "middleware/api_logger_middleware.py:124",
+      "middleware/api_logger_middleware.py:126",
+      "middleware/api_logger_middleware.py:125"
     ]
   },
   "DRF_API_LOGGER_METHODS": {
@@ -1853,10 +1851,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:72",
-      "middleware/api_logger_middleware.py:75",
-      "middleware/api_logger_middleware.py:73",
-      "middleware/api_logger_middleware.py:74"
+      "middleware/api_logger_middleware.py:76",
+      "middleware/api_logger_middleware.py:79",
+      "middleware/api_logger_middleware.py:77",
+      "middleware/api_logger_middleware.py:78"
     ]
   },
   "DRF_API_LOGGER_METRICS_ENABLED": {
@@ -2766,7 +2764,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "metrics/settings.py:140"
+      "metrics/settings.py:143"
     ]
   },
   "DRF_API_LOGGER_METRICS_LABELS": {
@@ -5228,7 +5226,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "metrics/settings.py:163"
+      "metrics/settings.py:151"
     ]
   },
   "DRF_API_LOGGER_PATH_TYPE": {
@@ -5527,12 +5525,84 @@
             }
           ]
         }
+      },
+      "DRF_API_LOGGER_PATH_TYPE.ROUTE_TEMPLATE": {
+        "contract_id": "native.DRF_API_LOGGER_PATH_TYPE.ROUTE_TEMPLATE",
+        "behavior": "Inherits parent contract; verify this key independently",
+        "cases": {
+          "django": [
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_asgi__path__ROUTE_TEMPLATE",
+              "aspect": "behavior",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_asgi__path__ROUTE_TEMPLATE",
+              "aspect": "default",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_asgi__path__ROUTE_TEMPLATE",
+              "aspect": "invalid_boundary",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_asgi__path__ROUTE_TEMPLATE",
+              "aspect": "lifetime",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_asgi__path__ROUTE_TEMPLATE",
+              "aspect": "application_invariants",
+              "protocol": "asgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_wsgi__path__ROUTE_TEMPLATE",
+              "aspect": "behavior",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_wsgi__path__ROUTE_TEMPLATE",
+              "aspect": "default",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_wsgi__path__ROUTE_TEMPLATE",
+              "aspect": "invalid_boundary",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_wsgi__path__ROUTE_TEMPLATE",
+              "aspect": "lifetime",
+              "protocol": "wsgi"
+            },
+            {
+              "test_id": "tests.test_enum_certification.EnumCertification.test_wsgi__path__ROUTE_TEMPLATE",
+              "aspect": "application_invariants",
+              "protocol": "wsgi"
+            }
+          ],
+          "fastapi": [
+            {
+              "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_fastapi__DRF_API_LOGGER_PATH_TYPE__ROUTE_TEMPLATE",
+              "aspect": "unsupported_rejection",
+              "protocol": "asgi"
+            }
+          ],
+          "flask": [
+            {
+              "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_flask__DRF_API_LOGGER_PATH_TYPE__ROUTE_TEMPLATE",
+              "aspect": "unsupported_rejection",
+              "protocol": "wsgi"
+            }
+          ]
+        }
       }
     },
     "source_reads": [
-      "middleware/api_logger_middleware.py:55",
-      "middleware/api_logger_middleware.py:56",
-      "middleware/api_logger_middleware.py:57"
+      "middleware/api_logger_middleware.py:59",
+      "middleware/api_logger_middleware.py:60",
+      "middleware/api_logger_middleware.py:61"
     ]
   },
   "DRF_API_LOGGER_POLICY": {
@@ -8633,8 +8703,8 @@
       }
     },
     "source_reads": [
-      "configuration.py:50",
-      "middleware/api_logger_middleware.py:806",
+      "configuration.py:48",
+      "middleware/api_logger_middleware.py:862",
       "policy.py:180"
     ]
   },
@@ -8718,8 +8788,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:806",
-      "policy.py:201"
+      "middleware/api_logger_middleware.py:862",
+      "policy.py:212"
     ]
   },
   "DRF_API_LOGGER_PROFILING_SAMPLE_RATE": {
@@ -8804,9 +8874,9 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:418",
-      "middleware/api_logger_middleware.py:133",
-      "middleware/api_logger_middleware.py:134",
-      "middleware/api_logger_middleware.py:135"
+      "middleware/api_logger_middleware.py:137",
+      "middleware/api_logger_middleware.py:138",
+      "middleware/api_logger_middleware.py:139"
     ]
   },
   "DRF_API_LOGGER_PROFILING_SQL_TRACKING": {
@@ -8888,8 +8958,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:129",
-      "middleware/api_logger_middleware.py:130"
+      "middleware/api_logger_middleware.py:133",
+      "middleware/api_logger_middleware.py:134"
     ]
   },
   "DRF_API_LOGGER_SECURITY_ACTOR_TRACKING": {
@@ -9067,12 +9137,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -9081,8 +9147,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -9237,12 +9307,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -9251,8 +9317,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -9335,12 +9405,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -9349,8 +9415,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -9433,12 +9503,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -9447,8 +9513,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -9456,7 +9526,7 @@
     },
     "source_reads": [
       "configuration.py:27",
-      "metrics/settings.py:282"
+      "metrics/settings.py:265"
     ]
   },
   "DRF_API_LOGGER_SECURITY_BODY_INSPECTION": {
@@ -9886,7 +9956,7 @@
       }
     },
     "source_reads": [
-      "metrics/settings.py:237"
+      "metrics/settings.py:220"
     ]
   },
   "DRF_API_LOGGER_SECURITY_CONTEXT_GETTER": {
@@ -10398,7 +10468,7 @@
       }
     },
     "source_reads": [
-      "metrics/settings.py:291"
+      "metrics/settings.py:274"
     ]
   },
   "DRF_API_LOGGER_SECURITY_METRICS_ENABLED": {
@@ -10499,7 +10569,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "metrics/settings.py:218"
+      "metrics/settings.py:201"
     ]
   },
   "DRF_API_LOGGER_SECURITY_RULES": {
@@ -10677,12 +10747,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -10691,8 +10757,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -10775,12 +10845,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -10789,8 +10855,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -10873,12 +10943,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -10887,8 +10953,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -10971,12 +11041,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -10985,8 +11051,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -11069,12 +11139,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -11083,8 +11149,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -11167,12 +11237,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -11181,8 +11247,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -11265,12 +11335,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -11279,8 +11345,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -11363,12 +11433,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -11377,8 +11443,12 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
@@ -11461,12 +11531,8 @@
         },
         "protocol_requirements": {
           "django": {
-            "asgi": [
-              "behavior",
-              "default",
-              "invalid_boundary",
-              "lifetime",
-              "application_invariants"
+            "service": [
+              "behavior"
             ],
             "wsgi": [
               "behavior",
@@ -11475,15 +11541,19 @@
               "lifetime",
               "application_invariants"
             ],
-            "service": [
-              "behavior"
+            "asgi": [
+              "behavior",
+              "default",
+              "invalid_boundary",
+              "lifetime",
+              "application_invariants"
             ]
           }
         }
       }
     },
     "source_reads": [
-      "metrics/settings.py:263"
+      "metrics/settings.py:246"
     ]
   },
   "DRF_API_LOGGER_SECURITY_WINDOW_SECONDS": {
@@ -11539,7 +11609,7 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "metrics/settings.py:268"
+      "metrics/settings.py:251"
     ]
   },
   "DRF_API_LOGGER_SIGNAL": {
@@ -11630,10 +11700,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:51",
-      "middleware/api_logger_middleware.py:52",
-      "utils.py:120",
-      "utils.py:121"
+      "middleware/api_logger_middleware.py:54",
+      "middleware/api_logger_middleware.py:55",
+      "utils.py:113",
+      "utils.py:114"
     ]
   },
   "DRF_API_LOGGER_SKIP_NAMESPACE": {
@@ -11715,10 +11785,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:66",
-      "middleware/api_logger_middleware.py:69",
-      "middleware/api_logger_middleware.py:67",
-      "middleware/api_logger_middleware.py:68"
+      "middleware/api_logger_middleware.py:70",
+      "middleware/api_logger_middleware.py:73",
+      "middleware/api_logger_middleware.py:71",
+      "middleware/api_logger_middleware.py:72"
     ]
   },
   "DRF_API_LOGGER_SKIP_URL_NAME": {
@@ -11801,10 +11871,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:60",
-      "middleware/api_logger_middleware.py:63",
-      "middleware/api_logger_middleware.py:61",
-      "middleware/api_logger_middleware.py:62"
+      "middleware/api_logger_middleware.py:64",
+      "middleware/api_logger_middleware.py:67",
+      "middleware/api_logger_middleware.py:65",
+      "middleware/api_logger_middleware.py:66"
     ]
   },
   "DRF_API_LOGGER_SLOW_API_ABOVE": {
@@ -11907,15 +11977,15 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "admin.py:131",
-      "admin.py:141",
-      "admin.py:202",
-      "admin.py:132",
-      "admin.py:203",
-      "admin.py:133",
-      "admin.py:142",
-      "admin.py:143",
-      "metrics/settings.py:193"
+      "admin.py:147",
+      "admin.py:157",
+      "admin.py:218",
+      "admin.py:148",
+      "admin.py:219",
+      "admin.py:149",
+      "admin.py:158",
+      "admin.py:159",
+      "metrics/settings.py:176"
     ]
   },
   "DRF_API_LOGGER_STATUS_CODES": {
@@ -12000,10 +12070,10 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:78",
-      "middleware/api_logger_middleware.py:81",
-      "middleware/api_logger_middleware.py:79",
-      "middleware/api_logger_middleware.py:80"
+      "middleware/api_logger_middleware.py:82",
+      "middleware/api_logger_middleware.py:85",
+      "middleware/api_logger_middleware.py:83",
+      "middleware/api_logger_middleware.py:84"
     ]
   },
   "DRF_API_LOGGER_TIMEDELTA": {
@@ -12060,9 +12130,9 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "admin.py:207",
-      "admin.py:208",
-      "admin.py:209"
+      "admin.py:223",
+      "admin.py:224",
+      "admin.py:225"
     ]
   },
   "DRF_API_LOGGER_TRACING_FUNC": {
@@ -12143,8 +12213,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:109",
-      "middleware/api_logger_middleware.py:110"
+      "middleware/api_logger_middleware.py:113",
+      "middleware/api_logger_middleware.py:114"
     ]
   },
   "DRF_API_LOGGER_TRACING_ID_HEADER_NAME": {
@@ -12225,8 +12295,8 @@
     },
     "nested_contracts": {},
     "source_reads": [
-      "middleware/api_logger_middleware.py:87",
-      "middleware/api_logger_middleware.py:88"
+      "middleware/api_logger_middleware.py:91",
+      "middleware/api_logger_middleware.py:92"
     ]
   },
   "DRF_LOGGER_INTERVAL": {
@@ -12285,8 +12355,8 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:262",
-      "insert_log_into_database.py:71",
-      "insert_log_into_database.py:72"
+      "insert_log_into_database.py:74",
+      "insert_log_into_database.py:75"
     ]
   },
   "DRF_LOGGER_QUEUE_MAX_SIZE": {
@@ -12347,8 +12417,8 @@
     "nested_contracts": {},
     "source_reads": [
       "diagnostics.py:261",
-      "insert_log_into_database.py:60",
-      "insert_log_into_database.py:61"
+      "insert_log_into_database.py:63",
+      "insert_log_into_database.py:64"
     ]
   },
   "DRF_API_LOGGER_SECURITY_MODE": {
@@ -12461,7 +12531,7 @@
     "nested_contracts": {},
     "source_reads": [
       "configuration.py:39",
-      "insert_log_into_database.py:45"
+      "insert_log_into_database.py:48"
     ]
   },
   "DRF_LOGGER_RECOVERY_ENABLED": {
@@ -12523,6 +12593,170 @@
     "nested_contracts": {},
     "source_reads": [
       "insert_log_into_database.py:37"
+    ]
+  },
+  "DRF_API_LOGGER_TRUSTED_PROXIES": {
+    "default": "unset (legacy forwarded address)",
+    "lifetime": "live getter",
+    "behavior": "Accept forwarded client addresses only from configured trusted proxy networks.",
+    "tests": [
+      "test_utils.py"
+    ],
+    "contract_id": "native.DRF_API_LOGGER_TRUSTED_PROXIES",
+    "cases": {
+      "django": [
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        }
+      ],
+      "fastapi": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_fastapi__DRF_API_LOGGER_TRUSTED_PROXIES",
+          "aspect": "unsupported_rejection",
+          "protocol": "asgi"
+        }
+      ],
+      "flask": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_flask__DRF_API_LOGGER_TRUSTED_PROXIES",
+          "aspect": "unsupported_rejection",
+          "protocol": "wsgi"
+        }
+      ]
+    },
+    "nested_contracts": {},
+    "source_reads": [
+      "utils.py:82",
+      "utils.py:73"
+    ]
+  },
+  "DRF_API_LOGGER_STRUCTURED_ONLY": {
+    "default": "False",
+    "lifetime": "middleware construction",
+    "behavior": "Omit non-JSON bodies only when explicitly enabled.",
+    "tests": [
+      "test_flag_contracts.py",
+      "test_logging_regressions.py"
+    ],
+    "contract_id": "native.DRF_API_LOGGER_STRUCTURED_ONLY",
+    "cases": {
+      "django": [
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_asgi_structured_only",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_asgi_structured_only",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_asgi_structured_only",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_asgi_structured_only",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_asgi_structured_only",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_wsgi_structured_only",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_wsgi_structured_only",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_wsgi_structured_only",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_wsgi_structured_only",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_wsgi_structured_only",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        }
+      ],
+      "fastapi": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_fastapi__DRF_API_LOGGER_STRUCTURED_ONLY",
+          "aspect": "unsupported_rejection",
+          "protocol": "asgi"
+        }
+      ],
+      "flask": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_flask__DRF_API_LOGGER_STRUCTURED_ONLY",
+          "aspect": "unsupported_rejection",
+          "protocol": "wsgi"
+        }
+      ]
+    },
+    "nested_contracts": {},
+    "source_reads": [
+      "middleware/api_logger_middleware.py:57"
     ]
   }
 }

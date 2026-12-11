@@ -3,6 +3,10 @@ import re
 from django.conf import settings
 from django.utils.module_loading import import_string
 
+from drf_api_logger.policy import declared_mask_keys
+from drf_api_logger.utils import _get_sensitive_keys
+from drf_api_logger.compatibility import matches_sensitive_key
+
 
 SAFE_CORRELATION_ID_RE = re.compile(r'^[A-Za-z0-9._:/=@+-]{1,128}$')
 TRACEPARENT_RE = re.compile(
@@ -43,8 +47,12 @@ def get_header_value(headers, header_names):
         _normalize_header_name(name): value
         for name, value in headers.items()
     }
+    masked = _get_sensitive_keys(declared_mask_keys())
     for header_name in header_names:
-        value = normalized_headers.get(_normalize_header_name(header_name))
+        normalized = _normalize_header_name(header_name)
+        if matches_sensitive_key(header_name, masked) or matches_sensitive_key(normalized, masked):
+            continue
+        value = normalized_headers.get(normalized)
         if value:
             return value
     return None

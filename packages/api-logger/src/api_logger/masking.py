@@ -1,6 +1,7 @@
 """Pure masking primitives shared by framework adapters."""
 
 import math
+import re
 
 DEFAULT_KEYS = (
     "password",
@@ -26,9 +27,18 @@ def normalize(key):
     return str(key).strip().lower().replace("-", "_")
 
 
+def key_forms(key):
+    text = str(key).strip().replace("-", "_")
+    yield text.lower()
+    if not text.islower() and not text.isupper():
+        yield re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", text).lower()
+
+
 def sensitive(key, keys):
-    key = normalize(key)
-    return key in keys or any(k and key.endswith("_" + k) for k in keys)
+    return any(
+        name in keys or any(k and name.endswith("_" + k) for k in keys)
+        for name in key_forms(key)
+    )
 
 
 def mask(value, keys, max_depth=32, max_nodes=4096):

@@ -77,7 +77,7 @@ def native_examples():
     return {
         "DRF_API_LOGGER_METRICS_EXPORTER": {k: k for k in ("none", "prometheus")},
         "DRF_API_LOGGER_PATH_TYPE": {
-            k: k for k in ("ABSOLUTE", "RAW_URI", "FULL_PATH")
+            k: k for k in ("ABSOLUTE", "RAW_URI", "FULL_PATH", "ROUTE_TEMPLATE")
         },
         "DRF_API_LOGGER_METRICS_LABELS": {k: [k] for k in labels},
         "DRF_API_LOGGER_METRICS_GROUPS": {

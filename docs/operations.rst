@@ -1,5 +1,10 @@
-Operations Guide
-================
+.. _operations-guide:
+
+Operate Django API logging in production
+========================================
+
+.. meta::
+   :description: Diagnose logging failures, configure proxy trust, inspect the database queue and schedule batched pruning of Django API logs.
 
 The opt-in native settings ``DRF_LOGGER_QUEUE_MAX_BYTES`` and
 ``DRF_LOGGER_RECOVERY_ENABLED`` are described in :doc:`universal_migration`.
@@ -9,6 +14,26 @@ circuit breaker and shutdown deadline. See :doc:`universal_logger`.
 
 This guide covers production operation for DRF API Logger database logging,
 retention, and health checks.
+
+.. _django-proxy-trust:
+
+Log client IPs behind a Django reverse proxy
+--------------------------------------------
+
+Version 1.5.1 adds ``DRF_API_LOGGER_TRUSTED_PROXIES``. Leaving it unset keeps
+the 1.5.0 behavior of taking the first address in ``X-Forwarded-For`` when
+present. Use an empty list to always record the connection peer. To accept
+forwarding information only from your own ingress, list its addresses or CIDRs
+in Django settings. For example:
+
+.. code-block:: python
+
+   DRF_API_LOGGER_TRUSTED_PROXIES = ["192.0.2.10/32"]
+
+Configure the edge proxy to replace client-supplied forwarding headers or append
+the actual peer address. When the connection peer is trusted, the logger walks
+the header from right to left and records the first untrusted hop. An untrusted
+peer, malformed chain or an entirely trusted chain yields the connection peer.
 
 Failure and recovery scenarios
 ------------------------------

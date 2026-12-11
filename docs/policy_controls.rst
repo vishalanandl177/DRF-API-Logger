@@ -1,6 +1,9 @@
 Policy Controls
 ===============
 
+.. meta::
+   :description: Set per-endpoint Django logging rules to skip requests, mask additional fields, omit payloads and control delivery to signals and exports.
+
 Use policy controls when different endpoints need different logging, masking,
 persistence, or signal/export behavior. Policies are optional. When no policy
 is configured, DRF API Logger keeps its current defaults.
