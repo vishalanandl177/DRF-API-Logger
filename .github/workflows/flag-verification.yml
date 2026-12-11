@@ -19,7 +19,8 @@ jobs:
       - run: python -m django test verification.test_consumer_boundaries verification.test_log_reader_roles --settings=tests.test_settings
       - run: python -m django makemigrations drf_api_logger --check --dry-run --settings=tests.test_settings
       - run: python -m build --wheel -o build/candidate
-      - run: python -m pip download --only-binary=:all: --no-deps drf-api-logger==1.5.0 -d build/baseline
+      - run: |
+          python -m pip download --only-binary=:all: --no-deps drf-api-logger==1.5.0 -d build/baseline
       - name: Verify baseline and compare installed wheels
         run: |
           echo "74aa8d5f3766ac20a395455e6a3c9039011a90bf50240d6565468422a5e8c4c0  build/baseline/drf_api_logger-1.5.0-py3-none-any.whl" | sha256sum -c -
