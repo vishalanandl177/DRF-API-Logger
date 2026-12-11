@@ -12524,5 +12524,86 @@
     "source_reads": [
       "insert_log_into_database.py:37"
     ]
+  },
+  "DRF_API_LOGGER_TRUSTED_PROXIES": {
+    "default": "[]",
+    "lifetime": "live getter",
+    "behavior": "Accept forwarded client addresses only from configured trusted proxy networks.",
+    "tests": [
+      "test_utils.py"
+    ],
+    "contract_id": "native.DRF_API_LOGGER_TRUSTED_PROXIES",
+    "cases": {
+      "django": [
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "behavior",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "default",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "invalid_boundary",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "lifetime",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_asgi",
+          "aspect": "application_invariants",
+          "protocol": "asgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "behavior",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "default",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "invalid_boundary",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "lifetime",
+          "protocol": "wsgi"
+        },
+        {
+          "test_id": "tests.test_flag_contracts.NativeAdapterContracts.test_trusted_proxies_wsgi",
+          "aspect": "application_invariants",
+          "protocol": "wsgi"
+        }
+      ],
+      "fastapi": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_fastapi__DRF_API_LOGGER_TRUSTED_PROXIES",
+          "aspect": "unsupported_rejection",
+          "protocol": "asgi"
+        }
+      ],
+      "flask": [
+        {
+          "test_id": "test_flag_contracts.UnsupportedNativeOptions.test_flask__DRF_API_LOGGER_TRUSTED_PROXIES",
+          "aspect": "unsupported_rejection",
+          "protocol": "wsgi"
+        }
+      ]
+    },
+    "nested_contracts": {},
+    "source_reads": [
+      "utils.py:85"
+    ]
   }
 }

@@ -56,6 +56,7 @@ class TestUtilityFunctions(TestCase):
         ip = get_client_ip(request)
         self.assertEqual(ip, '192.168.1.100')
 
+    @override_settings(DRF_API_LOGGER_TRUSTED_PROXIES=["127.0.0.1", "192.168.1.1"])
     def test_get_client_ip_forwarded(self):
         """Test getting client IP from X-Forwarded-For header"""
         request = self.factory.get('/api/test/')
@@ -64,6 +65,18 @@ class TestUtilityFunctions(TestCase):
         
         ip = get_client_ip(request)
         self.assertEqual(ip, '10.0.0.1')  # Should return first IP
+
+    @override_settings(DRF_API_LOGGER_TRUSTED_PROXIES=["2001:db8:1::/64"])
+    def test_forwarded_ipv6_trust_boundary(self):
+        peer = "2001:db8:1::1"
+        for chain, expected in (
+            ("2001:db8:2::1, 2001:db8:1::2", "2001:db8:2::1"),
+            ("2001:db8:1::2", peer),
+            ("invalid, 2001:db8:1::2", peer),
+        ):
+            with self.subTest(chain=chain):
+                request = self.factory.get("/", REMOTE_ADDR=peer, HTTP_X_FORWARDED_FOR=chain)
+                self.assertEqual(get_client_ip(request), expected)
 
     def test_get_client_ip_no_ip(self):
         """Test get_client_ip when no IP is available"""

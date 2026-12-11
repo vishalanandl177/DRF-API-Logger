@@ -392,6 +392,17 @@ API_LOGGER_SIGNAL.listen -= log_to_file
 
 ## 🔧 Configuration Options
 
+### Client IP addresses behind a reverse proxy
+
+Django logging uses the connection peer (`REMOTE_ADDR`) by default. When upgrading,
+deployments behind a proxy may start recording the proxy address. To record the
+client address, configure `DRF_API_LOGGER_TRUSTED_PROXIES` with the IP addresses
+or CIDRs of your actual forwarding proxies, for example `["192.0.2.10/32"]`.
+Ensure each proxy appends the address of its connection peer or replaces the
+incoming forwarding header at the edge. The logger reads `X-Forwarded-For` from
+right to left and selects the first untrusted hop. Invalid or entirely trusted
+chains fall back to the connection peer.
+
 ### Performance Optimization
 
 Control background processing and database performance:

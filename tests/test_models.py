@@ -355,7 +355,7 @@ class TestAdmin(TestCase):
         log = self.APILogsModel.objects.create(
             api='/api/export/',
             headers='{}',
-            body='',
+            body='\t+1',
             method='GET',
             client_ip_address='127.0.0.1',
             response='{}',
@@ -381,6 +381,9 @@ class TestAdmin(TestCase):
         
         # Should have header and at least one data row
         self.assertGreaterEqual(len(rows), 2)
+        self.assertEqual(rows[1][rows[0].index('body')], "'\t+1")
+        self.assertEqual(rows[1][rows[0].index('status_code')], '200')
+
 
     @override_settings(DRF_API_LOGGER_SLOW_API_ABOVE=100)
     def test_admin_slow_api_filter(self):

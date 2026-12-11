@@ -1,6 +1,9 @@
+import csv
+import io
 from datetime import timedelta
+from unittest.mock import patch
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -60,6 +63,38 @@ class AdminChartDataEndpointTests(TestCase):
             added_on=now,
             sql_query_count=None,
         )
+
+    def test_staff_access_requires_log_view_permission(self):
+        staff = User.objects.create_user("staff", is_staff=True)
+        self.client.force_login(staff)
+        log = self.APILogsModel.objects.first()
+        log.response = "  =1"
+        log.save()
+        chart = reverse("admin:drf_api_logger_apilogsmodel_chart_data", args=["api-calls-by-day"])
+        change = reverse("admin:drf_api_logger_apilogsmodel_change", args=[log.pk])
+        self.assertEqual(self.client.get(chart).status_code, 403)
+        self.assertEqual(self.client.get(change, {"export": "1"}).status_code, 403)
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="drf_api_logger", codename="view_apilogsmodel"
+        ))
+        self.assertEqual(self.client.get(chart).status_code, 200)
+        response = self.client.get(change, {"export": "1"})
+        self.assertEqual(response.status_code, 200)
+        row, = csv.DictReader(io.StringIO(response.content.decode()))
+        self.assertEqual(row["response"], "'" + log.response)
+        log.refresh_from_db()
+        self.assertEqual(log.response, "  =1")
+
+    def test_single_export_checks_object_permission(self):
+        log = self.APILogsModel.objects.first()
+        change = reverse("admin:drf_api_logger_apilogsmodel_change", args=[log.pk])
+        with patch("drf_api_logger.admin.APILogsAdmin.has_view_permission", return_value=False) as check:
+            self.assertEqual(self.client.get(change, {"export": "1"}).status_code, 403)
+        self.assertEqual(check.call_args.args[-1], log)
+
+    def test_missing_export_uses_normal_admin_response(self):
+        change = reverse("admin:drf_api_logger_apilogsmodel_change", args=[999999])
+        self.assertRedirects(self.client.get(change, {"export": "1"}), reverse("admin:index"))
 
     def test_changelist_does_not_precompute_chart_data(self):
         response = self.client.get(

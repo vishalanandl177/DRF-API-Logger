@@ -1,7 +1,10 @@
 import json
+import unicodedata
 from datetime import timedelta
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.admin.utils import unquote
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Avg
 from django.http import Http404, HttpResponse, JsonResponse
 from django.urls import path
@@ -77,6 +80,17 @@ def _get_profiling_diagnosis(profiling):
     return None
 
 
+def _csv_cell(value):
+    if isinstance(value, str):
+        for char in value:
+            if char.isspace() or unicodedata.category(char) in ('Cc', 'Cf'):
+                continue
+            if char in '=+-@':
+                return "'" + value
+            break
+    return value
+
+
 def _normalized_filter_value(value):
     if isinstance(value, (list, tuple)):
         return value[-1] if value else None
@@ -109,7 +123,7 @@ if database_log_enabled():
             writer.writerow(field_names)
             # Write rows
             for obj in queryset:
-                writer.writerow([getattr(obj, field) for field in field_names])
+                writer.writerow([_csv_cell(getattr(obj, field)) for field in field_names])
 
             return response
 
@@ -421,6 +435,8 @@ if database_log_enabled():
             return response
 
         def chart_data_view(self, request, chart_name):
+            if not self.has_view_permission(request):
+                raise PermissionDenied
             queryset = self.get_changelist_instance(request).queryset
             if chart_name == 'api-calls-by-day':
                 return JsonResponse(self._api_calls_by_day_chart_data(queryset))
@@ -489,12 +505,11 @@ if database_log_enabled():
             If `export` is in the query parameters, return CSV export of a single object.
             """
             if request.GET.get('export', False):
-                drf_api_logger_default_database = 'default'
-                if hasattr(settings, 'DRF_API_LOGGER_DEFAULT_DATABASE'):
-                    drf_api_logger_default_database = settings.DRF_API_LOGGER_DEFAULT_DATABASE
-
-                export_queryset = self.get_queryset(request).filter(pk=object_id).using(drf_api_logger_default_database)
-                return self.export_as_csv(request, export_queryset)
+                obj = self.get_object(request, unquote(object_id)) if object_id else None
+                if not self.has_view_permission(request, obj):
+                    raise PermissionDenied
+                if obj is not None:
+                    return self.export_as_csv(request, [obj])
 
             return super(APILogsAdmin, self).changeform_view(request, object_id, form_url, extra_context)
 

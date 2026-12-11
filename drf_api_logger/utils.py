@@ -1,3 +1,4 @@
+from ipaddress import ip_address, ip_network
 import re
 from urllib.parse import unquote_plus
 from django.conf import settings
@@ -77,30 +78,25 @@ def get_headers(request=None):
 
 
 def get_client_ip(request):
-    """
-    Retrieves the client's IP address from the request.
-
-    Parameters:
-    -----------
-    request : HttpRequest
-        The incoming request object.
-
-    Returns:
-    --------
-    str
-        The client's IP address. Returns an empty string if IP can't be determined.
-    """
-    try:
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded_for:
-            # If multiple IPs are present (proxy), take the first one
-            ip = x_forwarded_for.split(',')[0]
-        else:
-            # Fallback to direct remote address
-            ip = request.META.get('REMOTE_ADDR')
-        return ip
-    except Exception:
+    """Use forwarded addresses only behind explicitly trusted proxy networks."""
+    peer = request.META.get('REMOTE_ADDR')
+    if not isinstance(peer, str):
         return ''
+    networks = getattr(settings, 'DRF_API_LOGGER_TRUSTED_PROXIES', ())
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+    if not forwarded or not isinstance(networks, (list, tuple)) or not networks:
+        return peer
+    try:
+        trusted = [ip_network(cidr) for cidr in networks]
+        if not any(ip_address(peer) in network for network in trusted):
+            return peer
+        hops = [ip_address(item.strip()) for item in forwarded.split(',')]
+        for hop in reversed(hops):
+            if not any(hop in network for network in trusted):
+                return str(hop)
+    except (ValueError, TypeError):
+        pass
+    return peer
 
 
 def is_api_logger_enabled():
