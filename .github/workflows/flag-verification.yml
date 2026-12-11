@@ -59,6 +59,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          overwrite: true
           name: flag-cases-${{ matrix.os }}-${{ matrix.environment }}
           path: build/flag-results/*.json
           if-no-files-found: error
